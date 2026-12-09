@@ -9,6 +9,7 @@ import { getSessionUserId } from '@/shared/lib/session';
 import { getActiveCompanyId } from '@/shared/lib/tenant';
 import { revalidatePath } from 'next/cache';
 import { errorMessage, fail, ok, type ActionResult } from '../lib/action-result';
+import { dayKey, priceAt } from '../lib/price-at';
 import { writePriceRevision } from '../lib/price-revision-writer';
 import { requireComercialPermission } from '../lib/require-permission.server';
 
@@ -24,8 +25,9 @@ const COMERCIAL_PATH = '/dashboard/comercial';
  * (`uq_price_revisions_one_current_per_item`) impide que haya dos: si el código se equivoca,
  * la escritura falla en vez de dejar dos precios vigentes y que gane el que salga primero.
  *
- * Por eso las dos escrituras van SIEMPRE en la misma transacción y en este orden:
- * bajar la vigente → insertar la nueva → actualizar el ítem.
+ * Cada revisión rige desde su `valid_from`: una con fecha futura queda guardada y el ítem
+ * conserva su precio hasta ese día (lo activa el job `price-revisions-due`). La escritura y la
+ * vigencia las resuelve `writePriceRevision`, siempre en la misma transacción.
  */
 
 /** Perímetro: el ítem tiene que colgar de un contrato de un cliente de la empresa activa. */
@@ -92,7 +94,9 @@ interface ApplyPriceRevisionInput {
  * Es el camino `manual`. Los automáticos (índice y polinómica) pasan por
  * `runPriceUpdateRule`, que aplica el mismo mecanismo a muchos ítems bajo una corrida.
  */
-export async function applyPriceRevision(input: ApplyPriceRevisionInput): Promise<ActionResult<{ id: string }>> {
+export async function applyPriceRevision(
+  input: ApplyPriceRevisionInput
+): Promise<ActionResult<{ id: string; applied: boolean }>> {
   const companyId = await getActiveCompanyId();
 
   const canUpdatePrices = await checkPermissionServer('comercial', 'items-contrato', 'update_prices');
@@ -120,23 +124,30 @@ export async function applyPriceRevision(input: ApplyPriceRevisionInput): Promis
     const item = await assertItemOwned(input.serviceItemId, companyId);
     const createdBy = await getSessionUserId();
 
-    const revision = await prisma.$transaction((tx) =>
-      writePriceRevision(tx, {
+    const revision = await prisma.$transaction(async (tx) => {
+      // El precio "anterior" es el que regía en la fecha de vigencia, no el de hoy: con una
+      // revisión futura ya cargada, los dos no coinciden.
+      const history = await tx.service_item_price_revisions.findMany({
+        where: { service_item_id: input.serviceItemId },
+        select: { id: true, price: true, valid_from: true, created_at: true },
+      });
+      const previousPrice = history.length > 0 ? priceAt(history, dayKey(validFrom), item.item_price) : item.item_price;
+      return writePriceRevision(tx, {
         serviceItemId: input.serviceItemId,
         price,
-        previousPrice: item.item_price,
+        previousPrice,
         validFrom,
         source: 'manual',
         reason: input.reason,
         createdBy,
-      })
-    );
+      });
+    });
 
     logger.info('Precio actualizado a mano', {
-      data: { serviceItemId: input.serviceItemId, de: item.item_price.toString(), a: price.toString() },
+      data: { serviceItemId: input.serviceItemId, a: price.toString(), aplicado: revision.applied },
     });
     revalidatePath(COMERCIAL_PATH);
-    return ok({ id: revision.id });
+    return ok(revision);
   } catch (error) {
     logger.error('Error al actualizar el precio', { data: { error, serviceItemId: input.serviceItemId } });
     return fail(errorMessage(error, 'Error al actualizar el precio'));

@@ -19,6 +19,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import { Logger } from '@/lib/logger';
+import { argentinaDate } from '@/shared/lib/argentina-time';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { History } from 'lucide-react';
@@ -84,6 +85,7 @@ export function PriceRevisionsDialog({
 }: PriceRevisionsDialogProps) {
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
+  const today = argentinaDate();
 
   const { data: revisions = [], isPending } = useQuery({
     queryKey: ['price-revisions', serviceItemId],
@@ -109,7 +111,11 @@ export function PriceRevisionsDialog({
         toast.error(result.error);
         return;
       }
-      toast.success('Precio actualizado. La revisión anterior queda en el historial.');
+      toast.success(
+        result.data.applied
+          ? 'Precio actualizado. La revisión anterior queda en el historial.'
+          : `Precio programado: rige desde el ${moment(values.validFrom).format('DD/MM/YYYY')}.`
+      );
       form.reset({ price: '', validFrom: new Date(), reason: '' });
       queryClient.invalidateQueries({ queryKey: ['price-revisions', serviceItemId] });
       queryClient.invalidateQueries({ queryKey: ['service-items'] });
@@ -134,7 +140,7 @@ export function PriceRevisionsDialog({
         <DialogHeader>
           <DialogTitle>Precios de {itemName}</DialogTitle>
           <DialogDescription>
-            El precio vigente es el que se usa al emitir una certificación. Una vez emitida, el valor queda fijado.
+            Cada parte se certifica con el precio que regía en su fecha. Una certificación emitida no cambia.
           </DialogDescription>
         </DialogHeader>
 
@@ -174,6 +180,11 @@ export function PriceRevisionsDialog({
                       {revision.is_current && (
                         <Badge variant="success" className="ml-2">
                           Vigente
+                        </Badge>
+                      )}
+                      {!revision.is_current && moment.utc(revision.valid_from).format('YYYY-MM-DD') > today && (
+                        <Badge variant="outline" className="ml-2">
+                          Programado
                         </Badge>
                       )}
                     </TableCell>

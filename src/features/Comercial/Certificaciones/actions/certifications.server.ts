@@ -2,6 +2,8 @@
 
 import { formatVoucherLabel } from '@/features/Comercial/Facturacion/lib/invoice-type';
 import { errorMessage, fail, ok, type ActionResult } from '@/features/Empresa/Clientes/lib/action-result';
+import { loadItemPriceHistory } from '@/features/Empresa/Clientes/lib/item-price-history.server';
+import { dayKey } from '@/features/Empresa/Clientes/lib/price-at';
 import { checkPermissionServer } from '@/features/Permissions/actions/permissions.server';
 import { Prisma } from '@/generated/prisma/client';
 import type { certification_status } from '@/generated/prisma/enums';
@@ -27,12 +29,14 @@ const COMERCIAL_PATH = '/dashboard/comercial';
 /**
  * Certificación: lo trabajado para un cliente, bajo un contrato, en un período.
  *
- * El precio vigente (`is_current`) se usa **al emitir**: ahí se copia a cada línea y el
- * documento deja de mirar el catálogo. Reimprimir una certificación emitida devuelve siempre
- * los mismos importes, aunque los precios hayan cambiado diez veces desde entonces.
+ * Cada línea se cobra al precio que regía en la FECHA DEL PARTE, según el historial de
+ * revisiones del ítem: un aumento que rige desde diciembre no toca los partes de noviembre,
+ * aunque la certificación se arme o se emita después. Un precio cargado con vigencia pasada sí
+ * los alcanza, que es justamente para lo que se carga con esa fecha.
  *
- * Mientras está en borrador, en cambio, se recalcula contra el precio vigente cada vez que se
- * refresca: es lo que permite armarla y revisarla antes de que salga.
+ * Mientras está en borrador se recalcula cada vez que se refresca; al **emitir**, el precio se
+ * copia a cada línea y el documento deja de mirar el catálogo. Reimprimir una certificación
+ * emitida devuelve siempre los mismos importes, aunque los precios cambien después.
  */
 
 /**
@@ -213,7 +217,7 @@ export async function createCertification(input: CertificationFormValues): Promi
 }
 
 /**
- * Rearma las líneas del borrador con lo trabajado en el período, a precio vigente.
+ * Rearma las líneas del borrador con lo trabajado en el período, al precio de la fecha de cada parte.
  *
  * Reemplaza las líneas enteras a propósito: son un derivado de los partes diarios, no una
  * asignación que el usuario edite. No aplica la regla de "altas y bajas explícitas", que existe
@@ -258,10 +262,16 @@ export async function refreshCertificationLines(id: string): Promise<ActionResul
         quantity: true,
         description: true,
         item_id: true,
+        dailyreport: { select: { date: true } },
         service_items: { select: { id: true, item_name: true, item_price: true } },
       },
       orderBy: { id: 'asc' },
     });
+
+    const priceOn = await loadItemPriceHistory(
+      prisma,
+      rows.flatMap((row) => (row.service_items ? [row.service_items.id] : []))
+    );
 
     const total = await prisma.$transaction(async (tx) => {
       await tx.certification_lines.deleteMany({ where: { certification_id: id } });
@@ -269,8 +279,13 @@ export async function refreshCertificationLines(id: string): Promise<ActionResul
       const amounts: Prisma.Decimal[] = [];
       for (const row of rows) {
         if (!row.service_items) continue;
-        // En borrador el precio se toma del vigente. Se congela recién al emitir.
-        const amount = lineAmount(row.quantity, row.service_items.item_price);
+        // El precio de la fecha del parte. Se congela recién al emitir.
+        const unitPrice = priceOn(
+          row.service_items.id,
+          dayKey(row.dailyreport?.date ?? cert.period_to),
+          row.service_items.item_price
+        );
+        const amount = lineAmount(row.quantity, unitPrice);
         amounts.push(amount);
         await tx.certification_lines.create({
           data: {
@@ -279,7 +294,7 @@ export async function refreshCertificationLines(id: string): Promise<ActionResul
             service_item_id: row.service_items.id,
             description: row.description?.trim() || row.service_items.item_name,
             quantity: row.quantity,
-            unit_price: row.service_items.item_price,
+            unit_price: unitPrice,
             amount,
           },
         });
@@ -347,7 +362,7 @@ async function transition(
 /**
  * Emite la certificación: **acá se congela el precio**.
  *
- * Se releen los precios vigentes y se copian a cada línea junto con su importe y el total. A
+ * Se relee el precio de la fecha de cada parte y se copia a cada línea junto con su importe y el total. A
  * partir de este momento el documento no vuelve a mirar el catálogo, así que actualizar precios
  * después no cambia lo ya emitido.
  */
@@ -363,7 +378,16 @@ export async function issueCertification(id: string): Promise<ActionResult<{ tot
       select: {
         id: true,
         status: true,
-        lines: { select: { id: true, quantity: true, service_items: { select: { item_price: true } } } },
+        period_to: true,
+        lines: {
+          select: {
+            id: true,
+            quantity: true,
+            service_item_id: true,
+            service_items: { select: { item_price: true } },
+            dailyreportrows: { select: { dailyreport: { select: { date: true } } } },
+          },
+        },
       },
     });
     if (!cert) return fail('Certificación no encontrada');
@@ -371,6 +395,10 @@ export async function issueCertification(id: string): Promise<ActionResult<{ tot
     if (cert.lines.length === 0) return fail('No se puede emitir una certificación sin líneas');
 
     const issuedBy = await getSessionUserId();
+    const priceOn = await loadItemPriceHistory(
+      prisma,
+      cert.lines.map((line) => line.service_item_id)
+    );
 
     const total = await prisma.$transaction(async (tx) => {
       // Solo se emite si sigue en el estado leído: si otra acción lo cambió, no se pisa.
@@ -381,7 +409,9 @@ export async function issueCertification(id: string): Promise<ActionResult<{ tot
       if (count !== 1) return null;
       const amounts: Prisma.Decimal[] = [];
       for (const line of cert.lines) {
-        const unitPrice = line.service_items.item_price;
+        // Una línea cuyo parte se borró después se cobra al precio del cierre del período.
+        const day = dayKey(line.dailyreportrows?.dailyreport?.date ?? cert.period_to);
+        const unitPrice = priceOn(line.service_item_id, day, line.service_items.item_price);
         const amount = lineAmount(line.quantity, unitPrice);
         amounts.push(amount);
         await tx.certification_lines.update({

@@ -13,3 +13,4 @@
 15 3 * * *  curl --fail-with-body -sS -H "Authorization: Bearer $JOBS_TOKEN" $APP_URL/api/jobs/processed-commands-purge
 7 * * * *   curl --fail-with-body -sS -H "Authorization: Bearer $JOBS_TOKEN" $APP_URL/api/jobs/hse-expired-attempts
 20 7 * * *  curl --fail-with-body -sS -H "Authorization: Bearer $JOBS_TOKEN" $APP_URL/api/jobs/hse-expiry
+5 0 * * *   curl --fail-with-body -sS -H "Authorization: Bearer $JOBS_TOKEN" $APP_URL/api/jobs/price-revisions-due

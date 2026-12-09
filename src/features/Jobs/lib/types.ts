@@ -8,6 +8,7 @@ export const JOB_NAMES = [
   'processed-commands-purge',
   'hse-expired-attempts',
   'hse-expiry',
+  'price-revisions-due',
 ] as const;
 
 export type JobName = (typeof JOB_NAMES)[number];

@@ -24,6 +24,7 @@ import { PRICE_METHOD_LABELS } from '@/features/Empresa/Clientes/lib/price-metho
 import { indexConfigSchema, polynomialConfigSchema } from '@/features/Empresa/Clientes/schemas/price-rule';
 import { usePermissions } from '@/features/Permissions/hooks/usePermissions';
 import { argentinaDate } from '@/shared/lib/argentina-time';
+import moment from 'moment';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 import { PriceRuleFormDialog } from './PriceRuleFormDialog';
@@ -161,8 +162,7 @@ export function ReglasPrecioPanel({ rules, contracts }: ReglasPrecioPanelProps) 
               <DialogHeader>
                 <DialogTitle>Ejecutar: {running.name}</DialogTitle>
                 <DialogDescription>
-                  Se crea una revisión por ítem alcanzado, con el precio anterior guardado. Las certificaciones ya
-                  emitidas no cambian: su precio quedó congelado al emitirlas.
+                  Los partes anteriores a la fecha de vigencia se siguen cobrando con el precio que tenían.
                 </DialogDescription>
               </DialogHeader>
 
@@ -228,7 +228,13 @@ export function ReglasPrecioPanel({ rules, contracts }: ReglasPrecioPanelProps) 
                         toast.error(result.error);
                         return;
                       }
-                      toast.success(`Se actualizaron ${result.data.items} ítems`);
+                      const count = result.data.items;
+                      const items = `${count} ${count === 1 ? 'ítem' : 'ítems'}`;
+                      toast.success(
+                        result.data.scheduled
+                          ? `Precio programado para ${items}: rige desde el ${moment(validFrom).format('DD/MM/YYYY')}.`
+                          : `Precio actualizado en ${items}.`
+                      );
                       setRunning(null);
                     })
                   }

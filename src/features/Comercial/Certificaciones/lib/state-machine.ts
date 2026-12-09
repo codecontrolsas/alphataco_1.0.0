@@ -16,7 +16,7 @@ import type { certification_status } from '@/generated/prisma/enums';
  * anula y se emite otra. Es lo mismo que el proyecto ya aplica a cualquier registro en estado
  * cerrado, y acá pesa más porque el número ya salió y alguien lo tiene.
  *
- * El borrador, en cambio, se recalcula contra el precio vigente cada vez que se refresca.
+ * El borrador, en cambio, se recalcula cada vez que se refresca (al precio de la fecha de cada parte).
  *
  * Las transiciones `══` no son acciones del usuario sobre la certificación: las hace el módulo de
  * facturación al autorizar en ARCA la factura o la nota de crédito total. Por eso no figuran en
