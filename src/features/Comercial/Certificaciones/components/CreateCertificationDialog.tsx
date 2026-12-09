@@ -73,8 +73,7 @@ export function CreateCertificationDialog({ open, onOpenChange, onCreated }: Cre
         <DialogHeader>
           <DialogTitle>Nueva certificación</DialogTitle>
           <DialogDescription>
-            Se crea en borrador. Las líneas se arman con lo trabajado en el período y los precios se congelan recién al
-            emitirla.
+            Se crea en borrador con lo trabajado en el período. Cada parte se cobra al precio que regía en su fecha.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>

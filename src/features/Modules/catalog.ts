@@ -370,7 +370,7 @@ export const MODULE_CATALOG: Readonly<Record<ModuleKey, ModuleDef>> = {
     softDeps: [],
     tabs: ['comercial:comerce'],
     routes: ['/dashboard/comercial', '/dashboard/configuration/customers', '/dashboard/configuration/services'],
-    jobs: [],
+    jobs: ['price-revisions-due'],
     buckets: ['contract-documents'],
     externalResources: ['customers', 'commercial-sectors', 'customer-areas'],
     tables: [

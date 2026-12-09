@@ -4308,12 +4308,20 @@ model price_update_runs {
   applied_by      String?                        @db.Uuid
   items_affected  Int                            @default(0)
   note            String?
+  /// Desde cuando rigen los precios de la corrida. Nulo en corridas anteriores a la vigencia real.
+  valid_from      DateTime?                      @db.Date
+  /// Factor aplicado y coeficientes cargados: la corrida tiene que poder rehacerse a mano.
+  factor          Decimal?                       @db.Decimal(20, 10)
+  coefficients    Json?
+  /// Nombre de la regla al ejecutarla, para que el historial no cambie si la regla se renombra.
+  rule_name       String?
   company         company                        @relation(fields: [company_id], references: [id], onDelete: Cascade)
   rule            price_update_rules?            @relation(fields: [rule_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
   price_revisions service_item_price_revisions[]
 
   @@index([company_id], map: "idx_price_update_runs_company_id")
   @@index([rule_id], map: "idx_price_update_runs_rule_id")
+  @@unique([rule_id, valid_from], map: "uq_price_update_runs_rule_valid_from", where: raw("(rule_id IS NOT NULL AND valid_from IS NOT NULL)"))
   @@schema("public")
 }
 
