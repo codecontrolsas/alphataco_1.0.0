@@ -36,19 +36,13 @@ export const almacenesSection = defineSection({
     {
       slug: 'stock-y-ficha-del-material',
       access: [tab('almacenes', 'stock')],
-      screens: [
-        { path: '/dashboard/warehouse', tab: 'stock' },
-        { path: '/dashboard/warehouse/materials/*' },
-      ],
+      screens: [{ path: '/dashboard/warehouse', tab: 'stock' }, { path: '/dashboard/warehouse/materials/*' }],
       related: ['almacenes', 'movimientos-de-stock', 'materiales', 'prestamos-de-herramientas'],
     },
     {
       slug: 'movimientos-de-stock',
       access: [tab('almacenes', 'movimientos')],
-      screens: [
-        { path: '/dashboard/warehouse', tab: 'movimientos' },
-        { path: '/dashboard/warehouse/movements/*' },
-      ],
+      screens: [{ path: '/dashboard/warehouse', tab: 'movimientos' }, { path: '/dashboard/warehouse/movements/*' }],
       related: [
         'circuito-de-materiales',
         'pedidos-de-materiales',
@@ -66,10 +60,7 @@ export const almacenesSection = defineSection({
     {
       slug: 'pedidos-de-materiales',
       access: [tab('almacenes', 'pedidos')],
-      screens: [
-        { path: '/dashboard/warehouse', tab: 'pedidos' },
-        { path: '/dashboard/warehouse/requests/*' },
-      ],
+      screens: [{ path: '/dashboard/warehouse', tab: 'pedidos' }, { path: '/dashboard/warehouse/requests/*' }],
       related: [
         'circuito-de-materiales',
         'movimientos-de-stock',
@@ -100,7 +91,7 @@ export const almacenesSection = defineSection({
     {
       slug: 'configuracion-de-almacenes',
       access: [tab('almacenes', 'config-almacen')],
-      screens: [{ path: '/dashboard/warehouse', tab: 'config-almacen' }],
+      screens: [{ path: '/dashboard/configuration', tab: 'almacenes' }],
       related: ['materiales', 'pedidos-de-materiales', 'movimientos-de-stock', 'gomeria'],
     },
   ],

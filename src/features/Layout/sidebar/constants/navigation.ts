@@ -31,7 +31,6 @@ import {
   Receipt,
   ReceiptText,
   Repeat,
-  Ruler,
   ScrollText,
   Settings,
   ShieldCheck,
@@ -180,7 +179,6 @@ export const navigationLinks: NavigationLink[] = [
     items: [
       { name: 'Clientes', tabSlug: 'comerce', subTabSlug: 'customers' },
       { name: 'Contratos', tabSlug: 'comerce', subTabSlug: 'service' },
-      { name: 'Unidades de medida', tabSlug: 'comerce', subTabSlug: 'mensure_units' },
       { name: 'Reglas de precio', tabSlug: 'comerce', subTabSlug: 'reglas-precio' },
       { name: 'Certificaciones', tabSlug: 'comerce', subTabSlug: 'certificaciones' },
       { name: 'Facturación', tabSlug: 'comerce', subTabSlug: 'facturacion' },
@@ -252,7 +250,6 @@ export const navigationLinks: NavigationLink[] = [
         visibleWhenAny: [{ moduleSlug: 'mantenimiento', tabSlug: 'catalogo_cubiertas' }],
       },
       { name: 'Depósitos', tabSlug: 'depositos' },
-      { name: 'Configuración', tabSlug: 'config-almacen' },
     ],
   },
   {
@@ -271,7 +268,6 @@ export const navigationLinks: NavigationLink[] = [
       { name: 'Retenciones', tabSlug: 'retenciones' },
       { name: 'Libro IVA', tabSlug: 'libro-iva' },
       { name: 'Proveedores', tabSlug: 'proveedores' },
-      { name: 'Configuración', tabSlug: 'config-compras' },
     ],
   },
   {
@@ -289,7 +285,6 @@ export const navigationLinks: NavigationLink[] = [
       { name: 'Cheques propios', tabSlug: 'cheques-propios' },
       { name: 'Conciliación', tabSlug: 'conciliacion' },
       { name: 'Retenciones sufridas', tabSlug: 'retenciones-sufridas' },
-      { name: 'Configuración', tabSlug: 'config-tesoreria' },
     ],
   },
   {
@@ -348,6 +343,24 @@ export const navigationLinks: NavigationLink[] = [
         ],
       },
       { name: 'Tipos de documento', tabSlug: 'documentos' },
+      // Configuración de cada módulo: el ítem no tiene permiso propio en Configuración, se ve con el del módulo.
+      // Si la empresa no tiene el módulo (o lo apaga), ese permiso no llega y el ítem no aparece.
+      {
+        name: 'Comercial',
+        tabSlug: 'comercial',
+        visibleWhenAny: [{ moduleSlug: 'comercial', tabSlug: 'mensure_units' }],
+      },
+      {
+        name: 'Almacenes',
+        tabSlug: 'almacenes',
+        visibleWhenAny: [{ moduleSlug: 'almacenes', tabSlug: 'config-almacen' }],
+      },
+      { name: 'Compras', tabSlug: 'compras', visibleWhenAny: [{ moduleSlug: 'compras', tabSlug: 'config-compras' }] },
+      {
+        name: 'Tesorería',
+        tabSlug: 'tesoreria',
+        visibleWhenAny: [{ moduleSlug: 'tesoreria', tabSlug: 'config-tesoreria' }],
+      },
     ],
   },
 ];
@@ -366,6 +379,10 @@ export const SUB_ITEM_ICONS: Record<string, NavIcon> = {
   'configuracion:vehicles': Truck,
   'configuracion:mantenimiento': Wrench,
   'configuracion:documentos': FileType,
+  'configuracion:comercial': MODULE_ICONS.comercial,
+  'configuracion:almacenes': MODULE_ICONS.almacenes,
+  'configuracion:compras': MODULE_ICONS.compras,
+  'configuracion:tesoreria': MODULE_ICONS.tesoreria,
   'empleados:employees': Users,
   'empleados:diagrams': GitBranch,
   'equipos:vehicles': Car,
@@ -373,7 +390,6 @@ export const SUB_ITEM_ICONS: Record<string, NavIcon> = {
   'equipos:inactive': XCircle,
   'comercial:customers': Users,
   'comercial:service': FileText,
-  'comercial:mensure_units': Ruler,
   'comercial:reglas-precio': TrendingUp,
   'comercial:certificaciones': FileSpreadsheet,
   'comercial:facturacion': Receipt,
@@ -395,7 +411,6 @@ export const SUB_ITEM_ICONS: Record<string, NavIcon> = {
   'almacenes:materiales': Package,
   'almacenes:cubiertas': CircleDot,
   'almacenes:depositos': Warehouse,
-  'almacenes:config-almacen': Settings,
   'compras:solicitudes': ClipboardList,
   'compras:cotizaciones': FileQuestion,
   'compras:ordenes': FileCheck,
@@ -405,7 +420,6 @@ export const SUB_ITEM_ICONS: Record<string, NavIcon> = {
   'compras:retenciones': Percent,
   'compras:libro-iva': BookOpenText,
   'compras:proveedores': Truck,
-  'compras:config-compras': Settings,
   'tesoreria:cuentas': Landmark,
   'tesoreria:movimientos': ArrowLeftRight,
   'tesoreria:transferencias': Repeat,
@@ -414,7 +428,6 @@ export const SUB_ITEM_ICONS: Record<string, NavIcon> = {
   'tesoreria:cheques-propios': ScrollText,
   'tesoreria:conciliacion': ListChecks,
   'tesoreria:retenciones-sufridas': Percent,
-  'tesoreria:config-tesoreria': Settings,
   'hse:documentos-hse': FileText,
   'hse:capacitaciones': GraduationCap,
   'hse:cumplimiento': ListChecks,

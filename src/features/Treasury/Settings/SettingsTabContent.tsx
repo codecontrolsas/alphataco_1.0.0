@@ -20,7 +20,7 @@ export default async function SettingsTabContent({ permissions }: { permissions:
     delete: permissions['tesoreria:config-tesoreria:delete'] === true,
   };
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="space-y-4">
       <TreasuryAccountsSection
         accounts={accounts}
         openings={openings}

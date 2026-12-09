@@ -192,6 +192,8 @@ export function ConceptsSection({
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   )}
+                  {/* Un concepto usado no se borra: el hueco mantiene las acciones alineadas en columna. */}
+                  {canDelete && c.used && <span className="h-8 w-8" aria-hidden="true" />}
                 </div>
               )}
             </li>

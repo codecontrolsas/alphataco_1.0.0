@@ -19,8 +19,17 @@ const negative = (value: string) => value.startsWith('-');
 const amountTone = (value: string) => (negative(value) ? 'text-danger' : '');
 
 function sumIndicators(rows: Indicators[]): Indicators {
-  const total = (key: keyof Indicators) => formatScaled(rows.reduce((acc, r) => acc + amountOf(r[key]), BigInt(0)), AMOUNT_SCALE);
-  return { balance: total('balance'), toDebit: total('toDebit'), toCredit: total('toCredit'), projected: total('projected') };
+  const total = (key: keyof Indicators) =>
+    formatScaled(
+      rows.reduce((acc, r) => acc + amountOf(r[key]), BigInt(0)),
+      AMOUNT_SCALE
+    );
+  return {
+    balance: total('balance'),
+    toDebit: total('toDebit'),
+    toCredit: total('toCredit'),
+    projected: total('projected'),
+  };
 }
 
 /** Las cuatro cifras de una cuenta (o de un total). */
@@ -32,7 +41,9 @@ function IndicatorGrid({ value }: { value: Indicators }) {
       <dt className="text-muted-foreground">A acreditar</dt>
       <dd className="text-right tabular-nums">{formatMoney(value.toCredit)}</dd>
       <dt className="font-medium">Proyectado</dt>
-      <dd className={`text-right font-medium tabular-nums ${amountTone(value.projected)}`}>{formatMoney(value.projected)}</dd>
+      <dd className={`text-right font-medium tabular-nums ${amountTone(value.projected)}`}>
+        {formatMoney(value.projected)}
+      </dd>
     </dl>
   );
 }
@@ -52,7 +63,7 @@ export function AccountCards({ accounts, canConfigure }: { accounts: TreasuryAcc
             <>
               {' '}
               Cargalas en{' '}
-              <Link href="/dashboard/treasury?tab=config-tesoreria" className="font-medium underline underline-offset-4">
+              <Link href="/dashboard/configuration?tab=tesoreria" className="font-medium underline underline-offset-4">
                 Configuración de Tesorería
               </Link>
               .
@@ -97,34 +108,38 @@ export function AccountCards({ accounts, canConfigure }: { accounts: TreasuryAcc
       {groups.map((group) => (
         <section key={group.title} aria-label={group.title} className="space-y-2">
           <h2 className="text-sm font-medium text-muted-foreground">{group.title}</h2>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {group.rows.map((a) => {
-          const Icon = KIND_ICONS[a.kind];
-          return (
-            <Link key={a.id} href={`/dashboard/treasury/accounts/${a.id}`} className="group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <Card className="h-full transition-colors group-hover:border-primary/50">
-                <CardHeader className="pb-2">
-                  <div className="flex items-center gap-2">
-                    <Icon aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground" />
-                    <CardTitle className="min-w-0 flex-1 truncate text-base">{a.name}</CardTitle>
-                    <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground" />
-                  </div>
-                  <CardDescription className="truncate">
-                    {subtitleOf(a)}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <div>
-                    <p className="text-xs text-muted-foreground">Saldo</p>
-                    <p className={`text-xl font-semibold tabular-nums ${amountTone(a.balance)}`}>{formatMoney(a.balance)}</p>
-                  </div>
-                  <IndicatorGrid value={a} />
-                </CardContent>
-              </Card>
-            </Link>
-          );
-        })}
-      </div>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {group.rows.map((a) => {
+              const Icon = KIND_ICONS[a.kind];
+              return (
+                <Link
+                  key={a.id}
+                  href={`/dashboard/treasury/accounts/${a.id}`}
+                  className="group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Card className="h-full transition-colors group-hover:border-primary/50">
+                    <CardHeader className="pb-2">
+                      <div className="flex items-center gap-2">
+                        <Icon aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground" />
+                        <CardTitle className="min-w-0 flex-1 truncate text-base">{a.name}</CardTitle>
+                        <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      </div>
+                      <CardDescription className="truncate">{subtitleOf(a)}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <div>
+                        <p className="text-xs text-muted-foreground">Saldo</p>
+                        <p className={`text-xl font-semibold tabular-nums ${amountTone(a.balance)}`}>
+                          {formatMoney(a.balance)}
+                        </p>
+                      </div>
+                      <IndicatorGrid value={a} />
+                    </CardContent>
+                  </Card>
+                </Link>
+              );
+            })}
+          </div>
         </section>
       ))}
     </div>

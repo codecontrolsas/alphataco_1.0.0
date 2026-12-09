@@ -12,17 +12,15 @@ import {
   PackageCheck,
   Percent,
   ReceiptText,
-  Settings,
   Truck,
 } from 'lucide-react';
+import { redirect } from 'next/navigation';
 import InvoicesTabContent from './Invoices/InvoicesTabContent';
 import OrdersTabContent from './Orders/OrdersTabContent';
 import PaymentsTabContent from './Payments/PaymentsTabContent';
 import QuotesTabContent from './Quotes/QuotesTabContent';
 import ReceiptsTabContent from './Receipts/ReceiptsTabContent';
 import RequestsTabContent from './Requests/RequestsTabContent';
-import SettingsTabContent from './Settings/SettingsTabContent';
-import { PurchasesSettingsSkeleton } from './Settings/fallback/PurchasesSettingsSkeleton';
 import SuppliersTabContent from './Suppliers/SuppliersTabContent';
 import VatBookTabContent from './VatBook/VatBookTabContent';
 import WithholdingsTabContent from './Withholdings/WithholdingsTabContent';
@@ -35,7 +33,11 @@ import { PeriodReportSkeleton } from './fallback/PeriodReportSkeleton';
  * Secciones elegidas desde el sidebar (`?tab=`). Los iconos son los mismos que
  * `SUB_ITEM_ICONS` de `navigation.ts`, para que cada seccion se vea igual en los dos lados.
  */
+/** La configuración del módulo vive en Configuración (daily del 9/12): el enlace viejo va ahí. */
+const LEGACY_SETTINGS_TAB = 'config-compras';
+
 export default async function PurchasesComponent({ searchParams }: { searchParams: DataTableSearchParams }) {
+  if (searchParams.tab === LEGACY_SETTINGS_TAB) redirect('/dashboard/configuration?tab=compras');
   const permissions = await getUserPermissionsMapServer();
 
   return (
@@ -116,14 +118,6 @@ export default async function PurchasesComponent({ searchParams }: { searchParam
           text: 'Proveedores',
           fallback: <SectionTableSkeleton />,
           children: <SuppliersTabContent searchParams={searchParams} permissions={permissions} />,
-        }),
-        sectionTab({
-          moduleSlug: 'compras',
-          tabSlug: 'config-compras',
-          icon: Settings,
-          text: 'Configuración',
-          fallback: <PurchasesSettingsSkeleton />,
-          children: <SettingsTabContent permissions={permissions} />,
         }),
       ]}
     />

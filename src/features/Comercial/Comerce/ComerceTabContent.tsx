@@ -1,19 +1,21 @@
-import { TableSkeleton } from '@/shared/components/skeletons/TableSkeleton';
 import { Skeleton } from '@/components/ui/skeleton';
 import CertificacionesTabContent from '@/features/Comercial/Certificaciones/CertificacionesTabContent';
 import { CertificationsTableSkeleton } from '@/features/Comercial/Certificaciones/fallback/CertificationsTableSkeleton';
 import DailyReportWrapper from '@/features/Comercial/Comerce/components/DailyReportWrapper';
 import DataCustomersWrapper from '@/features/Comercial/Comerce/components/DataCustomersWrapper';
-import MensureUnitsWrapper from '@/features/Comercial/Comerce/components/MensureUnitsWrapper';
 import ServiceComponentWrapper from '@/features/Comercial/Comerce/components/ServiceComponentWrapper';
 import { DailyReportsSkeleton } from '@/features/Comercial/Comerce/fallback/DailyReportsSkeleton';
 import FacturacionTabContent from '@/features/Comercial/Facturacion/FacturacionTabContent';
+import { TableSkeleton } from '@/shared/components/skeletons/TableSkeleton';
 
 import ReglasPrecioTabContent from '@/features/Comercial/ReglasPrecio/ReglasPrecioTabContent';
-import { MensureUnitsTableSkeleton } from '@/features/Empresa/Clientes/components/meansure_units/fallback/MensureUnitsTableSkeleton';
 import { SectionManagerServer } from '@/features/TabsManager/SectionManagerServer';
-import { ClipboardList, FileSpreadsheet, FileText, Receipt, Ruler, TrendingUp, Users } from 'lucide-react';
+import { ClipboardList, FileSpreadsheet, FileText, Receipt, TrendingUp, Users } from 'lucide-react';
+import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
+
+/** Unidades de medida pasaron a Configuración → Comercial; el enlace viejo redirige allá. */
+const LEGACY_UNITS_SUBTAB = 'mensure_units';
 
 export default function ComerceTabContent({
   searchParams,
@@ -22,6 +24,8 @@ export default function ComerceTabContent({
   searchParams: { [key: string]: string | string[] | undefined };
   permissions: Record<string, boolean>;
 }) {
+  if (searchParams.subtab === LEGACY_UNITS_SUBTAB) redirect('/dashboard/configuration?tab=comercial');
+
   return (
     <SectionManagerServer
       paramName="subtab"
@@ -58,22 +62,6 @@ export default function ComerceTabContent({
           content: (
             <Suspense fallback={<Skeleton className="h-[400px] w-full rounded-md" />}>
               <ServiceComponentWrapper />
-            </Suspense>
-          ),
-        },
-        {
-          value: 'mensure_units',
-          label: (
-            <span className="flex items-center gap-2">
-              <Ruler className="h-4 w-4" />
-              Unidades de Medida
-            </span>
-          ),
-          moduleSlug: 'comercial',
-          tabSlug: 'mensure_units',
-          content: (
-            <Suspense fallback={<MensureUnitsTableSkeleton />}>
-              <MensureUnitsWrapper searchParams={searchParams} permissions={permissions} />
             </Suspense>
           ),
         },

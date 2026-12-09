@@ -11,9 +11,9 @@ import {
   Percent,
   Repeat,
   ScrollText,
-  Settings,
   WalletCards,
 } from 'lucide-react';
+import { redirect } from 'next/navigation';
 import AccountsTabContent from './Accounts/AccountsTabContent';
 import { AccountCardsSkeleton } from './Accounts/fallback/AccountCardsSkeleton';
 import ChecksTabContent from './Checks/ChecksTabContent';
@@ -21,8 +21,6 @@ import CollectionsTabContent from './Collections/CollectionsTabContent';
 import MovementsTabContent from './Movements/MovementsTabContent';
 import OwnChecksTabContent from './OwnChecks/OwnChecksTabContent';
 import ReconciliationTabContent from './Reconciliation/ReconciliationTabContent';
-import SettingsTabContent from './Settings/SettingsTabContent';
-import { TreasurySettingsSkeleton } from './Settings/fallback/TreasurySettingsSkeleton';
 import TransfersTabContent from './Transfers/TransfersTabContent';
 import WithholdingsTabContent from './Withholdings/WithholdingsTabContent';
 
@@ -34,7 +32,11 @@ import WithholdingsTabContent from './Withholdings/WithholdingsTabContent';
  * Secciones elegidas desde el sidebar (`?tab=`). Los íconos son los mismos que `SUB_ITEM_ICONS`
  * de `navigation.ts`.
  */
+/** La configuración del módulo vive en Configuración (daily del 9/12): el enlace viejo va ahí. */
+const LEGACY_SETTINGS_TAB = 'config-tesoreria';
+
 export default async function TreasuryComponent({ searchParams }: { searchParams: DataTableSearchParams }) {
+  if (searchParams.tab === LEGACY_SETTINGS_TAB) redirect('/dashboard/configuration?tab=tesoreria');
   const permissions = await getUserPermissionsMapServer();
 
   return (
@@ -107,14 +109,6 @@ export default async function TreasuryComponent({ searchParams }: { searchParams
           text: 'Retenciones sufridas',
           fallback: <SectionTableSkeleton filterCount={2} />,
           children: <WithholdingsTabContent searchParams={searchParams} permissions={permissions} />,
-        }),
-        sectionTab({
-          moduleSlug: 'tesoreria',
-          tabSlug: 'config-tesoreria',
-          icon: Settings,
-          text: 'Configuración',
-          fallback: <TreasurySettingsSkeleton />,
-          children: <SettingsTabContent permissions={permissions} />,
         }),
       ]}
     />

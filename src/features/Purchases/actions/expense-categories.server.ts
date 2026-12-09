@@ -61,6 +61,7 @@ export async function createExpenseCategory(values: ExpenseCategoryFormValues): 
       select: { id: true },
     });
     revalidatePath(PURCHASES_PATH);
+    revalidatePath('/dashboard/configuration');
     return ok(created);
   } catch (error) {
     return toPurchaseActionError(error, logger, 'crear el concepto', duplicate(parsed.data.name));
@@ -82,6 +83,7 @@ export async function renameExpenseCategory(id: string, values: ExpenseCategoryF
     });
     if (count === 0) return fail(NOT_FOUND);
     revalidatePath(PURCHASES_PATH);
+    revalidatePath('/dashboard/configuration');
     return ok(null);
   } catch (error) {
     return toPurchaseActionError(error, logger, 'renombrar el concepto', duplicate(parsed.data.name));
@@ -100,6 +102,7 @@ export async function setExpenseCategoryActive(id: string, isActive: boolean): P
     });
     if (count === 0) return fail(NOT_FOUND);
     revalidatePath(PURCHASES_PATH);
+    revalidatePath('/dashboard/configuration');
     return ok(null);
   } catch (error) {
     return toPurchaseActionError(error, logger, isActive ? 'reactivar el concepto' : 'desactivar el concepto');

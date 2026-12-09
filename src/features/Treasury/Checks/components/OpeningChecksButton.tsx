@@ -64,7 +64,7 @@ export function OpeningChecksButton() {
             <Skeleton className="h-40 w-full" />
           ) : data.portfolios.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              Primero creá una cartera de cheques en Tesorería → Configuración.
+              Primero creá una cartera de cheques en Configuración → Tesorería.
             </p>
           ) : (
             <OpeningForm data={data} onClose={() => setOpen(false)} />

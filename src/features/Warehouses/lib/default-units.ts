@@ -1,6 +1,6 @@
 /**
  * Unidades de medida con las que arranca toda empresa. Cada empresa puede agregar las suyas
- * desde Almacenes → Configuración.
+ * desde Configuración → Almacenes.
  *
  * Fuente unica para `scripts/seed-company.ts`, la demo y la migracion
  * `20261004110000_warehouses_module_permissions` (que las copia literal: una migracion no

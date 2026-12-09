@@ -68,7 +68,7 @@ export function NewCheckbookDialog() {
         </DialogHeader>
         {!isLoading && accounts.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No hay cuentas bancarias activas: creala en Tesorería → Configuración.
+            No hay cuentas bancarias activas: creala en Configuración → Tesorería.
           </p>
         ) : (
           <Form {...form}>
