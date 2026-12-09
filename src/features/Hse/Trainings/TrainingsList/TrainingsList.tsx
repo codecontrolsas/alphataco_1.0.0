@@ -16,7 +16,7 @@ export async function TrainingsList({ searchParams }: { searchParams: DataTableS
   ]);
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_TrainingsDataTable
           data={data}
           totalRows={total}

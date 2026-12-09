@@ -13,6 +13,7 @@ interface StepManualRepairsProps {
   inputRef: Ref<ManualRepairsInputHandle>;
   onDraftStateChange: (state: ManualRepairDraftState) => void;
   disabled: boolean;
+  isOtherEquipment: boolean;
 }
 
 /**
@@ -25,12 +26,15 @@ export function StepManualRepairs({
   inputRef,
   onDraftStateChange,
   disabled,
+  isOtherEquipment,
 }: StepManualRepairsProps) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         {/* Encabezado de sección: no es un <Label> porque no rotula ningún control */}
-        <h3 className="text-sm leading-none font-medium">Cargá las reparaciones que necesita el equipo</h3>
+        <h3 className="text-sm leading-none font-medium">
+          Cargá las reparaciones que necesita el {isOtherEquipment ? 'equipamiento' : 'equipo'}
+        </h3>
         <Badge variant="secondary" className="shrink-0">
           <span className="tabular-nums">{repairs.length}</span> {repairs.length === 1 ? 'reparación' : 'reparaciones'}
         </Badge>

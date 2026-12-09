@@ -21,7 +21,7 @@ Aplica cuando:
 - [ ] Permisos cargados en servidor (`getUserPermissionsMapServer()` o `getModulePermissions()`) y pasados como prop al Client Component (solo si la tabla tiene columna `actions` con botones protegidos)
 - [ ] `<PermissionGuard module="x" action="view" redirect>` envuelve la página completa (si aplica a la tabla)
 - [ ] **NO cargar facets en SSR** — los facets se cargan lazy (on-demand) en el cliente. El Server Component NO debe llamar a `getXxxFacets()` ni pasar `initialFacets` como prop
-- [ ] Card wrapper: `<Card><CardContent className="pt-6">` envuelve el Client Component **salvo que el componente padre ya provea un `<Card>`** — en ese caso omitir o reemplazar por `<div>` para evitar Card anidada. Verificar el árbol de componentes antes de decidir.
+- [ ] Card wrapper: `<Card><CardContent>` (la `Card` ya trae `py-6`; un `pt-6` extra deja el doble de aire arriba que abajo) envuelve el Client Component **salvo que el componente padre ya provea un `<Card>`** — en ese caso omitir o reemplazar por `<div>` para evitar Card anidada. Verificar el árbol de componentes antes de decidir.
 
 ### CLIENT COMPONENT (\_{Entity}DataTable.tsx)
 
@@ -214,11 +214,11 @@ const facetedFilters = useMemo(() => [
 
 ### Card Wrapper Obligatorio
 
-**El DataTable DEBE estar envuelto en `<Card><CardContent className="pt-6">`** para dar fondo y contencion visual. Sin esto, la tabla queda con fondo transparente.
+**El DataTable DEBE estar envuelto en `<Card><CardContent>` (la `Card` ya trae `py-6`; un `pt-6` extra deja el doble de aire arriba que abajo)** para dar fondo y contencion visual. Sin esto, la tabla queda con fondo transparente.
 
 ```typescript
 <Card>
-  <CardContent className="pt-6">
+  <CardContent>
     <_EntityDataTable ... />
   </CardContent>
 </Card>

@@ -39,7 +39,7 @@ export default async function MarcasList({ searchParams, permissionsMap }: Marca
 
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_MarcasDataTable
           data={data}
           totalRows={total}

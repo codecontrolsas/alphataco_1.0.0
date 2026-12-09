@@ -8,7 +8,7 @@ import { StackedCell } from '@/shared/components/common/StackedCell';
 import { formatArgentinaDay } from '@/shared/lib/argentina-time';
 import { formSourceLabels } from '@/shared/utils/mappers';
 import { type ColumnDef } from '@tanstack/react-table';
-import { CheckCircle2, CircleOff, ClipboardCheck, FileText, Pencil, XCircle, type LucideIcon } from 'lucide-react';
+import { CheckCircle2, CircleOff, ClipboardCheck, Eye, FileText, Pencil, XCircle, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import type { FormListItem } from './actions.server';
 
@@ -61,7 +61,7 @@ export function getColumns(permissions: PermissionChecker, canConfigure = false)
         return (
           <StackedCell
             className={inactive ? 'opacity-50' : undefined}
-            maxWidthClass="max-w-[350px]"
+            maxWidthClass="max-w-[300px]"
             primary={
               canView && !inactive ? (
                 <Link href={`/dashboard/forms/${id}`} title={name} className="hover:underline">
@@ -205,8 +205,9 @@ export function getColumns(permissions: PermissionChecker, canConfigure = false)
         return (
           <div className="flex items-center gap-2">
             {showView && (
-              <Link href={`/dashboard/forms/${id}`} className={ACTION_LINK_CLASS}>
-                Ver formulario
+              <Link href={`/dashboard/forms/${id}`} className={ACTION_LINK_CLASS} aria-label={`Ver formulario ${name}`}>
+                <Eye className="size-3.5" aria-hidden="true" />
+                Ver
               </Link>
             )}
             {showEdit && (

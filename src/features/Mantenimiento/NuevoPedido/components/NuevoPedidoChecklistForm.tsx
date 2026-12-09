@@ -213,6 +213,7 @@ export function NuevoPedidoChecklistForm({
             inputRef={state.manualRepairsRef}
             onDraftStateChange={state.handleManualDraftStateChange}
             disabled={isSubmitting}
+            isOtherEquipment={data.isOtherEquipment}
           />
         ) : (
           <StepChecklistItems

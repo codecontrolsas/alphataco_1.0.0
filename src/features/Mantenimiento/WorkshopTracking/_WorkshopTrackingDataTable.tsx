@@ -252,7 +252,7 @@ export function _WorkshopTrackingDataTable({
       <TrackingMetrics metricsPromise={metricsPromise} onViewOrder={openDetail} />
 
       <Card>
-        <CardContent className="pt-6">
+        <CardContent>
           <DataTable
             columns={columns}
             data={data}
@@ -287,7 +287,10 @@ export function _WorkshopTrackingDataTable({
           className="bg-background/50 fixed inset-0 z-50 flex items-center justify-center"
         >
           <div className="bg-card flex items-center gap-3 rounded-lg p-4 shadow-lg">
-            <div className="border-primary h-5 w-5 animate-spin rounded-full border-2 border-t-transparent" aria-hidden="true" />
+            <div
+              className="border-primary h-5 w-5 animate-spin rounded-full border-2 border-t-transparent"
+              aria-hidden="true"
+            />
             <span className="text-sm">Cargando detalle de orden...</span>
           </div>
         </div>

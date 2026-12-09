@@ -39,7 +39,7 @@ export default async function TiposList({ searchParams, permissionsMap }: TiposL
 
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_TiposDataTable
           data={data}
           totalRows={total}

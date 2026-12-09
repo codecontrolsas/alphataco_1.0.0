@@ -23,7 +23,7 @@ export async function MovementsList({ searchParams, permissionsMap }: MovementsL
 
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_MovementsDataTable
           data={data}
           totalRows={total}

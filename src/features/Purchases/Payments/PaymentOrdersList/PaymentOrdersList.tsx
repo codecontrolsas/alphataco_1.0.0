@@ -2,10 +2,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
 import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { PaymentOrdersAttentionSection } from './PaymentOrdersAttentionSection';
 import { getPaymentOrdersAttention, getPaymentOrdersPaginated } from './actions.server';
 import { _PaymentOrdersDataTable } from './components/_PaymentOrdersDataTable';
 import { PAYMENT_ORDERS_TABLE_ID as TABLE_ID } from './constants';
-import { PaymentOrdersAttentionSection } from './PaymentOrdersAttentionSection';
 
 export async function PaymentOrdersList({ searchParams }: { searchParams: DataTableSearchParams }) {
   const tableParams = stripPrefixFromSearchParams(searchParams, TABLE_ID);
@@ -23,7 +23,7 @@ export async function PaymentOrdersList({ searchParams }: { searchParams: DataTa
 
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_PaymentOrdersDataTable
           data={data}
           totalRows={total}

@@ -12,11 +12,11 @@ import { ViewManagerServer } from '@/features/TabsManager/ViewManagerServer';
 import { CatalogTableSurface } from '@/shared/components/common/CatalogFormSheet';
 import { AlertTriangle, Building2, CircleDot, ClipboardList, Plus } from 'lucide-react';
 import { Suspense } from 'react';
-import { TALLER_VIEW_TABS } from './lib/taller-visibility';
 import { OperacionesPipelineContent } from './Pipeline/OperacionesPipeline/OperacionesPipelineContent';
 import { OperacionesPipelineSkeleton } from './Pipeline/OperacionesPipeline/fallback/OperacionesPipelineSkeleton';
 import { TallerPipelineContent } from './Pipeline/TallerPipeline/TallerPipelineContent';
 import { TallerPipelineSkeleton } from './Pipeline/TallerPipeline/fallback/TallerPipelineSkeleton';
+import { TALLER_VIEW_TABS } from './lib/taller-visibility';
 
 interface MantenimientoComponentProps {
   searchParams: { [key: string]: string | string[] | undefined };
@@ -88,7 +88,10 @@ export default async function MantenimientoComponent({ searchParams, permissions
                   value: 'taller',
                   label: 'Taller',
                   description: 'Programación, ingreso, mantenimiento y gomería',
-                  visibleWhenAny: TALLER_VIEW_TABS.map((tabSlug) => ({ moduleSlug: 'mantenimiento' as const, tabSlug })),
+                  visibleWhenAny: TALLER_VIEW_TABS.map((tabSlug) => ({
+                    moduleSlug: 'mantenimiento' as const,
+                    tabSlug,
+                  })),
                   content: (
                     <Suspense fallback={<TallerPipelineSkeleton />}>
                       <TallerPipelineContent searchParams={searchParams} permissions={permissions} />
@@ -164,7 +167,7 @@ export default async function MantenimientoComponent({ searchParams, permissions
           label: (
             <span className="flex items-center gap-2">
               <Plus className="h-4 w-4" />
-              Nuevo Pedido
+              Nuevo pedido
             </span>
           ),
           moduleSlug: 'mantenimiento',
@@ -183,7 +186,7 @@ export default async function MantenimientoComponent({ searchParams, permissions
           label: (
             <span className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4" />
-              Equipos con Desvíos
+              Equipos con desvíos
             </span>
           ),
           moduleSlug: 'mantenimiento',

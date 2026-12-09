@@ -44,7 +44,7 @@ export async function EquiposList({ searchParams, permissionsMap }: EquiposListP
       <DocTypeMetricsSection metrics={metrics} />
 
       <Card>
-        <CardContent className="pt-6">
+        <CardContent>
           <_DocTypesDataTable
             applies={document_applies.Equipos}
             data={data}

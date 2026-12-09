@@ -72,7 +72,7 @@ export function TableSkeleton({
   if (!inCard) return content;
   return (
     <Card>
-      <CardContent className="pt-6">{content}</CardContent>
+      <CardContent>{content}</CardContent>
     </Card>
   );
 }

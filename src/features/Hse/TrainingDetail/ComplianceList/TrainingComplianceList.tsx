@@ -22,7 +22,7 @@ export async function TrainingComplianceList({
   ]);
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_TrainingComplianceDataTable
           data={data}
           totalRows={total}

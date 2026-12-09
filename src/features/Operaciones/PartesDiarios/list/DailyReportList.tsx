@@ -3,8 +3,8 @@ import { getTablePreferences } from '@/shared/actions/table-preferences';
 import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
 import { getDailyReportAttentionCounts, getDailyReportFacets, getDailyReportsPaginated } from './actions.server';
-import { _DailyReportDataTable } from './components/_DailyReportDataTable';
 import { DailyReportMetricsSection } from './components/DailyReportMetricsSection';
+import { _DailyReportDataTable } from './components/_DailyReportDataTable';
 
 // ============================================================================
 // PROPS
@@ -52,10 +52,12 @@ export async function DailyReportList({ searchParams, permissionsMap }: Props) {
       <DailyReportMetricsSection
         paramNamespace={PARAM_NAMESPACE}
         serverStatus={firstParam(tableParams.status)}
-        facets={facets} attention={attention} />
+        facets={facets}
+        attention={attention}
+      />
 
       <Card>
-        <CardContent className="pt-6">
+        <CardContent>
           <_DailyReportDataTable
             data={data}
             totalRows={total}

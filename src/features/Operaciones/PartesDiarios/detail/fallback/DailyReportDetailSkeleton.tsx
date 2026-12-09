@@ -4,7 +4,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 export function DailyReportDetailSkeleton() {
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <div className="space-y-4">
           {/* Pestañas de estado */}
           <div className="flex gap-2 border-b pb-3">

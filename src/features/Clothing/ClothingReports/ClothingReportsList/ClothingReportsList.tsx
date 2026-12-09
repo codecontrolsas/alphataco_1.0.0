@@ -1,5 +1,5 @@
-import { getUserPermissionsMapServer } from '@/features/Permissions/actions/permissions.server';
 import { Card, CardContent } from '@/components/ui/card';
+import { getUserPermissionsMapServer } from '@/features/Permissions/actions/permissions.server';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
 import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
@@ -37,7 +37,7 @@ export default async function ClothingReportsList({ searchParams }: ClothingRepo
 
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_ClothingReportsDataTable
           data={data}
           totalRows={total}

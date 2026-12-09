@@ -115,7 +115,7 @@ export function OtherEquipmentMaintenanceTable({ equipmentId, initialData }: Oth
           <Wrench aria-hidden="true" className="h-10 w-10 text-muted-foreground/50" />
           <p className="font-medium">Sin órdenes de mantenimiento</p>
           <p className="max-w-md text-sm text-muted-foreground text-pretty">
-            Acá vas a ver las órdenes de este equipamiento. Se generan desde Mantenimiento → Nuevo Pedido, eligiendo el
+            Acá vas a ver las órdenes de este equipamiento. Se generan desde Mantenimiento → Nuevo pedido, eligiendo el
             camino Equipamientos.
           </p>
         </CardContent>
@@ -126,7 +126,7 @@ export function OtherEquipmentMaintenanceTable({ equipmentId, initialData }: Oth
   return (
     <TooltipProvider delayDuration={100}>
       <Card>
-        <CardContent className="pt-6">
+        <CardContent>
           <DataTable
             columns={columns}
             data={rows}

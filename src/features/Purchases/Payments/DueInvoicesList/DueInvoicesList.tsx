@@ -2,10 +2,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
 import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { DueInvoicesAttentionSection } from './DueInvoicesAttentionSection';
 import { getDueInvoicesAttention, getDueInvoicesPaginated } from './actions.server';
 import { _DueInvoicesDataTable } from './components/_DueInvoicesDataTable';
 import { DUE_INVOICES_TABLE_ID as TABLE_ID } from './constants';
-import { DueInvoicesAttentionSection } from './DueInvoicesAttentionSection';
 
 interface Props {
   searchParams: DataTableSearchParams;
@@ -29,7 +29,7 @@ export async function DueInvoicesList({ searchParams, canCreate = false }: Props
 
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_DueInvoicesDataTable
           data={data}
           totalRows={total}

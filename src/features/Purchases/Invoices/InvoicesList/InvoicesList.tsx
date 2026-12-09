@@ -2,10 +2,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
 import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { InvoicesAttentionSection } from './InvoicesAttentionSection';
 import { getSupplierInvoicesAttention, getSupplierInvoicesPaginated } from './actions.server';
 import { _InvoicesDataTable } from './components/_InvoicesDataTable';
 import { INVOICES_TABLE_ID as TABLE_ID } from './constants';
-import { InvoicesAttentionSection } from './InvoicesAttentionSection';
 
 export async function InvoicesList({ searchParams }: { searchParams: DataTableSearchParams }) {
   const tableParams = stripPrefixFromSearchParams(searchParams, TABLE_ID);
@@ -23,7 +23,7 @@ export async function InvoicesList({ searchParams }: { searchParams: DataTableSe
 
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_InvoicesDataTable
           data={data}
           totalRows={total}

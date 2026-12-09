@@ -37,7 +37,7 @@ export default async function CompanyDocsMensualesList({ searchParams }: Props) 
       <DocumentStateMetricsSection tableId={MENSUALES_TABLE_ID} counts={counts} />
 
       <Card>
-        <CardContent className="pt-6">
+        <CardContent>
           <_CompanyDocsDataTable
             data={data}
             totalRows={total}

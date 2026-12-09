@@ -24,7 +24,7 @@ export async function ReceiptsList({ searchParams }: Props) {
 
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_ReceiptsDataTable
           data={data}
           totalRows={total}

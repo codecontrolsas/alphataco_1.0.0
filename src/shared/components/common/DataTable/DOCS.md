@@ -483,7 +483,7 @@ export default async function Page({ searchParams }: Props) {
 | `showFilterToggle`        | `boolean`                            | `false`                           | Mostrar botón para ocultar/mostrar filtros                              |
 | `initialFilterVisibility` | `Record<string, boolean>`            | `{}`                              | Visibilidad inicial de filtros (desde BD)                               |
 | `paramNamespace`          | `string`                             | `undefined`                       | Namespace para aislar params de URL entre DataTables en la misma página |
-| `data-testid`             | `string`                             | `'data-table'`                    | ID para pruebas (testing)                                             |
+| `data-testid`             | `string`                             | `'data-table'`                    | ID para pruebas (testing)                                               |
 | `isFetchingFacets`        | `boolean`                            | `undefined`                       | Loading state de facets — evita flash vacío en opciones de filtro       |
 | `queryFn`                 | `(params) => Promise<{data, total}>` | `undefined`                       | Activa client-side mode: datos via React Query en vez de SSR            |
 | `queryKey`                | `readonly unknown[]`                 | `undefined`                       | Query key base para React Query (client-side mode)                      |
@@ -822,7 +822,7 @@ const mergedFilterVisibility = useMemo(() => {
 
 ## Card wrapper obligatorio
 
-El `DataTable` **debe estar envuelto en `<Card><CardContent className="pt-6">`** para dar fondo y contención visual. Sin esto, la tabla queda con fondo transparente.
+El `DataTable` **debe estar envuelto en `<Card><CardContent>` (la `Card` ya trae `py-6`; un `pt-6` extra deja el doble de aire arriba que abajo)** para dar fondo y contención visual. Sin esto, la tabla queda con fondo transparente.
 
 ```typescript
 // Server Component (XxxList.tsx)
@@ -830,7 +830,7 @@ import { Card, CardContent } from '@/components/ui/card';
 
 return (
   <Card>
-    <CardContent className="pt-6">
+    <CardContent>
       <_XxxDataTable ... />
     </CardContent>
   </Card>

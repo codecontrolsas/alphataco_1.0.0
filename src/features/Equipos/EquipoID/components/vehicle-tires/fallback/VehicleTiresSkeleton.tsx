@@ -44,7 +44,7 @@ export function VehicleTiresSkeleton({ ordersOnly = false }: VehicleTiresSkeleto
 
       {/* Orders table skeleton */}
       <Card>
-        <CardContent className="pt-6">
+        <CardContent>
           <div className="space-y-4">
             {/* Toolbar area */}
             <div className="flex items-center justify-between gap-2">

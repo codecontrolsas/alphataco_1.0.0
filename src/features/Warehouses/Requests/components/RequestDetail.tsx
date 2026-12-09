@@ -1,11 +1,11 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { PurchaseRequestStatusBadge } from '@/features/Purchases/Requests/components/PurchaseRequestStatusBadge';
-import type { PurchaseRequestStatus } from '@/features/Purchases/lib/request-state-machine';
-import { ShoppingCart } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { PurchaseRequestStatusBadge } from '@/features/Purchases/Requests/components/PurchaseRequestStatusBadge';
+import type { PurchaseRequestStatus } from '@/features/Purchases/lib/request-state-machine';
 import { formatArgentinaDateTime, formatDateAr } from '@/shared/lib/argentina-time';
+import { ShoppingCart } from 'lucide-react';
 import Link from 'next/link';
 import type { MaterialRequestDetail } from '../../actions/requests.server';
 import { formatMoney, formatQuantity } from '../../lib/format';
@@ -37,19 +37,27 @@ const AWAITING_DELIVERY = new Set(['APPROVED', 'PARTIALLY_DELIVERED']);
  * Cuerpo del detalle (datos del pedido, materiales, entregas y compras). Lo comparten la pagina de detalle
  * y el panel lateral de la lista, que ponen su propia cabecera con el numero, el estado y las acciones.
  */
-export function RequestDetailBody({ request, purchases }: { request: MaterialRequestDetail; purchases: RequestPurchases }) {
+export function RequestDetailBody({
+  request,
+  purchases,
+}: {
+  request: MaterialRequestDetail;
+  purchases: RequestPurchases;
+}) {
   const canGeneratePurchase = purchases.canCreate && AWAITING_DELIVERY.has(request.status);
   const at = formatArgentinaDateTime;
 
   return (
     <div className="space-y-4">
       <Card>
-        <CardContent className="pt-6">
+        <CardContent>
           <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Field label="Pedido por">
               {request.requestedBy} · {at(request.createdAt)}
             </Field>
-            <Field label={`Se imputa a (${DESTINATION_TYPE_LABELS[request.destinationType]})`}>{request.destination ?? '—'}</Field>
+            <Field label={`Se imputa a (${DESTINATION_TYPE_LABELS[request.destinationType]})`}>
+              {request.destination ?? '—'}
+            </Field>
             {request.workOrder && <Field label="Orden de trabajo">{request.workOrder}</Field>}
             {request.decision && (
               <Field label={DECISION_TITLE[request.status] ?? 'Aprobado por'}>
@@ -91,36 +99,37 @@ export function RequestDetailBody({ request, purchases }: { request: MaterialReq
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Material</TableHead>
-                <TableHead className="text-right">Pedido</TableHead>
-                <TableHead className="text-right">Entregado</TableHead>
-                <TableHead className="text-right">Pendiente</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {request.lines.map((line) => (
-                <TableRow key={line.id}>
-                  <TableCell>
-                    <Link href={`/dashboard/warehouse/materials/${line.material.id}`} className="hover:underline">
-                      <span className="font-mono text-xs text-muted-foreground">{line.material.code}</span> {line.material.name}
-                    </Link>
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {formatQuantity(line.requested)} {line.material.unit}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {formatQuantity(line.delivered)} {line.material.unit}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {Number(line.pending) > 0 ? `${formatQuantity(line.pending)} ${line.material.unit}` : '—'}
-                  </TableCell>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Material</TableHead>
+                  <TableHead className="text-right">Pedido</TableHead>
+                  <TableHead className="text-right">Entregado</TableHead>
+                  <TableHead className="text-right">Pendiente</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {request.lines.map((line) => (
+                  <TableRow key={line.id}>
+                    <TableCell>
+                      <Link href={`/dashboard/warehouse/materials/${line.material.id}`} className="hover:underline">
+                        <span className="font-mono text-xs text-muted-foreground">{line.material.code}</span>{' '}
+                        {line.material.name}
+                      </Link>
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {formatQuantity(line.requested)} {line.material.unit}
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {formatQuantity(line.delivered)} {line.material.unit}
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {Number(line.pending) > 0 ? `${formatQuantity(line.pending)} ${line.material.unit}` : '—'}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </div>
         </CardContent>
       </Card>

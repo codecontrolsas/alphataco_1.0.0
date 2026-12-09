@@ -15,16 +15,16 @@ Se entra desde **Formularios** en el menú lateral.
 
 La tabla lista los formularios de la empresa:
 
-| Columna | Qué muestra |
-|---|---|
-| **Nombre** | El nombre del formulario, con un contador de respuestas al costado. Es un enlace que abre el formulario. |
-| **Descripción** | Para qué sirve. |
-| **Código** | El código interno de la plantilla (oculto al principio). |
-| **Tipo** | **Normalizado** (los checklists actuales) o **Formulario personalizado** (formularios del sistema anterior). |
-| **Estado** | **Activo** o **Inactivo**. Los inactivos se ven atenuados y no se pueden abrir. |
-| **Creación** | Fecha en que se cargó el formulario. |
-| **Respuestas** | Cuántas respuestas tiene. |
-| Acciones | **Ver formulario**. |
+| Columna         | Qué muestra                                                                                                  |
+| --------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Nombre**      | El nombre del formulario, con un contador de respuestas al costado. Es un enlace que abre el formulario.     |
+| **Descripción** | Para qué sirve.                                                                                              |
+| **Código**      | El código interno de la plantilla (oculto al principio).                                                     |
+| **Tipo**        | **Normalizado** (los checklists actuales) o **Formulario personalizado** (formularios del sistema anterior). |
+| **Estado**      | **Activo** o **Inactivo**. Los inactivos se ven atenuados y no se pueden abrir.                              |
+| **Creación**    | Fecha en que se cargó el formulario.                                                                         |
+| **Respuestas**  | Cuántas respuestas tiene.                                                                                    |
+| Acciones        | **Ver**.                                                                                                     |
 
 **Filtros.** **Estado**, **Tipo**, **Nombre**, **Descripción**, **Código** y **Fecha de creación**. El buscador es **Buscar formularios por nombre o descripción...** **Excel** exporta el listado.
 
@@ -35,36 +35,46 @@ Los formularios **no se crean desde esta pantalla**. Cada checklist replica un f
 Cada checklist además sabe **a qué equipos aplica**: está asociado a tipos o subtipos de equipo, y al responderlo solo se ofrecen los equipos que coinciden.
 
 <Callout type="info" title="Formularios personalizados">
-Los formularios del tipo **Formulario personalizado** vienen del sistema anterior. Se pueden abrir para ver la lista de respuestas que tenían e imprimirlos vacíos (**Imprimir vacío**), pero no admiten respuestas nuevas: al intentar responder aparece **Formulario de estructura antigua detectado**. Todo lo que sigue en esta guía se refiere a los checklists **Normalizados**.
+  Los formularios del tipo **Formulario personalizado** vienen del sistema anterior. Se pueden abrir para ver la lista
+  de respuestas que tenían e imprimirlos vacíos (**Imprimir vacío**), pero no admiten respuestas nuevas: al intentar
+  responder aparece **Formulario de estructura antigua detectado**. Todo lo que sigue en esta guía se refiere a los
+  checklists **Normalizados**.
 </Callout>
 
 ## Cómo responder un checklist
 
 <Steps>
   <Step title="Abrí el formulario">
-    En la tabla, hacé clic en el nombre o en **Ver formulario**, y después en **Nueva respuesta**.
+    En la tabla, hacé clic en el nombre o en **Ver**, y después en **Nueva respuesta**.
   </Step>
   <Step title="Completá la Información General">
-    Elegí el **Equipo** (obligatorio). Al elegirlo se ven su marca, modelo, número de serie e interno. Completá **Chofer** (obligatorio; se busca por nombre o documento entre los empleados activos), **Fecha** y **Hora** (obligatorias). **Cliente**, **Kilometraje**, **Horómetro** y **Observaciones** son opcionales.
+    Elegí el **Equipo** (obligatorio). Al elegirlo se ven su marca, modelo, número de serie e interno. Completá
+    **Chofer** (obligatorio; se busca por nombre o documento entre los empleados activos), **Fecha** y **Hora**
+    (obligatorias). **Cliente**, **Kilometraje**, **Horómetro** y **Observaciones** son opcionales.
   </Step>
   <Step title="Declará el enganche, si corresponde">
-    En los checklists de unidades que llevan acoplado o semirremolque aparece **Enganche**: hacé clic en **Agregar enganche** y elegí la unidad en **Seleccionar Equipo Enganchado** (solo aparecen los equipos compatibles). Al declararlo se muestra la sección propia del acoplado.
+    En los checklists de unidades que llevan acoplado o semirremolque aparece **Enganche**: hacé clic en **Agregar
+    enganche** y elegí la unidad en **Seleccionar Equipo Enganchado** (solo aparecen los equipos compatibles). Al
+    declararlo se muestra la sección propia del acoplado.
   </Step>
   <Step title="Respondé cada sección">
-    Las secciones se abren y cierran como acordeón. Cada ítem se responde con **Bueno**, **Malo** o **No aplica**. Algunos ítems se responden por lado (**Izquierda** y **Derecha**) y otros piden una fecha o una opción propia. Todos los ítems son obligatorios.
+    Las secciones se abren y cierran como acordeón. Cada ítem se responde con **Bueno**, **Malo** o **No aplica**.
+    Algunos ítems se responden por lado (**Izquierda** y **Derecha**) y otros piden una fecha o una opción propia. Todos
+    los ítems son obligatorios.
   </Step>
   <Step title="Agregá observaciones por ítem (si el formulario las tiene)">
-    Los checklists que en papel tienen una columna de observaciones (como el de la hidrogrúa) muestran un campo **Observación** en cada ítem: describí qué encontraste. Ese texto viaja al desvío y a la orden de trabajo del taller.
+    Los checklists que en papel tienen una columna de observaciones (como el de la hidrogrúa) muestran un campo
+    **Observación** en cada ítem: describí qué encontraste. Ese texto viaja al desvío y a la orden de trabajo del
+    taller.
   </Step>
-  <Step title="Guardá">
-    Hacé clic en **Guardar Checklist**. **Limpiar** el formulario lo deja en blanco.
-  </Step>
+  <Step title="Guardá">Hacé clic en **Guardar Checklist**. **Limpiar** el formulario lo deja en blanco.</Step>
 </Steps>
 
 Si falta algún ítem, el formulario no se guarda y marca en rojo lo pendiente (por ejemplo "… es requerido"). **No aplica** sirve para los ítems que no corresponden a esa unidad (por ejemplo un conector de acoplado en un vehículo liviano): no cuenta como falla.
 
 <Callout type="tip" title="Ver diagrama de partes">
-Algunos checklists traen el dibujo de nomenclatura del formulario en papel. Si está disponible, aparece el enlace **Ver diagrama de partes** debajo de la información general. Es solo de consulta: no forma parte de la inspección.
+  Algunos checklists traen el dibujo de nomenclatura del formulario en papel. Si está disponible, aparece el enlace
+  **Ver diagrama de partes** debajo de la información general. Es solo de consulta: no forma parte de la inspección.
 </Callout>
 
 ### Kilometraje y horómetro
@@ -76,10 +86,18 @@ El kilometraje y el horómetro no pueden ser menores a los que el equipo ya tien
 Cada ítem respondido como **Malo** genera un **desvío** sobre ese equipo, marcado como crítico si el ítem lo es. Lo que ves después de guardar depende del resultado:
 
 <Flow title="Del checklist al taller">
-  <FlowStep title="Checklist con fallas" module="Formularios" tone="warning">Uno o más ítems en Malo: se registran los desvíos.</FlowStep>
-  <FlowStep title="Registrar Desvíos" module="Formularios" tone="info">Elegís el supervisor de turno y se crea la solicitud de mantenimiento.</FlowStep>
-  <FlowStep title="Validación" module="Mantenimiento" tone="info" to="validar-solicitudes">El supervisor revisa la solicitud.</FlowStep>
-  <FlowStep title="Taller" module="Mantenimiento" tone="success" to="del-checklist-al-taller">El equipo entra al taller y se repara.</FlowStep>
+  <FlowStep title="Checklist con fallas" module="Formularios" tone="warning">
+    Uno o más ítems en Malo: se registran los desvíos.
+  </FlowStep>
+  <FlowStep title="Registrar Desvíos" module="Formularios" tone="info">
+    Elegís el supervisor de turno y se crea la solicitud de mantenimiento.
+  </FlowStep>
+  <FlowStep title="Validación" module="Mantenimiento" tone="info" to="validar-solicitudes">
+    El supervisor revisa la solicitud.
+  </FlowStep>
+  <FlowStep title="Taller" module="Mantenimiento" tone="success" to="del-checklist-al-taller">
+    El equipo entra al taller y se repara.
+  </FlowStep>
 </Flow>
 
 **Si hubo fallas.** Aparece **Checklist guardado** con la cantidad de ítems con fallos (y cuántos críticos), y se abre **Registrar Desvíos**:
@@ -92,7 +110,8 @@ Cada ítem respondido como **Malo** genera un **desvío** sobre ese equipo, marc
     Podés agregar un comentario a cada ítem fallado, describiendo el problema.
   </Step>
   <Step title="Registrá">
-    Hacé clic en **Registrar Desvíos**. El aviso dice cuántos desvíos se registraron y en cuántas solicitudes, por ejemplo **Se registraron 3 desvío(s) en 1 solicitud(es) para revisión del supervisor.**
+    Hacé clic en **Registrar Desvíos**. El aviso dice cuántos desvíos se registraron y en cuántas solicitudes, por
+    ejemplo **Se registraron 3 desvío(s) en 1 solicitud(es) para revisión del supervisor.**
   </Step>
 </Steps>
 
@@ -101,7 +120,9 @@ Si declaraste un enganche y hay fallas en las dos unidades, se crea **una solici
 **Si no hubo fallas.** Aparece **Checklist guardado correctamente** con la pregunta de si querés registrar un desvío igualmente, por algo que el checklist no cubre. **Sí, registrar desvío** abre **Registrar desvío adicional**, donde elegís el supervisor y los ítems; **No, continuar** termina.
 
 <Callout type="warning" title="Si cerrás Registrar Desvíos sin registrar">
-La respuesta del checklist y sus desvíos quedan guardados igual, pero **sin solicitud de mantenimiento**. Esos desvíos no se pierden: quedan pendientes en Mantenimiento, en **Equipos con desvíos**, desde donde se puede crear la solicitud después. Ver <GuideLink to="equipos-con-desvios">Equipos con desvíos</GuideLink>.
+  La respuesta del checklist y sus desvíos quedan guardados igual, pero **sin solicitud de mantenimiento**. Esos desvíos
+  no se pierden: quedan pendientes en Mantenimiento, en **Equipos con desvíos**, desde donde se puede crear la solicitud
+  después. Ver <GuideLink to="equipos-con-desvios">Equipos con desvíos</GuideLink>.
 </Callout>
 
 Guardar un checklist **no cambia la condición del equipo**: un equipo con fallas sigue figurando como estaba hasta que Mantenimiento aprueba su entrada al taller. El recorrido completo, con la validación y el taller, está en <GuideLink to="del-checklist-al-taller">Del checklist al taller</GuideLink>.
@@ -110,17 +131,17 @@ Guardar un checklist **no cambia la condición del equipo**: un equipo con falla
 
 Al abrir un formulario normalizado ves su nombre, los botones **Imprimir PDF vacío** y **Nueva respuesta**, y la tabla de respuestas:
 
-| Columna | Qué muestra |
-|---|---|
-| **Fecha** | La fecha de la inspección. |
-| **Equipo** | El equipo inspeccionado. |
-| **Chofer** | Quién manejaba la unidad. |
-| **Cliente** | El cliente, si se cargó. |
-| **Kilometraje** / **Horómetro** | Lo cargado en la inspección. |
-| **Resultado** | **Aprobado** (ningún ítem en Malo) o **Fallido** (al menos uno en Malo). |
-| **Usuario** | Quién cargó la respuesta. |
-| **Observaciones** | Las observaciones generales (oculta al principio). |
-| Acciones | **Ver**. |
+| Columna                         | Qué muestra                                                              |
+| ------------------------------- | ------------------------------------------------------------------------ |
+| **Fecha**                       | La fecha de la inspección.                                               |
+| **Equipo**                      | El equipo inspeccionado.                                                 |
+| **Chofer**                      | Quién manejaba la unidad.                                                |
+| **Cliente**                     | El cliente, si se cargó.                                                 |
+| **Kilometraje** / **Horómetro** | Lo cargado en la inspección.                                             |
+| **Resultado**                   | **Aprobado** (ningún ítem en Malo) o **Fallido** (al menos uno en Malo). |
+| **Usuario**                     | Quién cargó la respuesta.                                                |
+| **Observaciones**               | Las observaciones generales (oculta al principio).                       |
+| Acciones                        | **Ver**.                                                                 |
 
 **Filtros.** De entrada se ven **Fecha**, **Resultado** y **Equipo**; también hay **Usuario**, **Chofer**, **Cliente** y **Observaciones**. El buscador es **Buscar respuestas...** y **Excel** exporta las respuestas filtradas.
 
@@ -148,21 +169,24 @@ Las respuestas cargadas por cualquiera de esos caminos aparecen en la lista de r
 
 ## Permisos
 
-| Para… | Hace falta |
-|---|---|
-| Ver el listado, abrir los formularios, responder, ver respuestas y descargar PDFs | **Ver** en Formularios |
-| Elegir supervisor y registrar desvíos | No requiere un permiso aparte; la solicitud la valida después un supervisor con permiso en Mantenimiento |
+| Para…                                                                             | Hace falta                                                                                               |
+| --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Ver el listado, abrir los formularios, responder, ver respuestas y descargar PDFs | **Ver** en Formularios                                                                                   |
+| Elegir supervisor y registrar desvíos                                             | No requiere un permiso aparte; la solicitud la valida después un supervisor con permiso en Mantenimiento |
 
 ## Problemas frecuentes
 
 <Callout type="info" title="El equipo no aparece en la lista">
-El checklist solo ofrece equipos **activos** de los tipos o subtipos a los que está asociado. Si el equipo es de otro tipo, probablemente corresponda otro checklist. Si el equipo está dado de baja, no aparece.
+  El checklist solo ofrece equipos **activos** de los tipos o subtipos a los que está asociado. Si el equipo es de otro
+  tipo, probablemente corresponda otro checklist. Si el equipo está dado de baja, no aparece.
 </Callout>
 
 <Callout type="info" title="No me deja guardar el kilometraje">
-Es menor al que el equipo ya tiene registrado. Revisá el odómetro de la unidad: el mínimo aceptado se muestra junto a la etiqueta **Kilometraje**. Si el registrado está mal, hay que corregirlo en la ficha del equipo.
+  Es menor al que el equipo ya tiene registrado. Revisá el odómetro de la unidad: el mínimo aceptado se muestra junto a
+  la etiqueta **Kilometraje**. Si el registrado está mal, hay que corregirlo en la ficha del equipo.
 </Callout>
 
 <Callout type="info" title="No encuentro un formulario en la lista">
-Puede estar **Inactivo** (filtrá por **Estado**) o no estar cargado para tu empresa. Los formularios nuevos se piden por soporte.
+  Puede estar **Inactivo** (filtrá por **Estado**) o no estar cargado para tu empresa. Los formularios nuevos se piden
+  por soporte.
 </Callout>

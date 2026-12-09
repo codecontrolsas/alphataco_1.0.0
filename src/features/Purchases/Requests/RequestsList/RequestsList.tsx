@@ -2,10 +2,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
 import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { RequestsAttentionSection } from './RequestsAttentionSection';
 import { getPurchaseRequestsAttention, getPurchaseRequestsPaginated } from './actions.server';
 import { _RequestsDataTable } from './components/_RequestsDataTable';
 import { REQUESTS_TABLE_ID as TABLE_ID } from './constants';
-import { RequestsAttentionSection } from './RequestsAttentionSection';
 
 export async function RequestsList({ searchParams }: { searchParams: DataTableSearchParams }) {
   const tableParams = stripPrefixFromSearchParams(searchParams, TABLE_ID);
@@ -23,7 +23,7 @@ export async function RequestsList({ searchParams }: { searchParams: DataTableSe
 
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_RequestsDataTable
           data={data}
           totalRows={total}

@@ -179,7 +179,7 @@ export function ReconciliationView({
           { label: 'Libro sin conciliar (ingresos / egresos)', value: `${s.unreconciledIn}|${s.unreconciledOut}` },
         ].map((k) => (
           <Card key={k.label}>
-            <CardContent className="pt-6">
+            <CardContent>
               <p className="text-xs text-muted-foreground">{k.label}</p>
               {k.value.includes('|') ? (
                 <p className="text-lg font-semibold tabular-nums">

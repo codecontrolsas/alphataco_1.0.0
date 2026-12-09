@@ -26,14 +26,15 @@ interface PageHeaderProps {
 /**
  * Encabezado de página: título, dato `meta`, descripción y acciones. Si recibe más de una
  * sección, bajo `md` suma un selector (`<details>`) para cambiar de sección, porque ahí el
- * sidebar está oculto. Server Component: sin estado propio.
+ * sidebar está oculto. Va dentro de una card: nada de la página queda sobre el fondo.
+ * Server Component: sin estado propio.
  */
 export function PageHeader({ title, description, meta, actions, sections }: PageHeaderProps) {
   const showSections = sections && sections.items.length > 1;
   const activeItem = showSections ? sections.items.find((item) => item.value === sections.activeValue) : undefined;
 
   return (
-    <header className="flex min-w-0 flex-col gap-3">
+    <header className="bg-card flex min-w-0 flex-col gap-3 rounded-xl border px-4 py-4 sm:px-5">
       <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-4 gap-y-3">
         <div className="min-w-0 space-y-1">
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -52,9 +53,9 @@ export function PageHeader({ title, description, meta, actions, sections }: Page
           summaryClassName="focus-visible:ring-ring flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-md border px-3 text-sm outline-none focus-visible:ring-2 [&::-webkit-details-marker]:hidden"
           summary={
             <>
-              <span className="min-w-0 truncate">
-                <span className="text-muted-foreground">Sección: </span>
-                <span className="font-medium">{activeItem.label}</span>
+              <span className="flex min-w-0 items-center gap-1">
+                <span className="text-muted-foreground shrink-0">Sección:</span>
+                <span className="inline-flex min-w-0 truncate font-medium">{activeItem.label}</span>
               </span>
               <ChevronDown aria-hidden="true" className="size-4 shrink-0 transition-transform group-open:rotate-180" />
             </>

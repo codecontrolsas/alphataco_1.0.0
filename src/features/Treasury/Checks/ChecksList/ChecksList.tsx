@@ -25,7 +25,7 @@ export async function ChecksList({ searchParams, permissionsMap }: Props) {
 
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_ChecksDataTable
           data={data}
           totalRows={total}

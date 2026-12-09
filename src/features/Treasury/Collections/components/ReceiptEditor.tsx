@@ -328,7 +328,7 @@ export function ReceiptEditor({
         )}
 
         <Card>
-          <CardContent className="pt-6">
+          <CardContent>
             <TextareaFormField control={form.control} name="notes" label="Observaciones (opcional)" rows={2} />
           </CardContent>
         </Card>

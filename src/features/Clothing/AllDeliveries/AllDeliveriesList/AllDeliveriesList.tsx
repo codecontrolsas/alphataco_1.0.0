@@ -35,7 +35,7 @@ export default async function AllDeliveriesList({ searchParams }: AllDeliveriesL
 
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_AllDeliveriesDataTable
           data={data}
           totalRows={total}

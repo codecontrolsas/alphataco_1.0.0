@@ -16,7 +16,7 @@ export async function TimesList({ searchParams }: { searchParams: DataTableSearc
   ]);
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_TimesDataTable
           data={data}
           totalRows={total}

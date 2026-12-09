@@ -5,7 +5,7 @@ export function CertificationsTableSkeleton() {
   return (
     <div className="space-y-4" aria-busy="true" aria-label="Cargando certificaciones">
       <Card>
-        <CardContent className="pt-6">
+        <CardContent>
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap gap-2">
