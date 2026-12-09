@@ -380,3 +380,29 @@ export async function getChecklistAnswersSingleFacet(
     return { counts: new Map() };
   }
 }
+
+/**
+ * Resumen de las respuestas de una plantilla para la cabecera de la vista: total, aprobadas,
+ * fallidas y la fecha de la última. Mismas verificaciones de permiso y empresa que la tabla.
+ */
+export async function getChecklistAnswersSummary(templateId: string) {
+  const companyId = await resolveTemplateCompanyId(templateId);
+  if (!companyId) return null;
+  try {
+    const where = withCompany({ template_id: templateId }, companyId);
+    const [byResult, last] = await Promise.all([
+      prisma.checklist_answers.groupBy({ by: ['result'], where, _count: true }),
+      prisma.checklist_answers.aggregate({ where, _max: { created_at: true } }),
+    ]);
+    const totals = { passed: 0, failed: 0, pending: 0 };
+    for (const row of byResult) totals[normalizeResult(row.result)] += row._count;
+    return {
+      total: totals.passed + totals.failed + totals.pending,
+      ...totals,
+      lastAt: last._max.created_at,
+    };
+  } catch (error) {
+    logger.error('Error al resumir respuestas de checklist', { data: { error, templateId } });
+    throw error;
+  }
+}

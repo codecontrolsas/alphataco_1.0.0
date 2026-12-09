@@ -436,6 +436,13 @@ export const PERMISSIONS = {
             parent: 'mantenimiento',
             allowedActions: ['view', 'create', 'update'],
           },
+          preventive_programs: {
+            slug: 'preventive_programs',
+            name: 'Programas preventivos',
+            tabId: '10000000-0000-0000-0000-000000000163',
+            parent: 'mantenimiento',
+            allowedActions: ['view', 'create', 'update', 'delete'],
+          },
         },
       },
       // Venia de Documentacion > Tipos de Documentos. Ojo: esta tab la MONTAN tambien Equipos

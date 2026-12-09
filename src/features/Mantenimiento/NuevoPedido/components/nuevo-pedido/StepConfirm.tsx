@@ -1,18 +1,11 @@
 'use client';
 
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { MaintenanceStatusPill } from '@/features/Mantenimiento/shared/components/MaintenanceStatusPill';
 import type { ManualRepair } from '@/features/Mantenimiento/shared/components/ManualRepairsInput';
-import {
-  PREVENTIVE_TYPES,
-  PREVENTIVE_TYPE_DESCRIPTIONS,
-  PREVENTIVE_TYPE_ICONS,
-  type PreventiveType,
-} from '@/features/Mantenimiento/shared/preventive-maintenance';
-import { cn } from '@/lib/utils';
-import { CheckCircle, User, Wrench } from 'lucide-react';
-import type { CurrentUserForSupervisorCheck } from '../../actions/queries.server';
+import { User } from 'lucide-react';
+import type { ReactNode } from 'react';
+import type { CurrentUserForSupervisorCheck, PreventiveProgramOption } from '../../actions/queries.server';
 import type { RequestType, ResourceOption, SelectedDeviation, SupervisorOption } from './types';
 
 export interface StepConfirmProps {
@@ -28,7 +21,7 @@ export interface StepConfirmProps {
   requestType: RequestType;
   selectedDeviations: SelectedDeviation[];
   selectedEquipment: ResourceOption | undefined;
-  selectedPreventiveType: PreventiveType | '';
+  selectedPreventiveProgram: PreventiveProgramOption | undefined;
   selectedSupervisor: SupervisorOption | undefined;
 }
 
@@ -46,7 +39,7 @@ export function StepConfirm({
   requestType,
   selectedDeviations,
   selectedEquipment,
-  selectedPreventiveType,
+  selectedPreventiveProgram,
   selectedSupervisor,
 }: StepConfirmProps) {
   // Determinar el supervisor para mostrar en el resumen
@@ -54,182 +47,134 @@ export function StepConfirm({
     ? { fullName: currentUser?.fullname, email: currentUser?.email }
     : selectedSupervisor;
 
+  const program = selectedPreventiveProgram;
+  const programNames = program ? [...program.groupNames, ...program.looseTaskNames] : [];
+
   return (
     <div className="space-y-4">
-      <div
-        className={cn(
-          'rounded-lg border p-4',
-          isCurrentUserSupervisor
-            ? 'border-ok/30 bg-ok-subtle text-ok-subtle-foreground'
-            : 'border-info/30 bg-info-subtle text-info-subtle-foreground'
-        )}
-      >
-        <div className="mb-2 flex items-center gap-2 font-medium">
-          <CheckCircle aria-hidden="true" className="h-5 w-5" />
-          {isCurrentUserSupervisor ? 'Resumen del Pedido' : 'Resumen de la Solicitud'}
-        </div>
-        <p className="text-sm">
-          {isCurrentUserSupervisor
-            ? 'Verifica la información antes de crear el pedido de mantenimiento.'
-            : 'Verifica la información antes de enviar la solicitud al supervisor.'}
-        </p>
-      </div>
-
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm">{isOtherEquipment ? 'Equipamiento' : 'Equipo'}</CardTitle>
-        </CardHeader>
-        <CardContent>
+      <dl className="divide-y rounded-lg border">
+        <ConfirmRow label={isOtherEquipment ? 'Equipamiento' : 'Equipo'}>
           <p className="font-medium">{selectedEquipment?.label}</p>
           <p className="text-sm text-muted-foreground">
             {[selectedEquipment?.typeName, selectedEquipment?.subTypeName].filter(Boolean).join(' · ')}
           </p>
-          {!isOtherEquipment && kilometer && <p className="text-sm tabular-nums">Kilometraje: {kilometer} km</p>}
-          {engineHours && <p className="text-sm tabular-nums">Horómetro: {engineHours} hs</p>}
+          {(!isOtherEquipment && kilometer) || engineHours ? (
+            <p className="mt-1 text-sm tabular-nums">
+              {[
+                !isOtherEquipment && kilometer ? `${kilometer} km` : null,
+                engineHours ? `${engineHours} hs de horómetro` : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
+          ) : null}
           {driverName && (
-            <div className="flex items-center gap-2 mt-2">
-              <User className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm text-muted-foreground">Chofer:</span>
+            <p className="mt-1 flex flex-wrap items-center gap-1.5 text-sm">
+              <User aria-hidden="true" className="h-4 w-4 text-muted-foreground" />
+              <span className="text-muted-foreground">Chofer</span>
               {driverFileNumber && (
-                <span className="text-xs font-mono bg-muted px-1.5 py-0.5 rounded">{driverFileNumber}</span>
+                <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">{driverFileNumber}</span>
               )}
               <span className="font-medium">{driverName}</span>
-            </div>
+            </p>
           )}
-        </CardContent>
-      </Card>
+        </ConfirmRow>
 
-      {requestType === 'preventive' ? (
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm">Tipo de mantenimiento</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            <div className="flex items-center gap-2">
-              <Badge variant="outline" className="gap-1">
-                <Wrench className="h-3 w-3" />
-                Mantenimiento Preventivo
-              </Badge>
-            </div>
-            {selectedPreventiveType && (
-              <Card className="mt-2">
-                <CardContent className="p-3 flex items-center gap-3">
-                  {(() => {
-                    const Icon = PREVENTIVE_TYPE_ICONS[selectedPreventiveType as PreventiveType];
-                    return <Icon className="h-6 w-6 text-muted-foreground" />;
-                  })()}
-                  <div>
-                    <p className="font-medium text-sm">{PREVENTIVE_TYPES[selectedPreventiveType as PreventiveType]}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {PREVENTIVE_TYPE_DESCRIPTIONS[selectedPreventiveType as PreventiveType]}
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-            {preventiveDescription.trim() && (
-              <div className="space-y-1 pt-1">
-                <p className="text-xs font-medium text-muted-foreground">Descripción</p>
-                <p className="text-sm whitespace-pre-line">{preventiveDescription.trim()}</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      ) : requestType === 'manual' ? (
-        /* Carga manual: no hay desvíos de checklist, lo que se confirma son las
-             reparaciones que escribió el supervisor. */
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm">Reparaciones ({manualRepairs.length})</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="space-y-2">
-              {manualRepairs.map((repair) => {
-                return (
-                  <li key={repair.localId} className="text-sm flex items-start gap-2">
-                    <span aria-hidden="true" className="text-muted-foreground">
-                      •
-                    </span>
-                    <div>
-                      <span className="font-medium">{repair.freeText}</span>
-                      {repair.images.length > 0 && (
-                        <Badge variant="secondary" className="ml-2 text-xs">
-                          {repair.images.length} {repair.images.length === 1 ? 'foto' : 'fotos'}
-                        </Badge>
-                      )}
-                      {repair.description.trim() && (
-                        <p className="text-sm text-muted-foreground mt-1 italic">
-                          &quot;{repair.description.trim()}&quot;
-                        </p>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </CardContent>
-        </Card>
-      ) : (
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm">Items con Desvío ({selectedDeviations.length})</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="space-y-2">
-              {selectedDeviations.map((d) => (
-                <li key={d.itemId} className="text-sm flex items-start gap-2">
-                  <span aria-hidden="true" className="text-muted-foreground">
-                    •
+        {requestType === 'preventive' ? (
+          <ConfirmRow label="Preventivo">
+            {program ? (
+              <>
+                <p className="font-medium">
+                  {program.name}
+                  <span className="ml-2 font-normal text-muted-foreground tabular-nums">
+                    {program.taskCount === 1 ? '1 tarea' : `${program.taskCount} tareas`}
                   </span>
-                  <div>
-                    <span className="font-medium">{d.itemLabel}</span>
-                    {d.isCritical && (
-                      <Badge variant="destructive" className="ml-2 text-xs">
-                        Crítico
-                      </Badge>
-                    )}
-                    {d.comment && <p className="text-sm text-muted-foreground mt-1 italic">&quot;{d.comment}&quot;</p>}
-                  </div>
+                </p>
+                {programNames.length > 0 && (
+                  <ul aria-label="Grupos y tareas" className="mt-2 flex flex-wrap gap-1.5">
+                    {programNames.map((name) => (
+                      <li key={name}>
+                        <Badge variant="secondary" className="font-normal">
+                          {name}
+                        </Badge>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            ) : null}
+            {preventiveDescription.trim() && (
+              <p className="mt-2 text-sm whitespace-pre-line text-muted-foreground">{preventiveDescription.trim()}</p>
+            )}
+          </ConfirmRow>
+        ) : requestType === 'manual' ? (
+          /* Carga manual: lo que se confirma son las reparaciones escritas a mano */
+          <ConfirmRow label={manualRepairs.length === 1 ? '1 reparación' : `${manualRepairs.length} reparaciones`}>
+            <ul className="space-y-2">
+              {manualRepairs.map((repair) => (
+                <li key={repair.localId} className="text-sm">
+                  <span className="font-medium">{repair.freeText}</span>
+                  {repair.images.length > 0 && (
+                    <Badge variant="secondary" className="ml-2 text-xs">
+                      {repair.images.length} {repair.images.length === 1 ? 'foto' : 'fotos'}
+                    </Badge>
+                  )}
+                  {repair.description.trim() && (
+                    <p className="mt-0.5 text-muted-foreground">{repair.description.trim()}</p>
+                  )}
                 </li>
               ))}
             </ul>
-          </CardContent>
-        </Card>
-      )}
+          </ConfirmRow>
+        ) : (
+          <ConfirmRow label={selectedDeviations.length === 1 ? '1 desvío' : `${selectedDeviations.length} desvíos`}>
+            <ul className="space-y-2">
+              {selectedDeviations.map((d) => (
+                <li key={d.itemId} className="text-sm">
+                  <span className="font-medium">{d.itemLabel}</span>
+                  {d.isCritical && (
+                    <Badge variant="destructive" className="ml-2 text-xs">
+                      Crítico
+                    </Badge>
+                  )}
+                  {d.comment && <p className="mt-0.5 text-muted-foreground">{d.comment}</p>}
+                </li>
+              ))}
+            </ul>
+          </ConfirmRow>
+        )}
 
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm">Supervisor {isCurrentUserSupervisor ? '(Tú)' : 'Asignado'}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="font-medium">{supervisorToShow?.fullName}</p>
+        <ConfirmRow label="Supervisor">
+          <p className="font-medium">
+            {supervisorToShow?.fullName}
+            {isCurrentUserSupervisor && <span className="ml-2 font-normal text-muted-foreground">(vos)</span>}
+          </p>
           <p className="text-sm text-muted-foreground">{supervisorToShow?.email}</p>
-          {isCurrentUserSupervisor && (
-            <Badge variant="success" className="mt-2">
-              Supervisor del pedido
-            </Badge>
-          )}
-        </CardContent>
-      </Card>
+        </ConfirmRow>
 
-      {/* Estado inicial según el flujo: sin N° de orden, que se asigna recién al ingresar a taller */}
-      <div className="rounded-lg bg-muted p-3">
-        <p className="text-sm font-medium">
-          {isCurrentUserSupervisor ? 'Estado inicial del pedido' : 'Estado inicial de la solicitud'}
-        </p>
-        <div className="mt-1">
+        {/* Estado inicial según el flujo: sin N° de orden, que se asigna recién al ingresar a taller */}
+        <ConfirmRow label="Queda en">
           {isCurrentUserSupervisor ? (
             <MaintenanceStatusPill entity="order" status="pending_scheduling" />
           ) : (
             <MaintenanceStatusPill entity="request" status="pending_approval" />
           )}
-        </div>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {isCurrentUserSupervisor
-            ? 'El pedido aparecerá en "Pedidos de Mantenimiento" → "Pendientes" para asignarle fecha.'
-            : 'La solicitud aparecerá en "Pendientes de Validar" para que el supervisor la apruebe.'}
-        </p>
-      </div>
+          <p className="mt-1.5 text-sm text-muted-foreground text-pretty">
+            {isCurrentUserSupervisor
+              ? 'Pedido aprobado. El taller le asigna fecha en Gestión → Taller.'
+              : 'Solicitud para el supervisor elegido, en Gestión → Supervisión → Por validar.'}
+          </p>
+        </ConfirmRow>
+      </dl>
+    </div>
+  );
+}
+
+function ConfirmRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="grid gap-1 px-4 py-3 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-4">
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd className="min-w-0">{children}</dd>
     </div>
   );
 }

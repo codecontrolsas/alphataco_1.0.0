@@ -1,6 +1,7 @@
 'use server';
 
 import { resolveChecklistEmployeeId } from '@/features/Checklists/lib/checklist-attribution';
+import { approvalLevels } from '@/features/Empresa/General/OrgChart/lib/approval-chain';
 import {
   NUEVO_PEDIDO_CREATE,
   NUEVO_PEDIDO_VIEW,
@@ -13,8 +14,9 @@ import { getServerAuthProfile } from '@/shared/actions/auth.actions';
 import { CACHE_TAGS } from '@/shared/constants/cache';
 import { argentinaDate } from '@/shared/lib/argentina-time';
 import { prisma } from '@/shared/lib/prisma';
-import { getSessionEmployeeIdClaim } from '@/shared/lib/session';
+import { getSessionEmployeeIdClaim, getSessionUserId } from '@/shared/lib/session';
 import { getActiveCompanyId } from '@/shared/lib/tenant';
+import { runInCompanyScope } from '@/shared/lib/tenant-context';
 import { invalidateCacheTags } from '@/shared/utils/cache-invalidation';
 import { cookies } from 'next/headers';
 
@@ -343,6 +345,66 @@ export async function fetchActiveEmployeesForChecklist() {
 }
 
 /**
+ * Disponibilidad de cada supervisor para hoy: tiene que tener legajo vinculado y, en el diagrama del
+ * día, una novedad laboralmente activa. Los no disponibles se devuelven igual, marcados.
+ */
+async function withWorkAvailability(
+  profiles: Array<{ id: string; fullname: string | null; email: string | null; employee_id: string | null }>,
+  orgChartLevel: number | null = null
+) {
+  // FIX: ahora se verifica TANTO is_active del registro COMO work_active del tipo de novedad
+  const employeeIds = profiles.filter((p) => p.employee_id !== null).map((p) => p.employee_id!);
+
+  const activeEmployeeIds = new Set<string>();
+
+  if (employeeIds.length > 0) {
+    // Día argentino (el contenedor corre en UTC)
+    const [todayYear, todayMonth, todayDay] = argentinaDate().split('-').map(Number);
+    const today = { day: todayDay!, month: todayMonth!, year: todayYear! };
+
+    const activeDiagrams = await prisma.employees_diagram.findMany({
+      where: {
+        employee_id: { in: employeeIds },
+        day: today.day,
+        month: today.month,
+        year: today.year,
+        // Solo verificar que el tipo de novedad sea laboralmente activo
+        diagram_type_employees_diagram_diagram_typeTodiagram_type: {
+          work_active: true,
+        },
+      },
+      select: { employee_id: true },
+    });
+
+    activeDiagrams.forEach((d) => activeEmployeeIds.add(d.employee_id));
+
+    serverLogger.debug('Supervisores con diagrama laboralmente activo hoy', {
+      data: {
+        checked: employeeIds.length,
+        active: activeEmployeeIds.size,
+        today,
+      },
+    });
+  }
+
+  // Retornar TODOS los supervisores con metadata de disponibilidad
+  return profiles.map((profile) => {
+    const hasLinkedEmployee = profile.employee_id !== null;
+    const hasActiveDiagram = hasLinkedEmployee ? activeEmployeeIds.has(profile.employee_id!) : false;
+    return {
+      id: profile.id,
+      fullName: profile.fullname || profile.email || 'Sin nombre',
+      email: profile.email,
+      hasLinkedEmployee,
+      hasActiveDiagram,
+      isAvailable: hasLinkedEmployee && hasActiveDiagram,
+      /** Escalón del organigrama (1 = jefe inmediato); null si la lista no sale del organigrama. */
+      orgChartLevel,
+    };
+  });
+}
+
+/**
  * Supervisores de turno de una empresa (usuarios con rol "Administrador Operaciones").
  * Son los usuarios que el chofer puede seleccionar al registrar desvíos.
  * Filtra por la compañía indicada usando share_company_users, exigiendo que la pertenencia
@@ -393,59 +455,78 @@ async function getSupervisorsForCompany(company_id: string) {
       return [];
     }
 
-    // Paso 3: Verificar diagrama laboralmente activo para hoy
-    // FIX: ahora se verifica TANTO is_active del registro COMO work_active del tipo de novedad
-    const employeeIds = profiles.filter((p) => p.employee_id !== null).map((p) => p.employee_id!);
-
-    const activeEmployeeIds = new Set<string>();
-
-    if (employeeIds.length > 0) {
-      // Día argentino (el contenedor corre en UTC)
-      const [todayYear, todayMonth, todayDay] = argentinaDate().split('-').map(Number);
-      const today = { day: todayDay!, month: todayMonth!, year: todayYear! };
-
-      const activeDiagrams = await prisma.employees_diagram.findMany({
-        where: {
-          employee_id: { in: employeeIds },
-          day: today.day,
-          month: today.month,
-          year: today.year,
-          // Solo verificar que el tipo de novedad sea laboralmente activo
-          diagram_type_employees_diagram_diagram_typeTodiagram_type: {
-            work_active: true,
-          },
-        },
-        select: { employee_id: true },
-      });
-
-      activeDiagrams.forEach((d) => activeEmployeeIds.add(d.employee_id));
-
-      serverLogger.debug('Supervisores con diagrama laboralmente activo hoy', {
-        data: {
-          checked: employeeIds.length,
-          active: activeEmployeeIds.size,
-          today,
-        },
-      });
-    }
-
-    // Retornar TODOS los supervisores con metadata de disponibilidad
-    return profiles.map((profile) => {
-      const hasLinkedEmployee = profile.employee_id !== null;
-      const hasActiveDiagram = hasLinkedEmployee ? activeEmployeeIds.has(profile.employee_id!) : false;
-      return {
-        id: profile.id,
-        fullName: profile.fullname || profile.email || 'Sin nombre',
-        email: profile.email,
-        hasLinkedEmployee,
-        hasActiveDiagram,
-        isAvailable: hasLinkedEmployee && hasActiveDiagram,
-      };
-    });
+    return await withWorkAvailability(profiles);
   } catch (error) {
     serverLogger.error('Error al obtener supervisores para checklist', { data: { error } });
     return [];
   }
+}
+
+/**
+ * Legajo de quien hace el pedido: en el QR lo trae la sesión del empleado; en el panel, el perfil del
+ * usuario. Null si el usuario no tiene legajo vinculado.
+ */
+async function requesterEmployeeId(): Promise<string | null> {
+  const claim = await getSessionEmployeeIdClaim();
+  if (claim) return claim;
+  const userId = await getSessionUserId();
+  if (!userId) return null;
+  const profile = await prisma.profile.findUnique({ where: { credential_id: userId }, select: { employee_id: true } });
+  return profile?.employee_id ?? null;
+}
+
+/**
+ * Supervisores según el organigrama (daily 9/12, punto 6): el jefe inmediato del solicitante y sus
+ * pares de puesto; si ninguno de ese escalón está disponible hoy, el escalón siguiente, y así hasta
+ * arriba. Devuelve null cuando el solicitante no tiene cargo en el organigrama o nadie de su cadena
+ * tiene usuario: ahí se sigue ofreciendo la lista de supervisores de la empresa, como antes.
+ */
+async function getOrgChartSupervisors(companyId: string) {
+  const employeeId = await requesterEmployeeId();
+  if (!employeeId) return null;
+
+  // La empresa es la del recurso: en el QR no hay empresa de sesión y la RLS devolvería cero cargos.
+  const cargos = await runInCompanyScope(companyId, () =>
+    prisma.org_chart_positions.findMany({
+      where: { company_id: companyId },
+      select: { id: true, sector_id: true, position_id: true, reports_to_id: true, employee_id: true },
+    })
+  );
+  const levels = approvalLevels(cargos, employeeId);
+  if (levels.length === 0) return null;
+
+  const profiles = await prisma.profile.findMany({
+    where: {
+      employee_id: { in: levels.flat() },
+      share_company_users: { some: { company_id: companyId, is_active: true } },
+    },
+    select: { id: true, fullname: true, email: true, employee_id: true },
+  });
+  if (profiles.length === 0) return null;
+
+  const ranked = await Promise.all(
+    levels.map((level, index) =>
+      withWorkAvailability(
+        profiles.filter((profile) => profile.employee_id !== null && level.includes(profile.employee_id)),
+        index + 1
+      )
+    )
+  );
+  const withUsers = ranked.filter((level) => level.length > 0);
+  // El primer escalón con alguien trabajando hoy; si nadie está, el jefe inmediato igual (queda marcado).
+  return withUsers.find((level) => level.some((supervisor) => supervisor.isAvailable)) ?? withUsers[0] ?? null;
+}
+
+/** Supervisores para un pedido: los del organigrama del solicitante o, si no hay, los de la empresa. */
+async function getSupervisorsForRequest(companyId: string) {
+  try {
+    const fromOrgChart = await getOrgChartSupervisors(companyId);
+    if (fromOrgChart) return fromOrgChart;
+  } catch (error) {
+    // Si falla el organigrama, el pedido no se traba: se ofrece la lista de la empresa.
+    serverLogger.error('No se pudo resolver la cadena del organigrama', { data: { error, companyId } });
+  }
+  return getSupervisorsForCompany(companyId);
 }
 
 /** Supervisores de la empresa activa (dashboard, con sesión). */
@@ -468,7 +549,7 @@ export async function fetchSupervisorsForChecklist() {
  */
 export async function fetchSupervisorsForEquipment(equipmentId: string) {
   try {
-    return await getSupervisorsForCompany(await getVehicleCompanyId(equipmentId));
+    return await getSupervisorsForRequest(await getVehicleCompanyId(equipmentId));
   } catch (error) {
     serverLogger.error('Error al obtener supervisores de la empresa del equipo', { data: { error, equipmentId } });
     return [];
@@ -490,10 +571,10 @@ export async function fetchSupervisorsForResource(kind: 'vehicle' | 'other_equip
         modules: ['checklists', 'formularios'],
         dashboardPermissions: [NUEVO_PEDIDO_VIEW, NUEVO_PEDIDO_CREATE],
       });
-      return await getSupervisorsForCompany(companyId);
+      return await getSupervisorsForRequest(companyId);
     }
 
-    return await getSupervisorsForCompany(await getVehicleCompanyId(resourceId));
+    return await getSupervisorsForRequest(await getVehicleCompanyId(resourceId));
   } catch (error) {
     serverLogger.error('Error al obtener supervisores de la empresa del recurso', {
       data: { error, kind, resourceId },

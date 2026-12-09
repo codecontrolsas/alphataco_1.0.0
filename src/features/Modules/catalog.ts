@@ -486,6 +486,8 @@ export const MODULE_CATALOG: Readonly<Record<ModuleKey, ModuleDef>> = {
       'maintenance_request_groups',
       'maintenance_request_items',
       'maintenance_requests',
+      'maintenance_preventive_programs',
+      'maintenance_preventive_program_items',
       'sector_repair_types',
       'types_of_repairs',
       'work_order_item_repairs',

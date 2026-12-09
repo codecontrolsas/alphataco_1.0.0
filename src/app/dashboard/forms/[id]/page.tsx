@@ -1,6 +1,11 @@
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { ChecklistAnswersList } from '@/features/Checklists/ChecklistAnswers/ChecklistAnswersList';
+import {
+  ChecklistAnswersSummary,
+  ChecklistAnswersSummarySkeleton,
+} from '@/features/Checklists/ChecklistAnswers/components/ChecklistAnswersSummary';
 import { ChecklistAnswersTableSkeleton } from '@/features/Checklists/ChecklistAnswers/fallback/ChecklistAnswersTableSkeleton';
 import { fetchChecklistTemplateById } from '@/features/Checklists/actions/checklist-queries';
 import { ChecklistPDFButton } from '@/features/Checklists/components/ChecklistPDFButton';
@@ -18,9 +23,8 @@ import { fetchCurrentCompany } from '@/shared/actions/company.actions';
 import BackButton from '@/shared/components/common/BackButton';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
 import { RecordHeader } from '@/shared/components/common/RecordHeader';
-import { SectionCard } from '@/shared/components/common/SectionCard';
 import { StateBlock } from '@/shared/components/common/StateBlock';
-import { CheckCircle2, CircleDashed } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, CircleDashed, ClipboardCheck } from 'lucide-react';
 import Link from 'next/link';
 import { Suspense } from 'react';
 
@@ -98,27 +102,35 @@ export default async function FormDetailPage({
     const StatusIcon = status.icon;
 
     return (
-      <div className="space-y-6 px-4 py-4 sm:px-7">
-        <BackButton />
-
-        <RecordHeader
-          identity={
-            <div className="min-w-0 space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-bold">{checklistTemplate.name}</h1>
-                <Badge variant={TONE_TO_BADGE[status.tone]}>
-                  <StatusIcon className="size-3" aria-hidden="true" />
-                  {status.label}
-                </Badge>
+      <div className="space-y-4 px-4 py-4 sm:px-7">
+        <section className="bg-card overflow-hidden rounded-xl border">
+          <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex min-w-0 items-start gap-3">
+              <span className="bg-brand-subtle text-brand-subtle-foreground flex h-11 w-11 shrink-0 items-center justify-center rounded-xl">
+                <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 space-y-1">
+                <Link
+                  href="/dashboard/forms"
+                  className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs font-medium"
+                >
+                  <ChevronLeft className="size-3.5" aria-hidden="true" />
+                  Formularios
+                </Link>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-xl font-semibold text-balance sm:text-2xl">{checklistTemplate.name}</h1>
+                  <Badge variant={TONE_TO_BADGE[status.tone]}>
+                    <StatusIcon className="size-3" aria-hidden="true" />
+                    {status.label}
+                  </Badge>
+                </div>
+                <p className="text-muted-foreground text-sm text-pretty">
+                  <span className="font-mono text-xs">{checklistTemplate.code}</span>
+                  {checklistTemplate.description ? ` · ${checklistTemplate.description}` : ''}
+                </p>
               </div>
-              <p className="text-muted-foreground text-sm">
-                {checklistTemplate.code}
-                {checklistTemplate.description ? ` · ${checklistTemplate.description}` : ''}
-              </p>
             </div>
-          }
-          actions={
-            <>
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
               <ChecklistPDFButton
                 templateName={checklistTemplate.name}
                 templateCode={checklistTemplate.code}
@@ -134,15 +146,20 @@ export default async function FormDetailPage({
                   Nueva respuesta
                 </Link>
               )}
-            </>
-          }
-        />
-
-        <SectionCard title="Respuestas" flush>
-          <Suspense fallback={<ChecklistAnswersTableSkeleton />}>
-            <ChecklistAnswersList searchParams={resolvedSearchParams as DataTableSearchParams} templateId={id} />
+            </div>
+          </div>
+          <Suspense fallback={<ChecklistAnswersSummarySkeleton />}>
+            <ChecklistAnswersSummary templateId={id} />
           </Suspense>
-        </SectionCard>
+        </section>
+
+        <Suspense fallback={<ChecklistAnswersTableSkeleton />}>
+          <Card className="py-5">
+            <CardContent className="px-4 sm:px-5">
+              <ChecklistAnswersList searchParams={resolvedSearchParams as DataTableSearchParams} templateId={id} />
+            </CardContent>
+          </Card>
+        </Suspense>
       </div>
     );
   }

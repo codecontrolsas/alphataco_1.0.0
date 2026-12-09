@@ -32,7 +32,7 @@ export function useNewRequestHandlers(state: NewRequestState, data: NewRequestDa
     setResourceKind,
     setSearchTerm,
     setRequestType,
-    setSelectedPreventiveType,
+    setSelectedPreventiveProgramId,
     setPreventiveDescription,
     setIsCurrentUserSupervisor,
   } = state;
@@ -154,7 +154,7 @@ export function useNewRequestHandlers(state: NewRequestState, data: NewRequestDa
    * Cambia entre equipo y equipamiento (ticket 596).
    *
    * Descarta la selección de recurso: el equipo elegido no existe en la otra lista. Y si el camino era
-   * "Checklist" o "Mant. Preventivo" (que los equipamientos no tienen, ticket 654) se mueve la selección
+   * "Checklist" o "Preventivo" (que los equipamientos no tienen, ticket 654) se mueve la selección
    * a "Carga Manual", para que el radiogroup nunca quede anclado en una tarjeta bloqueada o inexistente.
    */
   const handleChangeResourceKind = useCallback(
@@ -169,10 +169,11 @@ export function useNewRequestHandlers(state: NewRequestState, data: NewRequestDa
         setSelectedDeviations([]);
         setDeviationComments({});
         setManualItems([]);
+        // Los programas dependen del tipo de recurso: la elección anterior puede no aplicar
+        setSelectedPreventiveProgramId('');
+        // Los equipamientos no tienen checklist; preventivo y carga manual se conservan
         if (kind === 'other_equipment') {
-          setRequestType('manual');
-          setSelectedPreventiveType('');
-          setPreventiveDescription('');
+          setRequestType((type) => (type === 'checklist' ? 'manual' : type));
         }
         return kind;
       });
@@ -188,8 +189,7 @@ export function useNewRequestHandlers(state: NewRequestState, data: NewRequestDa
       setDeviationComments,
       setManualItems,
       setRequestType,
-      setSelectedPreventiveType,
-      setPreventiveDescription,
+      setSelectedPreventiveProgramId,
     ]
   );
 
@@ -198,7 +198,7 @@ export function useNewRequestHandlers(state: NewRequestState, data: NewRequestDa
       if (type === requestType) return;
       setRequestType(type);
       setSelectedTemplateId('');
-      setSelectedPreventiveType('');
+      setSelectedPreventiveProgramId('');
       setPreventiveDescription('');
       setSelectedDeviations([]);
       setDeviationComments({});
@@ -211,7 +211,7 @@ export function useNewRequestHandlers(state: NewRequestState, data: NewRequestDa
       requestType,
       setRequestType,
       setSelectedTemplateId,
-      setSelectedPreventiveType,
+      setSelectedPreventiveProgramId,
       setPreventiveDescription,
       setSelectedDeviations,
       setDeviationComments,

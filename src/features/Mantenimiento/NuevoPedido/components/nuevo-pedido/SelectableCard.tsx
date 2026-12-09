@@ -32,6 +32,8 @@ export interface SelectableCardProps<T extends string> {
    * inalcanzable por teclado y por lector de pantalla.
    */
   disabledReason?: string;
+  /** `lg`: tarjeta grande con ícono destacado, para decisiones de primer nivel (paso "Para quién") */
+  size?: 'default' | 'lg';
 }
 
 /**
@@ -50,7 +52,9 @@ export function SelectableCard<T extends string>({
   selected,
   onSelect,
   disabledReason,
+  size = 'default',
 }: SelectableCardProps<T>) {
+  const isLarge = size === 'lg';
   const isDisabled = Boolean(disabledReason);
   const reasonId = `${value}-disabled-reason`;
 
@@ -85,16 +89,27 @@ export function SelectableCard<T extends string>({
       onClick={() => !isDisabled && onSelect(value)}
       onKeyDown={handleKeyDown}
       className={cn(
-        'transition-colors outline-none',
+        'gap-0 py-0 transition-colors outline-none',
         'focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
         isDisabled ? 'cursor-not-allowed bg-muted/40 opacity-70' : 'cursor-pointer hover:border-primary/50',
         selected && !isDisabled && 'border-primary bg-primary/5'
       )}
     >
-      <CardContent className="p-4 flex items-start gap-3">
-        <Icon aria-hidden="true" className="h-5 w-5 mt-0.5 shrink-0 text-muted-foreground" />
+      <CardContent className={cn('flex items-start gap-3', isLarge ? 'p-5' : 'p-4')}>
+        {isLarge ? (
+          <span
+            className={cn(
+              'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors',
+              selected ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
+            )}
+          >
+            <Icon aria-hidden="true" className="h-5 w-5" />
+          </span>
+        ) : (
+          <Icon aria-hidden="true" className="h-5 w-5 mt-0.5 shrink-0 text-muted-foreground" />
+        )}
         <div className="min-w-0">
-          <p className="font-medium text-sm">{title}</p>
+          <p className={cn('font-medium', isLarge ? 'text-base' : 'text-sm')}>{title}</p>
           <p className="text-sm text-muted-foreground text-pretty">{description}</p>
           {/* Motivo visible, no tooltip: tiene que poder leerse sin hover */}
           {isDisabled && (
@@ -115,7 +130,7 @@ export function SelectableCard<T extends string>({
  * Tarjeta del paso "Tipo de pedido".
  *
  * `order` es opcional porque el grupo cambia de tamaño: con equipamientos no se
- * ofrece "Mant. Preventivo" (ticket 654) y la navegación por flechas tiene que
+ * ofrece "Preventivo" (ticket 654) y la navegación por flechas tiene que
  * recorrer solo las tarjetas visibles.
  */
 export function RequestTypeCard(

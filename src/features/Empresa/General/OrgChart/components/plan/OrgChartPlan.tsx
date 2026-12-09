@@ -1,9 +1,9 @@
 'use client';
 
-import * as k from '@/shared/components/iso/iso-kit';
-import { Dots, FaceText, Line, Solid } from '@/shared/components/iso/react/draw';
-import '@/shared/components/iso/iso.css';
 import { cn } from '@/lib/utils';
+import * as k from '@/shared/components/iso/iso-kit';
+import '@/shared/components/iso/iso.css';
+import { Dots, FaceText, Line, Solid } from '@/shared/components/iso/react/draw';
 import {
   Fragment,
   useId,
@@ -17,8 +17,8 @@ import {
 import type { OrgChartCargo, OrgChartData } from '../../actions.server';
 import { ORG_CHART_ISSUE_LABELS } from '../../lib/org-chart-rules';
 import { employeeLabel, type SectorNode } from '../../lib/org-chart-tree';
-import { TRAY_H, TRAY_LIFT, planBench, type PlannedTray } from './plan-layout';
 import './org-plan.css';
+import { TIER_H, TRAY_H, TRAY_LIFT, planBench, type PlannedTray } from './plan-layout';
 
 const WIDTH = 760;
 // Azimut del plano: el banco corre a lo largo de x, que así se ve casi horizontal (lado largo).
@@ -83,7 +83,9 @@ export function OrgChartPlan({
   const P = useMemo(() => {
     const points: k.Point3[] = [
       ...bench.base.map(([x, y]) => [x, y, -BASE_H - FOOT_H] as k.Point3),
-      ...bench.base.map(([x, y]) => [x, y, bench.topZ + TRAY_LIFT + TRAY_H + BODY_H + CAP_H + LIFT] as k.Point3),
+      ...bench.base.map(
+        ([x, y]) => [x, y, bench.topZ + TRAY_LIFT + TRAY_H + TIER_H + BODY_H + CAP_H + LIFT] as k.Point3
+      ),
     ];
     return k.fitProjection(points, WIDTH, HEIGHT, { pad: 18, azimuth: AZIMUTH });
   }, [bench]);
@@ -94,7 +96,10 @@ export function OrgChartPlan({
 
   /** Orden de navegación con teclado: el mismo que el árbol (bandeja por bandeja, superior primero). */
   const keyboardOrder = useMemo(
-    () => [...bench.trays].sort((a, b) => a.level - b.level || a.s - b.s).flatMap((tray) => tray.sockets.map((socket) => socket.cargo.id)),
+    () =>
+      [...bench.trays]
+        .sort((a, b) => a.level - b.level || a.s - b.s)
+        .flatMap((tray) => tray.sockets.map((socket) => socket.cargo.id)),
     [bench.trays]
   );
 
@@ -111,7 +116,13 @@ export function OrgChartPlan({
       .sort((a, b) => k.depthOf([a[0], a[1], 0], P) - k.depthOf([b[0], b[1], 0], P))
       .forEach(([x, y], index) => {
         out.push(<Solid key={`foot-f-${index}`} paths={k.cylinder(x, y, 7, -BASE_H - FOOT_H, 1.4, P, 28)} tone="lo" />);
-        out.push(<Solid key={`foot-${index}`} paths={k.cylinder(x, y, 5, -BASE_H - FOOT_H + 1.4, FOOT_H - 1.4, P, 28)} tone="mid" />);
+        out.push(
+          <Solid
+            key={`foot-${index}`}
+            paths={k.cylinder(x, y, 5, -BASE_H - FOOT_H + 1.4, FOOT_H - 1.4, P, 28)}
+            tone="mid"
+          />
+        );
       });
     out.push(<Solid key="base" paths={k.extrude(baseRing, -BASE_H, BASE_H, P, { bevel: 1.2 })} tone="mid" />);
     const screws = [0.04, 0.96].flatMap((u) => [0.04, 0.96].map((w) => lerpRing(baseRing, u, w)));
@@ -140,17 +151,36 @@ export function OrgChartPlan({
 
     // Escalones, del más alto (atrás) al más bajo (adelante), con la junta del canto.
     for (const step of bench.steps) {
-      out.push(<Solid key={`step-${step.level}`} paths={k.extrude(step.ring, 0, step.top, P, { bevel: 0.8 })} tone="mid" />);
-      out.push(<Line key={`step-groove-${step.level}`} d={k.onTop(insetRing(step.ring, 4), step.top, P, true)} tone="faint" />);
+      out.push(
+        <Solid key={`step-${step.level}`} paths={k.extrude(step.ring, 0, step.top, P, { bevel: 0.8 })} tone="mid" />
+      );
+      out.push(
+        <Line key={`step-groove-${step.level}`} d={k.onTop(insetRing(step.ring, 4), step.top, P, true)} tone="faint" />
+      );
       // Tornillos en las esquinas de la tapa del escalón, con su arandela.
       const stepScrews = insetRing(step.ring, 8);
-      out.push(<Line key={`step-washers-${step.level}`} d={stepScrews.map(([x, y]) => k.ring(x, y, 1.8, step.top, P, 14)).join('')} tone="lo" />);
-      out.push(<Dots key={`step-screws-${step.level}`} points={stepScrews.map(([x, y]) => at([x, y, step.top]))} size={0.45} />);
+      out.push(
+        <Line
+          key={`step-washers-${step.level}`}
+          d={stepScrews.map(([x, y]) => k.ring(x, y, 1.8, step.top, P, 14)).join('')}
+          tone="lo"
+        />
+      );
+      out.push(
+        <Dots key={`step-screws-${step.level}`} points={stepScrews.map(([x, y]) => at([x, y, step.top]))} size={0.45} />
+      );
       // Junta horizontal en el frente del escalón (cara y máxima), de canto a canto.
       if (step.top > STEP_JOINT * 2) {
         const [front0, front1] = [step.ring[3], step.ring[2]];
         out.push(
-          <Line key={`step-joint-${step.level}`} d={k.pathOf([at([front0[0], front0[1], step.top - STEP_JOINT]), at([front1[0], front1[1], step.top - STEP_JOINT])])} tone="faint" />
+          <Line
+            key={`step-joint-${step.level}`}
+            d={k.pathOf([
+              at([front0[0], front0[1], step.top - STEP_JOINT]),
+              at([front1[0], front1[1], step.top - STEP_JOINT]),
+            ])}
+            tone="faint"
+          />
         );
       }
     }
@@ -293,8 +323,9 @@ export function OrgChartPlan({
       </div>
       <figcaption className="iso-legend">
         <span className="iso-caption">
-          Cada bandeja es un sector y cada escalón, un nivel de dependencia. Las piezas son los cargos: con tapa si
-          tienen titular, encastre vacío si están vacantes; un aro rojo marca un cargo desfasado.
+          Cada bandeja es un sector y cada escalón, un nivel de dependencia. Dentro del sector, cada placa es un nivel
+          de cargo: el jefe atrás y sus subordinados adelante. Las piezas son los cargos: con tapa si tienen titular,
+          encastre vacío si están vacantes; un aro rojo marca un cargo desfasado.
         </span>
       </figcaption>
     </figure>
@@ -323,12 +354,12 @@ function TrayArt({
   const at = (point: k.Point3) => k.iso(point, P);
   const floor = tray.floorZ;
   const z0 = floor + TRAY_LIFT;
-  const top = z0 + TRAY_H;
+  const trayTop = z0 + TRAY_H;
+  // Las piezas apoyan sobre la placa de su nivel, que sobresale apenas de la bandeja.
+  const top = trayTop + TIER_H;
   const { plan, label } = tray;
 
-  const feet = k
-    .corners(plan, 7)
-    .sort((a, b) => k.depthOf([a[0], a[1], 0], P) - k.depthOf([b[0], b[1], 0], P));
+  const feet = k.corners(plan, 7).sort((a, b) => k.depthOf([a[0], a[1], 0], P) - k.depthOf([b[0], b[1], 0], P));
 
   const socketByCargo = new Map(tray.sockets.map((socket) => [socket.cargo.id, socket.center]));
 
@@ -348,24 +379,46 @@ function TrayArt({
   );
 
   return (
-    <g data-sector={tray.sectorId} className={cn('org-plan-tray', tray.inactive && 'is-inactive', hovered && 'is-hovered')}>
+    <g
+      data-sector={tray.sectorId}
+      className={cn('org-plan-tray', tray.inactive && 'is-inactive', hovered && 'is-hovered')}
+    >
       <path className="iso-halo" d={k.haloOf(k.insetPlan(plan, 3), floor, 0.1, P)} style={{ filter: 'blur(4px)' }} />
       {feet.map(([x, y], index) => (
         <Solid key={`foot-${index}`} paths={k.cylinder(x, y, 2.6, floor, TRAY_LIFT, P, 18)} tone="lo" crease="none" />
       ))}
       <Solid paths={k.slabOf(plan, z0, TRAY_H, P, 6, 0.8)} tone={tray.inactive ? 'lo' : 'mid'} />
-      <Line d={k.planOutline(k.insetPlan(plan, 3.4), top, P, 6)} tone="faint" />
-      <Dots points={k.corners(plan, 4.4).map(([x, y]) => at([x, y, top]))} size={0.45} tone="lo" />
+      <Dots points={k.corners(plan, 4.4).map(([x, y]) => at([x, y, trayTop]))} size={0.45} tone="lo" />
+
+      {/* Una placa por nivel de cargo: el jefe del sector atrás, sus subordinados adelante. */}
+      {tray.tiers.map((tier) => (
+        <Fragment key={`tier-${tier.depth}`}>
+          <Solid
+            paths={k.slabOf(tier.plan, trayTop, TIER_H, P, 4, 0.4)}
+            tone={tier.depth === 0 ? 'mid' : 'lo'}
+            crease="none"
+          />
+          <Line d={k.planOutline(k.insetPlan(tier.plan, 1.6), top, P, 4)} tone="faint" />
+        </Fragment>
+      ))}
 
       {/* Placa del nombre, sobre el borde delantero. */}
-      <Solid paths={k.slabOf(label, top, 0.8, P, 3)} tone="lo" crease="none" />
+      <Solid paths={k.slabOf(label, trayTop, 0.8, P, 3)} tone="lo" crease="none" />
       <Dots
-        points={[at([label.x + 2.2, label.y + label.d / 2, top + 0.8]), at([label.x + label.w - 2.2, label.y + label.d / 2, top + 0.8])]}
+        points={[
+          at([label.x + 2.2, label.y + label.d / 2, trayTop + 0.8]),
+          at([label.x + label.w - 2.2, label.y + label.d / 2, trayTop + 0.8]),
+        ]}
         size={0.4}
         tone="lo"
       />
       <FaceText
-        transform={k.topMatrix([label.x + label.w / 2, label.y + label.d / 2 + LABEL_SIZE * 0.35], top + 0.8, P, 'x')}
+        transform={k.topMatrix(
+          [label.x + label.w / 2, label.y + label.d / 2 + LABEL_SIZE * 0.35],
+          trayTop + 0.8,
+          P,
+          'x'
+        )}
         size={LABEL_SIZE}
         tone={hovered ? 'hi' : 'mid'}
         anchor="middle"
@@ -394,8 +447,17 @@ function TrayArt({
             <Solid paths={k.cylinder(x, y, TOKEN_R, top, 1.2, P, 32)} tone={inChain ? 'hi' : 'lo'} lit={active} />
             {cargo.employee ? (
               <Fragment>
-                <Solid paths={k.cylinder(x, y, BODY_R, top + 1.2, BODY_H, P, 28)} tone={inChain ? 'hi' : 'mid'} crease="none" lit={active} />
-                <Solid paths={k.cylinder(x, y, BODY_R + 0.9, top + 1.2 + BODY_H, CAP_H, P, 28, 0.4)} tone="hi" lit={active || inChain} />
+                <Solid
+                  paths={k.cylinder(x, y, BODY_R, top + 1.2, BODY_H, P, 28)}
+                  tone={inChain ? 'hi' : 'mid'}
+                  crease="none"
+                  lit={active}
+                />
+                <Solid
+                  paths={k.cylinder(x, y, BODY_R + 0.9, top + 1.2 + BODY_H, CAP_H, P, 28, 0.4)}
+                  tone="hi"
+                  lit={active || inChain}
+                />
                 <Line d={k.ring(x, y, 2.2, top + 1.2 + BODY_H + CAP_H, P, 20)} tone="lo" />
                 <Dots points={[at([x, y, top + 1.2 + BODY_H + CAP_H])]} size={0.5} tone={active ? 'hi' : 'mid'} />
               </Fragment>

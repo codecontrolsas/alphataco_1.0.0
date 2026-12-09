@@ -13,7 +13,7 @@ export interface WizardStep {
 // El paso 'type' ya no se llama "Checklist": desde el ticket 592 también permite
 // mantenimiento preventivo y carga manual.
 const CHECKLIST_STEPS: WizardStep[] = [
-  { key: 'resource', title: 'Recurso', icon: Boxes },
+  { key: 'resource', title: 'Para quién', icon: Boxes },
   { key: 'equipment', title: 'Equipo', icon: Truck },
   { key: 'type', title: 'Tipo', icon: ClipboardList },
   { key: 'items', title: 'Items', icon: AlertTriangle },
@@ -22,15 +22,15 @@ const CHECKLIST_STEPS: WizardStep[] = [
 ];
 
 const PREVENTIVE_STEPS: WizardStep[] = [
-  { key: 'resource', title: 'Recurso', icon: Boxes },
+  { key: 'resource', title: 'Para quién', icon: Boxes },
   { key: 'equipment', title: 'Equipo', icon: Truck },
-  { key: 'type', title: 'Preventivo', icon: Wrench },
+  { key: 'type', title: 'Tipo', icon: Wrench },
   { key: 'supervisor', title: 'Supervisor', icon: User },
   { key: 'confirm', title: 'Confirmar', icon: CheckCircle },
 ];
 
 const MANUAL_STEPS: WizardStep[] = [
-  { key: 'resource', title: 'Recurso', icon: Boxes },
+  { key: 'resource', title: 'Para quién', icon: Boxes },
   { key: 'equipment', title: 'Equipo', icon: Truck },
   { key: 'type', title: 'Tipo', icon: ClipboardList },
   { key: 'items', title: 'Reparaciones', icon: Wrench },

@@ -55,7 +55,7 @@ export function WizardNavigation({
           disabled={isSubmitting}
         >
           {isSubmitting && <Loader2 aria-hidden="true" className="mr-2 h-4 w-4 animate-spin" />}
-          {isSubmitting ? 'Enviando…' : isCurrentUserSupervisor ? 'Crear Pedido' : 'Enviar Solicitud'}
+          {isSubmitting ? 'Enviando…' : isCurrentUserSupervisor ? 'Crear pedido' : 'Enviar solicitud'}
         </Button>
       )}
     </div>

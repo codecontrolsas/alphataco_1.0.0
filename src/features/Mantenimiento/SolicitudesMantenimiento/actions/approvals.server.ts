@@ -1,7 +1,8 @@
 'use server';
 
-import { isNonPropagatingChecklistItem } from '@/features/Mantenimiento/constants/non-propagating-checklist-items';
+import { copyRequestItemsToOrder } from '@/features/Mantenimiento/ProgramasPreventivos/lib/expand-program.server';
 import { MIN_APPROVAL_DESCRIPTION_LENGTH } from '@/features/Mantenimiento/constants/approval';
+import { isNonPropagatingChecklistItem } from '@/features/Mantenimiento/constants/non-propagating-checklist-items';
 import {
   isValidApprovalDescription,
   normalizeApprovalDescription,
@@ -9,17 +10,17 @@ import {
 } from '@/features/Mantenimiento/lib/request-approval';
 import { ACTIVITY_LOG } from '@/features/Mantenimiento/shared/activity-log/action-types';
 import { logActivity } from '@/features/Mantenimiento/shared/activity-log/log-activity';
+import { withMaintenanceActor } from '@/features/Mantenimiento/shared/maintenance-actor';
+import { requireMaintenancePermission } from '@/features/Mantenimiento/shared/permissions.server';
+import { assertSupervisorInCompany } from '@/features/Mantenimiento/shared/supervisor-perimeter';
 import { Logger } from '@/lib/logger';
 import { requireServerAuthProfile } from '@/shared/actions/auth.actions';
 import { INVALIDATION_MAP } from '@/shared/constants/cache-invalidation-map';
 import { prisma } from '@/shared/lib/prisma';
 import { invalidateCacheTags } from '@/shared/utils/cache-invalidation';
+import { z } from 'zod';
 import type { ApproveRequestItemsInput } from '../../types';
 import { assertRequestInActiveCompany, resolveRequestFromPending } from './request-perimeter';
-import { withMaintenanceActor } from '@/features/Mantenimiento/shared/maintenance-actor';
-import { requireMaintenancePermission } from '@/features/Mantenimiento/shared/permissions.server';
-import { assertSupervisorInCompany } from '@/features/Mantenimiento/shared/supervisor-perimeter';
-import { z } from 'zod';
 
 const serverLogger = new Logger('SolicitudesMantenimiento/approvals');
 
@@ -29,7 +30,9 @@ const approveItemsSchema = z.object({
   requestId: idSchema,
   approvedItems: z.array(z.object({ itemId: idSchema, validatorComment: z.string().max(2000).optional() })).max(500),
   rejectedItems: z
-    .array(z.object({ itemId: idSchema, reason: z.string().max(2000), validatorComment: z.string().max(2000).optional() }))
+    .array(
+      z.object({ itemId: idSchema, reason: z.string().max(2000), validatorComment: z.string().max(2000).optional() })
+    )
     .max(500),
 });
 
@@ -85,6 +88,7 @@ export async function approveMaintenanceRequestItems(input: ApproveRequestItemsI
       where: { id: input.requestId, company_id: companyId },
       select: {
         equipment_id: true,
+        other_equipment_id: true,
         company_id: true,
         kilometer: true,
         engine_hours: true,
@@ -99,18 +103,28 @@ export async function approveMaintenanceRequestItems(input: ApproveRequestItemsI
         approved_at: new Date(),
       });
 
-      await tx.maintenance_orders.create({
+      // El pedido apunta al mismo recurso que la solicitud: vehículo o equipamiento.
+      const order = await tx.maintenance_orders.create({
         data: {
           maintenance_request_id: input.requestId,
           equipment_id: request.equipment_id,
+          other_equipment_id: request.other_equipment_id,
           company_id: request.company_id,
           status: 'pending_scheduling',
           kilometer_at_entry: request.kilometer ?? null,
+          engine_hours_at_entry: request.engine_hours ?? null,
           source: request.source,
           preventive_type: request.preventive_type,
           description,
         },
       });
+
+      // Las tareas del programa (daily 9/12) pasan al pedido. Los preventivos viejos no tienen ítems.
+      await tx.maintenance_request_items.updateMany({
+        where: { maintenance_request_id: input.requestId, company_id: companyId, status: 'pending' },
+        data: { status: 'approved' },
+      });
+      await copyRequestItemsToOrder(tx, { requestId: input.requestId, orderId: order.id, companyId });
 
       await logActivity(tx, {
         maintenanceRequestId: input.requestId,
@@ -292,7 +306,9 @@ export async function approveMaintenanceRequestItems(input: ApproveRequestItemsI
  */
 export async function reassignRequestSupervisor(requestId: string, newSupervisorId: string) {
   await requireMaintenancePermission('maintenance_requests', 'update');
-  const parsedIds = z.object({ requestId: idSchema, newSupervisorId: idSchema }).safeParse({ requestId, newSupervisorId });
+  const parsedIds = z
+    .object({ requestId: idSchema, newSupervisorId: idSchema })
+    .safeParse({ requestId, newSupervisorId });
   if (!parsedIds.success) throw new Error('Los datos enviados son inválidos');
 
   serverLogger.info('Reasignando supervisor de solicitud', {
@@ -336,7 +352,8 @@ export async function rejectMaintenanceRequestItems(input: { requestId: string; 
 
   await requireMaintenancePermission('maintenance_requests', 'update');
   const parsedReject = rejectItemsSchema.safeParse(input);
-  if (!parsedReject.success) throw new Error(parsedReject.error.issues[0]?.message ?? 'Los datos enviados son inválidos');
+  if (!parsedReject.success)
+    throw new Error(parsedReject.error.issues[0]?.message ?? 'Los datos enviados son inválidos');
 
   const profile = await requireServerAuthProfile();
   // Perímetro: la solicitud tiene que ser de la empresa activa.

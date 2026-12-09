@@ -23,6 +23,13 @@ export const STEP_H = 22;
 const BENCH_MARGIN = 16;
 export const TRAY_LIFT = 2.4;
 export const TRAY_H = 6;
+/** Altura de la placa de cada nivel de cargos dentro de la bandeja. */
+export const TIER_H = 1.6;
+/** Margen interno de la placa de nivel y separación entre placas. */
+const TIER_INSET = 4;
+const TIER_GAP = 7;
+/** Cargos por fila dentro de un nivel antes de pasar a la fila siguiente. */
+const TIER_COLS = 5;
 
 /** (s, v) → (x, y): s a lo largo del banco, v hacia el observador. */
 export const worldOf = (s: number, v: number): Plane => [s, v];
@@ -32,8 +39,20 @@ export interface PlannedSocket {
   cargo: OrgChartCargo;
 }
 
+/**
+ * Nivel de cargos dentro del sector (punto 5 de la daily del 9/12): el jefe del sector tiene su placa
+ * y sus subordinados la suya, más adelante. Así un gerente y su administrativo comparten sector sin
+ * quedar en el mismo cuadro, y no hace falta inventar un sector "Administración 2" para separarlos.
+ */
+export interface PlannedTier {
+  depth: number;
+  plan: Plan;
+}
+
 export interface PlannedTray {
   sectorId: string;
+  /** Placas por nivel de cargo, del jefe (atrás) a los subordinados (adelante). */
+  tiers: PlannedTier[];
   name: string;
   inactive: boolean;
   level: number;
@@ -83,30 +102,44 @@ export interface PlannedBench {
   topZ: number;
 }
 
-/** Cargos del sector en recorrido en profundidad: el superior primero, sus subordinados después. */
-function cargosInOrder(nodes: CargoNode[]): OrgChartCargo[] {
-  const out: OrgChartCargo[] = [];
-  const walk = (node: CargoNode) => {
-    out.push(node.cargo);
-    node.children.forEach(walk);
+/**
+ * Cargos del sector agrupados por nivel jerárquico dentro del sector: el nivel 0 son los que no le
+ * reportan a nadie del sector, el 1 sus subordinados directos, etc. Dentro de cada nivel se respeta el
+ * recorrido en profundidad, así los subordinados de un mismo jefe quedan juntos.
+ */
+export function cargoTiers(nodes: CargoNode[]): OrgChartCargo[][] {
+  const tiers: OrgChartCargo[][] = [];
+  const walk = (node: CargoNode, depth: number) => {
+    (tiers[depth] ??= []).push(node.cargo);
+    node.children.forEach((child) => walk(child, depth + 1));
   };
-  nodes.forEach(walk);
-  return out;
+  nodes.forEach((node) => walk(node, 0));
+  return tiers;
 }
 
-function traySize(count: number) {
-  const side = Math.max(1, Math.ceil(Math.sqrt(count)));
-  const w = Math.max(side * SOCKET + TRAY_PAD * 2, 92);
-  const d = side * SOCKET + TRAY_PAD + LABEL_D + 4;
-  return { side, w, d, halfS: w / 2, halfV: d / 2 };
+const tierShape = (count: number) => {
+  const cols = Math.max(1, Math.min(count, TIER_COLS));
+  return { cols, rows: Math.max(1, Math.ceil(count / cols)) };
+};
+
+function traySize(tiers: OrgChartCargo[][]) {
+  const shapes = (tiers.length > 0 ? tiers : [[]]).map((tier) => tierShape(tier.length));
+  const widest = Math.max(...shapes.map((shape) => shape.cols));
+  const w = Math.max(widest * SOCKET + (TRAY_PAD + TIER_INSET) * 2, 92);
+  const tiersDepth =
+    shapes.reduce((sum, shape) => sum + shape.rows * SOCKET + TIER_INSET * 2, 0) + TIER_GAP * (shapes.length - 1);
+  const d = tiersDepth + TRAY_PAD + LABEL_D + 4;
+  return { shapes, w, d, halfS: w / 2, halfV: d / 2 };
 }
 
 export function planBench(roots: SectorNode[]): PlannedBench {
   // 1. Ancho de cada subárbol a lo largo de s.
   const widthOf = new Map<string, number>();
   const measure = (node: SectorNode): number => {
-    const own = traySize(node.cargoCount).halfS * 2;
-    const kids = node.children.reduce((sum, child) => sum + measure(child), 0) + SIBLING_GAP * Math.max(0, node.children.length - 1);
+    const own = traySize(cargoTiers(node.cargos)).halfS * 2;
+    const kids =
+      node.children.reduce((sum, child) => sum + measure(child), 0) +
+      SIBLING_GAP * Math.max(0, node.children.length - 1);
     const width = Math.max(own, kids);
     widthOf.set(node.sector.id, width);
     return width;
@@ -116,7 +149,7 @@ export function planBench(roots: SectorNode[]): PlannedBench {
   // 2. Profundidad de cada nivel a lo largo de v (la bandeja más grande del nivel manda).
   const levelDepth: number[] = [];
   const collect = (node: SectorNode) => {
-    const size = traySize(node.cargoCount).halfV * 2;
+    const size = traySize(cargoTiers(node.cargos)).halfV * 2;
     levelDepth[node.depth] = Math.max(levelDepth[node.depth] ?? 0, size);
     node.children.forEach(collect);
   };
@@ -136,31 +169,49 @@ export function planBench(roots: SectorNode[]): PlannedBench {
   const trayById = new Map<string, PlannedTray>();
   const place = (node: SectorNode, sFrom: number) => {
     const width = widthOf.get(node.sector.id) ?? 0;
-    let childCursor = sFrom + (width - (node.children.reduce((sum, c) => sum + (widthOf.get(c.sector.id) ?? 0), 0) + SIBLING_GAP * Math.max(0, node.children.length - 1))) / 2;
+    let childCursor =
+      sFrom +
+      (width -
+        (node.children.reduce((sum, c) => sum + (widthOf.get(c.sector.id) ?? 0), 0) +
+          SIBLING_GAP * Math.max(0, node.children.length - 1))) /
+        2;
     for (const child of node.children) {
       place(child, childCursor);
       childCursor += (widthOf.get(child.sector.id) ?? 0) + SIBLING_GAP;
     }
 
-    const { side, w, d, halfS, halfV } = traySize(node.cargoCount);
+    const groups = cargoTiers(node.cargos);
+    const { shapes, w, d, halfS, halfV } = traySize(groups);
     const s = sFrom + width / 2;
     const v = levelStart[node.depth] + levelDepth[node.depth] / 2;
     const [cx, cy] = worldOf(s, v);
     const plan: Plan = { x: cx - w / 2, y: cy - d / 2, w, d, r: 3 };
-    const cargos = cargosInOrder(node.cargos);
-    const sockets = cargos.map((cargo, index) => {
-      const column = index % side;
-      const row = Math.floor(index / side);
-      const gridLeft = plan.x + (w - side * SOCKET) / 2;
-      return {
-        cargo,
-        center: [gridLeft + SOCKET * (column + 0.5), plan.y + TRAY_PAD + SOCKET * (row + 0.5)] as Plane,
-      };
+    const tiers: PlannedTier[] = [];
+    const sockets: PlannedSocket[] = [];
+    let tierY = plan.y + TRAY_PAD;
+    groups.forEach((cargos, depth) => {
+      const { cols, rows } = shapes[depth];
+      const tierW = cols * SOCKET + TIER_INSET * 2;
+      const tierD = rows * SOCKET + TIER_INSET * 2;
+      const tierPlan: Plan = { x: plan.x + (w - tierW) / 2, y: tierY, w: tierW, d: tierD, r: 2 };
+      tiers.push({ depth, plan: tierPlan });
+      cargos.forEach((cargo, index) => {
+        const row = Math.floor(index / cols);
+        // La última fila, si queda incompleta, va centrada.
+        const inRow = Math.min(cols, cargos.length - row * cols);
+        const left = tierPlan.x + TIER_INSET + ((cols - inRow) * SOCKET) / 2;
+        sockets.push({
+          cargo,
+          center: [left + SOCKET * ((index % cols) + 0.5), tierPlan.y + TIER_INSET + SOCKET * (row + 0.5)] as Plane,
+        });
+      });
+      tierY += tierD + TIER_GAP;
     });
     const tray: PlannedTray = {
       sectorId: node.sector.id,
       name: node.sector.name,
       inactive: node.sector.is_active === false,
+      tiers,
       level: node.depth,
       floorZ: stepTop(node.depth),
       plan,

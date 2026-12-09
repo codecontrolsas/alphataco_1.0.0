@@ -11,7 +11,9 @@ import type { PrismaClient } from '@/generated/prisma/client';
  */
 
 /** Una ciudad cualquiera, creándola con su provincia si el catálogo está vacío. */
-export async function ensureCity(prisma: PrismaClient): Promise<{ id: bigint; province_id: bigint }> {
+export async function ensureCity(
+  prisma: Pick<PrismaClient, 'cities' | 'provinces'>
+): Promise<{ id: bigint; province_id: bigint }> {
   const existing = await prisma.cities.findFirst({ select: { id: true, province_id: true } });
   if (existing) return existing;
 
@@ -46,7 +48,7 @@ export async function ensureDefaultRole(prisma: Pick<PrismaClient, '$executeRaw'
 }
 
 /** Un país cualquiera (FK de `employees.birthplace`), creándolo si no hay ninguno. */
-export async function ensureCountry(prisma: PrismaClient): Promise<{ id: string }> {
+export async function ensureCountry(prisma: Pick<PrismaClient, 'countries'>): Promise<{ id: string }> {
   const existing = await prisma.countries.findFirst({ select: { id: true } });
   if (existing) return existing;
   return prisma.countries.create({ data: { name: 'Argentina' }, select: { id: true } });

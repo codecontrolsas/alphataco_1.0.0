@@ -26,26 +26,24 @@ Pegá el QR en un lugar visible y protegido del equipo (por ejemplo, el interior
 El QR abre la pantalla de ingreso de mantenimiento (**Sistema de Checklist y Mantenimiento de Equipos**) con el equipo ya elegido.
 
 <Steps>
-<Step title="Elegí tu tipo de usuario">
-En **Seleccione su tipo de usuario para continuar** tocá:
-- **Empleado**: para choferes y personal propio.
-- **Invitado** o **Mecanico**: para quien tiene un usuario del sistema con correo y contraseña.
-</Step>
-<Step title="Identificate">
-- Si elegiste **Empleado**, escribí tu **Cuil** (sin necesidad de contraseña). El empleado tiene que estar activo en el sistema.
-- Si elegiste **Invitado** o **Mecanico**, escribí tu **Email** y tu **Contraseña**.
-</Step>
-<Step title="Accedé">
-Tocá **Acceder al Sistema**. Con **Regresar** volvés al paso anterior.
-</Step>
+  <Step title="Elegí tu tipo de usuario">
+    En **Seleccione su tipo de usuario para continuar** tocá: - **Empleado**: para choferes y personal propio. -
+    **Invitado** o **Mecanico**: para quien tiene un usuario del sistema con correo y contraseña.
+  </Step>
+  <Step title="Identificate">
+    - Si elegiste **Empleado**, escribí tu **Cuil** (sin necesidad de contraseña). El empleado tiene que estar activo en
+    el sistema. - Si elegiste **Invitado** o **Mecanico**, escribí tu **Email** y tu **Contraseña**.
+  </Step>
+  <Step title="Accedé">Tocá **Acceder al Sistema**. Con **Regresar** volvés al paso anterior.</Step>
 </Steps>
 
 Si se entra sin escanear un QR (abriendo directamente la dirección de mantenimiento), primero se pide el equipo: buscalo por **dominio o serie** (mínimo 2 caracteres) y tocá **Continuar**.
 
 <Callout type="warning" title="Errores al entrar">
-- "**Empleado no encontrado.**": el CUIL no corresponde a ningún empleado de la empresa. Revisalo; si está bien, RRHH tiene que verificar el legajo.
-- "**El empleado no se encuentra activo.**": el empleado está dado de baja.
-- "**Cerrá la sesión actual antes de entrar por el QR de mantenimiento.**": en ese navegador hay una sesión abierta del sistema; cerrala y volvé a escanear.
+  - "**Empleado no encontrado.**": el CUIL no corresponde a ningún empleado de la empresa. Revisalo; si está bien, RRHH
+  tiene que verificar el legajo. - "**El empleado no se encuentra activo.**": el empleado está dado de baja. - "**Cerrá
+  la sesión actual antes de entrar por el QR de mantenimiento.**": en ese navegador hay una sesión abierta del sistema;
+  cerrala y volvé a escanear.
 </Callout>
 
 ## La pantalla del equipo
@@ -54,11 +52,11 @@ Arriba ves tu nombre y CUIL. Debajo, la tarjeta del equipo: foto, dominio o seri
 
 En **Seleccione una opción** aparecen las acciones disponibles:
 
-| Opción | Para qué | Quién la ve |
-|---|---|---|
-| **Solicitar Mantenimiento** | Reportar una falla o pedir una reparación. | Todos, salvo los usuarios con rol **Invitado**. |
-| **Completar Checklist** | Hacer la inspección del equipo. | Todos. |
-| **Operación de Gomería** | Gestionar las cubiertas del equipo. | Solo si el equipo tiene plantilla de cubiertas y entraste con correo y contraseña (no con CUIL). |
+| Opción                      | Para qué                                   | Quién la ve                                                                                      |
+| --------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| **Solicitar Mantenimiento** | Reportar una falla o pedir una reparación. | Todos, salvo los usuarios con rol **Invitado**.                                                  |
+| **Completar Checklist**     | Hacer la inspección del equipo.            | Todos.                                                                                           |
+| **Operación de Gomería**    | Gestionar las cubiertas del equipo.        | Solo si el equipo tiene plantilla de cubiertas y entraste con correo y contraseña (no con CUIL). |
 
 Si el equipo tiene **Desvíos de Checklist Pendientes** (fallas detectadas en un checklist que todavía no generaron una solicitud), aparece un aviso con el checklist, quién lo hizo y la fecha, y el botón **Resolver Desvíos** para registrarlos.
 
@@ -67,22 +65,32 @@ Al terminar, tocá **Salir del Sistema**: vas a ver "**¡Sesión cerrada exitosa
 ## Cómo completar un checklist
 
 <Steps>
-<Step title="Elegí el checklist">
-Tocá **Completar Checklist**. En **Tipos de checklist** aparecen solo los que corresponden al tipo y subtipo de ese equipo, con su frecuencia. Si no hay ninguno, vas a ver **No hay checklists disponibles**: hay que configurarlos (ver <GuideLink to="formularios">Formularios</GuideLink>).
-</Step>
-<Step title="Completá la información general">
-En **Información General** el **Equipo** ya viene elegido. Completá **Chofer**, **Kilometraje** y/o **Horómetro**, **Fecha** y **Hora**, y si querés **Cliente** y **Observaciones**. Si el equipo va con un acoplado o semirremolque, usá **Agregar enganche** para elegirlo: se registra un checklist para cada uno.
-</Step>
-<Step title="Respondé cada ítem">
-Los ítems están agrupados en secciones. Para cada uno respondé **Bueno**, **Malo** o **No aplica** (algunos ítems piden un número, un texto o un lado). En algunos checklists hay un campo **Observación** por ítem: si marcás **Malo**, te pide **Describí qué encontraste**. Con **Ver diagrama de partes** ves el dibujo del equipo para ubicar cada parte.
-</Step>
-<Step title="Guardá">
-Tocá **Guardar Checklist**. Si falta responder algo, el sistema te lleva al primer ítem incompleto ("**Faltan responder N items**").
-</Step>
+  <Step title="Elegí el checklist">
+    Tocá **Completar Checklist**. En **Tipos de checklist** aparecen solo los que corresponden al tipo y subtipo de ese
+    equipo, con su frecuencia. Si no hay ninguno, vas a ver **No hay checklists disponibles**: hay que configurarlos
+    (ver <GuideLink to="formularios">Formularios</GuideLink>).
+  </Step>
+  <Step title="Completá la información general">
+    En **Información General** el **Equipo** ya viene elegido. Completá **Chofer**, **Kilometraje** y/o **Horómetro**,
+    **Fecha** y **Hora**, y si querés **Cliente** y **Observaciones**. Si el equipo va con un acoplado o semirremolque,
+    usá **Agregar enganche** para elegirlo: se registra un checklist para cada uno.
+  </Step>
+  <Step title="Respondé cada ítem">
+    Los ítems están agrupados en secciones. Para cada uno respondé **Bueno**, **Malo** o **No aplica** (algunos ítems
+    piden un número, un texto o un lado). En algunos checklists hay un campo **Observación** por ítem: si marcás
+    **Malo**, te pide **Describí qué encontraste**. Con **Ver diagrama de partes** ves el dibujo del equipo para ubicar
+    cada parte.
+  </Step>
+  <Step title="Guardá">
+    Tocá **Guardar Checklist**. Si falta responder algo, el sistema te lleva al primer ítem incompleto ("**Faltan
+    responder N items**").
+  </Step>
 </Steps>
 
 <Callout type="warning" title="El kilometraje no puede bajar">
-El sistema no acepta un **Kilometraje** o **Horómetro** menor al que ya tiene registrado el equipo ("**El kilometraje no puede ser menor a … km**"). Si cargás uno mayor, se actualiza el del equipo en todo el sistema. Revisá bien el número antes de guardar.
+  El sistema no acepta un **Kilometraje** o **Horómetro** menor al que ya tiene registrado el equipo ("**El kilometraje
+  no puede ser menor a … km**"). Si cargás uno mayor, se actualiza el del equipo en todo el sistema. Revisá bien el
+  número antes de guardar.
 </Callout>
 
 ### Si hay ítems en mal estado: registrar los desvíos
@@ -90,18 +98,22 @@ El sistema no acepta un **Kilometraje** o **Horómetro** menor al que ya tiene r
 Cada ítem marcado **Malo** es un **desvío**. Al guardar con desvíos vas a ver "**Checklist guardado**" con la cantidad de fallas, y se abre **Registrar Desvíos**:
 
 <Steps>
-<Step title="Elegí el supervisor de turno">
-En **Supervisor de Turno** elegí quién tiene que revisar el pedido. Es obligatorio.
-</Step>
-<Step title="Revisá los desvíos">
-En **Desvíos Detectados** aparecen separados los **Items Críticos** y **Otros Items**. Con **Dejar comentario** podés describir cada problema.
-</Step>
-<Step title="Sumá otras fallas (opcional)">
-En **Otros ítems (no listados en el checklist)** podés agregar fallas que el checklist no contempla, con **Agregar**.
-</Step>
-<Step title="Registrá">
-Tocá **Registrar Desvíos**. Se crea una **solicitud de mantenimiento** con esas fallas ("**Se registraron N desvío(s) en M solicitud(es) para revisión del supervisor.**"). Si había enganche, se crea una solicitud por cada unidad.
-</Step>
+  <Step title="Elegí el supervisor de turno">
+    En **Supervisor de Turno** elegí quién tiene que revisar el pedido. Es obligatorio.
+  </Step>
+  <Step title="Revisá los desvíos">
+    En **Desvíos Detectados** aparecen separados los **Items Críticos** y **Otros Items**. Con **Dejar comentario**
+    podés describir cada problema.
+  </Step>
+  <Step title="Sumá otras fallas (opcional)">
+    En **Otros ítems (no listados en el checklist)** podés agregar fallas que el checklist no contempla, con
+    **Agregar**.
+  </Step>
+  <Step title="Registrá">
+    Tocá **Registrar Desvíos**. Se crea una **solicitud de mantenimiento** con esas fallas ("**Se registraron N
+    desvío(s) en M solicitud(es) para revisión del supervisor.**"). Si había enganche, se crea una solicitud por cada
+    unidad.
+  </Step>
 </Steps>
 
 Si cerrás el cuadro sin registrar, los desvíos no se pierden: quedan como **Desvíos de Checklist Pendientes** en la pantalla del equipo, para resolverlos después con **Resolver Desvíos**.
@@ -113,32 +125,37 @@ Si el checklist salió sin fallas, vas a ver "**Checklist guardado correctamente
 Para reportar una falla sin hacer un checklist:
 
 <Steps>
-<Step title="Abrí la solicitud">
-Tocá **Solicitar Mantenimiento**.
-</Step>
-<Step title="Elegí el tipo">
-- **Checklist**: a partir de desvíos de inspección ya registrados.
-- **Mant. Preventivo**: un mantenimiento planificado.
-- **Carga Manual - Mant. Correctivo**: cargás las reparaciones a mano, sin pasar por un checklist.
-</Step>
-<Step title="Cargá los ítems o reparaciones">
-Elegí los desvíos o describí las reparaciones necesarias. Tiene que haber al menos una.
-</Step>
-<Step title="Elegí el supervisor">
-En **Selecciona el supervisor de turno** indicá quién lo aprueba.
-</Step>
-<Step title="Enviá">
-Revisá el resumen y tocá **Enviar Solicitud**. Vas a ver "**Solicitud enviada. El supervisor debe aprobarla antes de que pase a Pedidos.**"
-</Step>
+  <Step title="Abrí la solicitud">Tocá **Solicitar Mantenimiento**.</Step>
+  <Step title="Elegí el tipo">
+    - **Checklist**: a partir de desvíos de inspección ya registrados. - **Preventivo**: uno de los programas
+    preventivos armados para ese tipo de equipo. - **Correctivo manual**: cargás las reparaciones a mano, sin pasar por
+    un checklist.
+  </Step>
+  <Step title="Cargá los ítems o reparaciones">
+    Elegí los desvíos o describí las reparaciones necesarias. Tiene que haber al menos una.
+  </Step>
+  <Step title="Elegí el supervisor">En **Selecciona el supervisor de turno** indicá quién lo aprueba.</Step>
+  <Step title="Enviá">
+    Revisá el resumen y tocá **Enviar Solicitud**. Vas a ver "**Solicitud enviada. El supervisor debe aprobarla antes de
+    que pase a Pedidos.**"
+  </Step>
 </Steps>
 
 ## Cómo se conecta con el resto del sistema
 
 <Flow title="Del QR al taller">
-<FlowStep title="Checklist o solicitud" module="QR del equipo" tone="info">El chofer inspecciona o reporta una falla.</FlowStep>
-<FlowStep title="Validación" module="Mantenimiento" tone="warning" to="validar-solicitudes">El supervisor elegido aprueba o rechaza la solicitud.</FlowStep>
-<FlowStep title="Taller" module="Mantenimiento" tone="default" to="taller">Se arma la orden y las OT por sector.</FlowStep>
-<FlowStep title="Operario" module="Panel de operario" tone="success" to="panel-del-operario">El taller repara y cierra.</FlowStep>
+  <FlowStep title="Checklist o solicitud" module="QR del equipo" tone="info">
+    El chofer inspecciona o reporta una falla.
+  </FlowStep>
+  <FlowStep title="Validación" module="Mantenimiento" tone="warning" to="validar-solicitudes">
+    El supervisor elegido aprueba o rechaza la solicitud.
+  </FlowStep>
+  <FlowStep title="Taller" module="Mantenimiento" tone="default" to="taller">
+    Se arma la orden y las OT por sector.
+  </FlowStep>
+  <FlowStep title="Operario" module="Panel de operario" tone="success" to="panel-del-operario">
+    El taller repara y cierra.
+  </FlowStep>
 </Flow>
 
 - **Toda solicitud que sale del QR queda pendiente de aprobación**: no pasa directo al taller. El supervisor la ve en **Mantenimiento → Operaciones** (ver <GuideLink to="validar-solicitudes">Validar solicitudes</GuideLink>). El recorrido completo está en <GuideLink to="del-checklist-al-taller">Del checklist al taller</GuideLink>.

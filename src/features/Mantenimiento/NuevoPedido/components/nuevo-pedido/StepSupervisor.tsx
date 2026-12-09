@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-import { Check, ChevronsUpDown, User } from 'lucide-react';
+import { Check, ChevronsUpDown, Network, User } from 'lucide-react';
 import type { CurrentUserForSupervisorCheck } from '../../actions/queries.server';
 import type { SupervisorOption } from './types';
 
@@ -49,21 +49,20 @@ export function StepSupervisor({
 }: StepSupervisorProps) {
   return (
     <div className="space-y-4">
-      {/* Pregunta inicial: ¿Eres el supervisor? (omitir si skipSupervisorQuestion) */}
+      {/* Pregunta inicial: ¿lo supervisa quien carga? (se omite con skipSupervisorQuestion) */}
       {isLoadingCurrentUser ? (
         <Skeleton className="h-24 w-full" />
       ) : (
         <>
           {!skipSupervisorQuestion && (
             <div className="space-y-3">
-              <Label id="is-supervisor-label" className="text-base font-medium">
-                ¿Eres el supervisor de este pedido?
+              <Label id="is-supervisor-label" className="sr-only">
+                ¿Quién supervisa el pedido?
               </Label>
-              <p className="text-sm text-muted-foreground">
-                Si eres el supervisor, el pedido se creará directamente. Si no lo eres, el pedido deberá ser aprobado
-                por el supervisor que selecciones.
+              <p className="text-sm text-muted-foreground text-pretty">
+                Si lo supervisás vos, el pedido se crea aprobado. Si no, lo aprueba el supervisor que elijas.
               </p>
-              <div role="group" aria-labelledby="is-supervisor-label" className="mt-4 flex flex-col gap-3 sm:flex-row">
+              <div role="group" aria-labelledby="is-supervisor-label" className="flex flex-col gap-3 sm:flex-row">
                 <Button
                   type="button"
                   variant={isCurrentUserSupervisor === true ? 'success' : 'outline'}
@@ -75,7 +74,7 @@ export function StepSupervisor({
                   }}
                 >
                   <Check aria-hidden="true" className="mr-2 h-4 w-4" />
-                  Sí, soy el supervisor
+                  Lo superviso yo
                 </Button>
                 <Button
                   type="button"
@@ -87,7 +86,7 @@ export function StepSupervisor({
                   }}
                 >
                   <User aria-hidden="true" className="mr-2 h-4 w-4" />
-                  No, seleccionaré uno
+                  Elegir supervisor
                 </Button>
               </div>
             </div>
@@ -95,7 +94,7 @@ export function StepSupervisor({
 
           {skipSupervisorQuestion && (
             <div className="space-y-3">
-              <Label className="text-base font-medium">Seleccionar Supervisor</Label>
+              <Label className="text-base font-medium">Supervisor</Label>
             </div>
           )}
 
@@ -115,10 +114,7 @@ export function StepSupervisor({
                     </Badge>
                   </div>
                 </div>
-                <p className="mt-3 text-sm">
-                  El pedido se creará directamente y aparecerá en &quot;Pedidos de Mantenimiento&quot; →
-                  &quot;Pendientes&quot;.
-                </p>
+                <p className="mt-3 text-sm">El pedido se crea aprobado y va directo al taller.</p>
               </CardContent>
             </Card>
           )}
@@ -126,13 +122,16 @@ export function StepSupervisor({
           {/* Si NO es supervisor: mostrar selector */}
           {isCurrentUserSupervisor === false && (
             <div className="mt-4 space-y-3">
-              <Label>Selecciona el supervisor de turno</Label>
+              <Label>Supervisor de turno</Label>
               <div className="mb-3 rounded-lg border border-info/30 bg-info-subtle p-3">
                 <p className="text-sm text-info-subtle-foreground">
-                  La solicitud será enviada al supervisor para su aprobación. Una vez aprobada, pasará a &quot;Pedidos
-                  de Mantenimiento&quot;.
+                  Le llega al supervisor para aprobar. Aprobado, va al taller.
                 </p>
               </div>
+
+              {!isLoadingSupervisors && !hasSupervisorsError && supervisors.length > 0 && (
+                <OrgChartNote level={supervisors[0]?.orgChartLevel ?? null} />
+              )}
 
               {isLoadingSupervisors ? (
                 <Skeleton className="h-12 w-full" />
@@ -241,5 +240,20 @@ export function StepSupervisor({
         </>
       )}
     </div>
+  );
+}
+
+/** Explica de dónde sale la lista: la rama del organigrama del que pide, o todos los supervisores. */
+function OrgChartNote({ level }: { level: number | null }) {
+  if (level === null) return null;
+  return (
+    <p className="flex items-start gap-2 text-sm text-muted-foreground text-pretty">
+      <Network aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+      {level === 1
+        ? 'Tu jefe inmediato según el organigrama.'
+        : level === 2
+          ? 'Tu jefe inmediato no está disponible: la solicitud sube al siguiente jefe del organigrama.'
+          : `Tus jefes inmediatos no están disponibles: la solicitud sube ${level - 1} niveles en el organigrama.`}
+    </p>
   );
 }
