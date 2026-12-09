@@ -43,7 +43,7 @@ export async function EmpresaList({ searchParams }: EmpresaListProps) {
       <DocTypeMetricsSection metrics={metrics} />
 
       <Card>
-        <CardContent className="pt-6">
+        <CardContent>
           <_DocTypesDataTable
             applies={document_applies.Empresa}
             data={data}

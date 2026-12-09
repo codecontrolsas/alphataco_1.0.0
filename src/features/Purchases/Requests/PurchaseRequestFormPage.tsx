@@ -49,7 +49,7 @@ export async function NewPurchaseRequestPage({ fromMaterialRequest }: { fromMate
     return (
       <PurchasesPageShell title="Nueva solicitud de compra" back={back}>
         <Card>
-          <CardContent className="pt-6 text-sm">{shortfall.error}</CardContent>
+          <CardContent className="text-sm">{shortfall.error}</CardContent>
         </Card>
       </PurchasesPageShell>
     );

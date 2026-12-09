@@ -22,7 +22,7 @@ export async function ExternalApiClientsList({ searchParams, permissionsMap }: P
   if (denied) {
     return (
       <Card>
-        <CardContent className="pt-6">
+        <CardContent>
           <StateBlock variant="noperm" title="Sin permiso" description={denied} />
         </CardContent>
       </Card>
@@ -38,7 +38,7 @@ export async function ExternalApiClientsList({ searchParams, permissionsMap }: P
 
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_ExternalApiClientsDataTable
           data={data}
           totalRows={total}

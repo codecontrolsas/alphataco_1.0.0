@@ -48,7 +48,7 @@ export async function EquipmentPermanentDocumentsList({
       {counts && <DocumentStateMetricsSection tableId={TABLE_ID} counts={counts} />}
 
       <Card>
-        <CardContent className="pt-6">
+        <CardContent>
           <_EquipmentPermanentDocumentsDataTable
             data={data}
             totalRows={total}

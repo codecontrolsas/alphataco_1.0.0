@@ -38,7 +38,7 @@ export async function WithholdingsList({ searchParams, permissionsMap }: Props) 
 
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_WithholdingsDataTable
           data={data}
           totalRows={total}

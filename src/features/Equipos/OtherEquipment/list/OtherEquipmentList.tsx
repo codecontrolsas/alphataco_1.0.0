@@ -50,7 +50,7 @@ export async function OtherEquipmentList({ searchParams, permissions }: OtherEqu
       </Suspense>
 
       <Card>
-        <CardContent className="pt-6">
+        <CardContent>
           <_OtherEquipmentDataTable
             showDocumentStatus={showDocumentStatus}
             data={data}

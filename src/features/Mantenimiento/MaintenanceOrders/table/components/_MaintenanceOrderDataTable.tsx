@@ -328,7 +328,7 @@ export function _MaintenanceOrderDataTable({
         {topSlot}
 
         <Card>
-          <CardContent className="pt-6">
+          <CardContent>
             <DataTable
               columns={columns}
               data={data}

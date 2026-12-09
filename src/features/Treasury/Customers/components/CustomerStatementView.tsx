@@ -126,7 +126,7 @@ export function CustomerStatementView({ initial, canCreate }: { initial: Custome
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {statement.currencies.map((c) => (
             <Card key={c.currency}>
-              <CardContent className="pt-6">
+              <CardContent>
                 <p className="text-xs text-muted-foreground">
                   Saldo al {formatDay(statement.to)} en {c.currency === 'ARS' ? 'pesos' : c.currency}
                 </p>
@@ -137,7 +137,7 @@ export function CustomerStatementView({ initial, canCreate }: { initial: Custome
             </Card>
           ))}
           <Card>
-            <CardContent className="pt-6">
+            <CardContent>
               <p className="text-xs text-muted-foreground">Anticipos disponibles</p>
               <p className="text-lg font-semibold tabular-nums">
                 {formatInCurrency(statement.advancesAvailable, 'ARS')}
@@ -146,7 +146,7 @@ export function CustomerStatementView({ initial, canCreate }: { initial: Custome
           </Card>
           {credit.length > 0 && (
             <Card>
-              <CardContent className="pt-6">
+              <CardContent>
                 <p className="text-xs text-muted-foreground">Saldo a favor por notas de crédito</p>
                 <p className="text-lg font-semibold tabular-nums">
                   {credit.map(([currency, amount]) => formatInCurrency(amount, currency)).join(' · ')}

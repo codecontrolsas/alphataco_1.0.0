@@ -1,9 +1,9 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Logger } from '@/lib/logger';
-import { StateBlock } from '@/shared/components/common/StateBlock';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
 import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { StateBlock } from '@/shared/components/common/StateBlock';
 import { STOCK_TABLE_ID } from '../../constants';
 import { StockAttentionSection } from '../StockAttentionSection';
 import { getStockAttention, getStockPaginated } from './actions.server';
@@ -33,7 +33,7 @@ export async function StockList({ searchParams, permissionsMap }: StockListProps
 
     return (
       <Card>
-        <CardContent className="pt-6">
+        <CardContent>
           <_StockDataTable
             data={data}
             totalRows={total}

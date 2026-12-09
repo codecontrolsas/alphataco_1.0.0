@@ -19,14 +19,14 @@ export function WizardHeader({ steps, currentStep, subtitle, onGoToStep }: Wizar
   const current = steps[currentStep];
 
   return (
-    <Card className="gap-0 p-0 lg:col-span-2">
+    <Card className="min-w-0 gap-0 p-0 lg:col-span-2">
       <div className="flex items-center gap-3 px-5 pt-5 pb-4">
         <span className="bg-primary/10 text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
           <Wrench aria-hidden="true" className="h-5 w-5" />
         </span>
         <div className="min-w-0">
           <h2 className="text-lg leading-tight font-semibold">Solicitud al taller</h2>
-          <p className="text-muted-foreground truncate text-sm">{subtitle}</p>
+          <p className="text-muted-foreground text-sm text-pretty">{subtitle}</p>
         </div>
         <p className="text-muted-foreground ml-auto shrink-0 text-sm tabular-nums" aria-live="polite">
           Paso {currentStep + 1} de {steps.length}
@@ -34,8 +34,8 @@ export function WizardHeader({ steps, currentStep, subtitle, onGoToStep }: Wizar
         </p>
       </div>
 
-      <nav aria-label="Pasos del pedido" className="border-t px-5 py-3">
-        <ol className="flex items-center gap-1 overflow-x-auto">
+      <nav aria-label="Pasos del pedido" className="min-w-0 border-t px-5 py-3">
+        <ol className="relative flex min-w-0 items-center gap-1 overflow-x-auto">
           {steps.map((step, index) => {
             const isDone = index < currentStep;
             const isCurrent = index === currentStep;

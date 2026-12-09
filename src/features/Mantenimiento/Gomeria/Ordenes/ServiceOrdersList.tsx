@@ -40,7 +40,7 @@ export default async function ServiceOrdersList({ searchParams, permissionsMap }
 
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_ServiceOrdersDataTable
           data={data}
           totalRows={total}

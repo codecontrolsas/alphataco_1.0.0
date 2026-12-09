@@ -44,7 +44,7 @@ export async function PreEmployeeList({ searchParams }: PreEmployeeListProps) {
       </Suspense>
 
       <Card>
-        <CardContent className="pt-6">
+        <CardContent>
           <_PreEmployeeDataTable
             data={data}
             totalRows={total}

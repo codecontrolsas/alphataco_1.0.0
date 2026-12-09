@@ -56,7 +56,7 @@ export default async function TiresList({ searchParams, permissionsMap }: TiresL
 
       <CatalogoViewSwitch paramNamespace={PARAM_NAMESPACE}>
         <Card>
-          <CardContent className="pt-6">
+          <CardContent>
             <_TiresDataTable
               data={data}
               totalRows={total}

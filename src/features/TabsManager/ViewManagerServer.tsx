@@ -77,7 +77,12 @@ export async function ViewManagerServer<M extends ModuleSlug = ModuleSlug>({
             {actions ? <div className="flex flex-wrap items-center gap-2 pb-2">{actions}</div> : null}
           </div>
         ) : null}
-        {description ? <p className="text-muted-foreground -mt-1 text-sm text-pretty">{description}</p> : null}
+        {/* La descripción va dentro de una card: nada de la página queda sobre el fondo. */}
+        {description ? (
+          <p className="bg-card text-muted-foreground rounded-xl border px-4 py-3 text-sm text-pretty sm:px-5">
+            {description}
+          </p>
+        ) : null}
         {content}
       </div>
     );

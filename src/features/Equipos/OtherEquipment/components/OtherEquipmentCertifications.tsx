@@ -238,7 +238,7 @@ export function OtherEquipmentCertifications({ equipmentId, initialData }: Other
 
       {certifications.length === 0 ? (
         <Card>
-          <CardContent className="pt-6">
+          <CardContent>
             <p className="text-center text-muted-foreground">No hay documentos registrados</p>
           </CardContent>
         </Card>

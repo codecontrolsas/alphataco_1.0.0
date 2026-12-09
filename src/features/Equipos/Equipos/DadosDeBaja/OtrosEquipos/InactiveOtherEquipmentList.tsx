@@ -33,7 +33,7 @@ export async function InactiveOtherEquipmentList({ searchParams }: InactiveOther
 
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_InactiveOtherEquipmentDataTable
           showDocumentStatus={showDocumentStatus}
           data={data}

@@ -32,7 +32,7 @@ export async function FormsList({ searchParams, permissionsMap, canConfigure }: 
 
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_FormsDataTable
           data={data}
           totalRows={total}

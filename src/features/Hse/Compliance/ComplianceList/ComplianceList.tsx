@@ -25,7 +25,7 @@ export async function ComplianceList({
   ]);
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_ComplianceDataTable
           data={data}
           totalRows={total}

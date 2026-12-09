@@ -2,8 +2,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
 import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
-import { getLoansAttention, getLoansPaginated } from './actions.server';
 import { LoansAttentionSection } from './LoansAttentionSection';
+import { getLoansAttention, getLoansPaginated } from './actions.server';
 import { _LoansDataTable } from './components/_LoansDataTable';
 
 interface LoansListProps {
@@ -27,7 +27,7 @@ export async function LoansList({ searchParams, permissionsMap }: LoansListProps
 
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_LoansDataTable
           data={data}
           totalRows={total}

@@ -45,7 +45,7 @@ export async function VehicleList({ searchParams }: VehicleListProps) {
       </Suspense>
 
       <Card>
-        <CardContent className="pt-6">
+        <CardContent>
           <_VehicleDataTable
             showDocumentStatus={showDocumentStatus}
             data={data}

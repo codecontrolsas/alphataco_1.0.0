@@ -33,7 +33,7 @@ export async function InactiveVehicleList({ searchParams }: InactiveVehicleListP
 
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_InactiveVehicleDataTable
           showDocumentStatus={showDocumentStatus}
           data={data}

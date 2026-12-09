@@ -30,6 +30,7 @@ export default async function FormulariosComponent({
                 Formularios
               </span>
             ),
+            description: 'Plantillas de formularios y checklists, con sus respuestas',
             moduleSlug: 'formularios',
             tabSlug: 'formularios',
             content: (

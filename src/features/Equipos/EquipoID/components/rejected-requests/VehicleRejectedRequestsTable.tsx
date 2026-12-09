@@ -4,7 +4,11 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { DataTable } from '@/shared/components/common/DataTable/DataTable';
-import { type DataTableFacetedFilterConfig, type DataTableSearchParams, type FacetResult } from '@/shared/components/common/DataTable/types';
+import {
+  type DataTableFacetedFilterConfig,
+  type DataTableSearchParams,
+  type FacetResult,
+} from '@/shared/components/common/DataTable/types';
 import { formatArgentinaDay } from '@/shared/lib/argentina-time';
 import { unwrapExportResult } from '@/shared/lib/export-result';
 import { useCallback, useMemo, useState } from 'react';
@@ -162,7 +166,7 @@ export function VehicleRejectedRequestsTable({ equipmentId }: VehicleRejectedReq
   return (
     <TooltipProvider delayDuration={100}>
       <Card>
-        <CardContent className="pt-6">
+        <CardContent>
           {loadFailed && <TableLoadError queryKey={queryKey} label="las solicitudes rechazadas" />}
 
           <DataTable

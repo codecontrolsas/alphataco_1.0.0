@@ -45,7 +45,7 @@ export async function MonthlyEmployeeDocumentsList({ searchParams, employeeId }:
       {counts && <DocumentStateMetricsSection tableId={TABLE_ID} counts={counts} />}
 
       <Card>
-        <CardContent className="pt-6">
+        <CardContent>
           <_MonthlyEmployeeDocumentsDataTable
             data={data}
             totalRows={total}

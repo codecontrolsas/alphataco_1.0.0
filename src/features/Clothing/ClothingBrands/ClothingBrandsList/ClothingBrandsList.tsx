@@ -36,7 +36,7 @@ export default async function ClothingBrandsList({ searchParams, permissionsMap 
 
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_ClothingBrandsDataTable
           data={data}
           totalRows={total}

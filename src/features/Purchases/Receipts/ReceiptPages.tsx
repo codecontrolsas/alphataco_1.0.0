@@ -10,7 +10,7 @@ export function NewPurchaseReceiptPage({ data }: { data: ReceiptFormData }) {
     return (
       <PurchasesPageShell title="Registrar recepción" back={back}>
         <Card>
-          <CardContent className="pt-6 text-sm">
+          <CardContent className="text-sm">
             La orden {data.order.number} no está enviada al proveedor ni recibida en parte: no se puede recibir.
           </CardContent>
         </Card>

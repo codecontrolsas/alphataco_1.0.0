@@ -5,8 +5,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ActivityHistoryModal } from '@/features/Mantenimiento/components/ActivityHistoryModal';
 import { DataTable } from '@/shared/components/common/DataTable/DataTable';
-import { type DataTableFacetedFilterConfig, type DataTableFilterOption, type DataTableSearchParams, type FacetResult } from '@/shared/components/common/DataTable/types';
 import { NULL_FILTER_VALUE } from '@/shared/components/common/DataTable/helpers';
+import {
+  type DataTableFacetedFilterConfig,
+  type DataTableFilterOption,
+  type DataTableSearchParams,
+  type FacetResult,
+} from '@/shared/components/common/DataTable/types';
 import { formatArgentinaDay } from '@/shared/lib/argentina-time';
 import { unwrapExportResult } from '@/shared/lib/export-result';
 import { useCallback, useMemo, useState } from 'react';
@@ -157,7 +162,7 @@ export function _EquipmentOrdersDataTable({ equipmentId }: EquipmentOrdersDataTa
   return (
     <TooltipProvider delayDuration={100}>
       <Card>
-        <CardContent className="pt-6">
+        <CardContent>
           {loadFailed && <TableLoadError queryKey={queryKey} label="las órdenes de mantenimiento" />}
 
           <DataTable

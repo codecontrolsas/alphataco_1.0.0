@@ -16,7 +16,7 @@ export async function RecordsList({ searchParams }: { searchParams: DataTableSea
   ]);
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_RecordsDataTable
           data={data}
           totalRows={total}

@@ -15,17 +15,17 @@ import moment from 'moment';
 import Link from 'next/link';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { NewMovementButton } from '../../Movements/components/NewMovementButton';
 import type { TreasuryAccountRow } from '../../actions/accounts.server';
 import type { TreasuryConceptRow } from '../../actions/concepts.server';
 import { getAccountStatementData, type AccountStatementData } from '../../actions/statement.server';
-import { NewMovementButton } from '../../Movements/components/NewMovementButton';
+import { formatDay } from '../../lib/dates';
 import { OWN_CHECK_KIND_LABELS, ownCheckAlert } from '../../lib/own-check-transitions';
 import { TREASURY_QUERY_KEYS } from '../../lib/query-keys';
+import { MAX_ACCOUNT_STATEMENT_MONTHS, accountStatementRangeError } from '../../lib/statement-range';
+import { MOVEMENT_STATE_UI, OWN_CHECK_ALERT_UI, TONE_TO_BADGE } from '../../lib/status-presentation';
 import { TREASURY_ACCOUNT_KIND_LABELS } from '../../schemas/accounts';
 import { TREASURY_MOVEMENT_KIND_LABELS } from '../../schemas/movements';
-import { formatDay } from '../../lib/dates';
-import { accountStatementRangeError, MAX_ACCOUNT_STATEMENT_MONTHS } from '../../lib/statement-range';
-import { MOVEMENT_STATE_UI, OWN_CHECK_ALERT_UI, TONE_TO_BADGE } from '../../lib/status-presentation';
 
 const isNegative = (value: string) => value.startsWith('-');
 const tone = (value: string) => (isNegative(value) ? 'text-danger' : '');
@@ -40,14 +40,20 @@ function OriginLink({ row }: { row: Row }) {
   // El débito de un cheque propio se ve desde el cheque (su orden de pago está en el detalle).
   if (row.ownCheck) {
     return (
-      <Link href={`/dashboard/treasury/own-checks/${row.ownCheck.id}`} className="font-mono text-xs underline underline-offset-4">
+      <Link
+        href={`/dashboard/treasury/own-checks/${row.ownCheck.id}`}
+        className="font-mono text-xs underline underline-offset-4"
+      >
         Ch. Nº {row.ownCheck.number}
       </Link>
     );
   }
   if (row.paymentOrder) {
     return (
-      <Link href={`/dashboard/purchases/payments/${row.paymentOrder.id}`} className="font-mono text-xs underline underline-offset-4">
+      <Link
+        href={`/dashboard/purchases/payments/${row.paymentOrder.id}`}
+        className="font-mono text-xs underline underline-offset-4"
+      >
         {row.paymentOrder.number}
       </Link>
     );
@@ -55,7 +61,10 @@ function OriginLink({ row }: { row: Row }) {
   if (row.checkOperation) {
     // Una operación de cheques se ve desde el cheque (el neto de un descuento no tiene uno solo).
     return row.thirdPartyCheck ? (
-      <Link href={`/dashboard/treasury/checks/${row.thirdPartyCheck.id}`} className="font-mono text-xs underline underline-offset-4">
+      <Link
+        href={`/dashboard/treasury/checks/${row.thirdPartyCheck.id}`}
+        className="font-mono text-xs underline underline-offset-4"
+      >
         {row.checkOperation.number}
       </Link>
     ) : (
@@ -66,7 +75,10 @@ function OriginLink({ row }: { row: Row }) {
   }
   if (row.customerReceipt) {
     return (
-      <Link href={`/dashboard/treasury/receipts/${row.customerReceipt.id}`} className="font-mono text-xs underline underline-offset-4">
+      <Link
+        href={`/dashboard/treasury/receipts/${row.customerReceipt.id}`}
+        className="font-mono text-xs underline underline-offset-4"
+      >
         {row.customerReceipt.number}
       </Link>
     );
@@ -129,18 +141,46 @@ export function AccountStatementView({
         { key: 'status', title: 'Estado', width: 30 },
       ];
       const rows: Record<string, unknown>[] = [
-        { date: formatDay(current.from), kind: '', detail: 'Saldo anterior', origin: '', credit: '', debit: '', balance: current.previous, status: '' },
+        {
+          date: formatDay(current.from),
+          kind: '',
+          detail: 'Saldo anterior',
+          origin: '',
+          credit: '',
+          debit: '',
+          balance: current.previous,
+          status: '',
+        },
         ...current.rows.map((r) => ({
           date: formatDay(r.date),
           kind: TREASURY_MOVEMENT_KIND_LABELS[r.kind],
           detail: detailOf(r),
-          origin: (r.ownCheck ? `Ch. Nº ${r.ownCheck.number}` : null) ?? r.paymentOrder?.number ?? r.customerReceipt?.number ?? r.transfer?.number ?? r.checkOperation?.number ?? '',
+          origin:
+            (r.ownCheck ? `Ch. Nº ${r.ownCheck.number}` : null) ??
+            r.paymentOrder?.number ??
+            r.customerReceipt?.number ??
+            r.transfer?.number ??
+            r.checkOperation?.number ??
+            '',
           credit: isNegative(r.amount) ? '' : r.amount,
           debit: isNegative(r.amount) ? abs(r.amount) : '',
           balance: r.balance,
-          status: r.cancelled ? `Anulado: ${r.cancelReason ?? ''}` : [r.future ? (isNegative(r.amount) ? 'A debitar' : 'A acreditar') : '', r.reconciled ? 'Conciliado' : ''].filter(Boolean).join(' · '),
+          status: r.cancelled
+            ? `Anulado: ${r.cancelReason ?? ''}`
+            : [r.future ? (isNegative(r.amount) ? 'A debitar' : 'A acreditar') : '', r.reconciled ? 'Conciliado' : '']
+                .filter(Boolean)
+                .join(' · '),
         })),
-        { date: formatDay(current.to), kind: '', detail: 'Saldo final', origin: '', credit: '', debit: '', balance: current.closing, status: '' },
+        {
+          date: formatDay(current.to),
+          kind: '',
+          detail: 'Saldo final',
+          origin: '',
+          credit: '',
+          debit: '',
+          balance: current.closing,
+          status: '',
+        },
       ];
       await exportToExcel(rows, columns, {
         filename: `Extracto ${current.account.name} ${current.from} a ${current.to}`,
@@ -155,7 +195,10 @@ export function AccountStatementView({
     <div className="mx-auto max-w-5xl space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
-          <Link href="/dashboard/treasury?tab=cuentas" className="inline-flex items-center gap-1 rounded-sm text-sm text-muted-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Link
+            href="/dashboard/treasury?tab=cuentas"
+            className="inline-flex items-center gap-1 rounded-sm text-sm text-muted-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
             <ArrowLeft aria-hidden="true" className="h-4 w-4" /> Cuentas
           </Link>
           <h1 className="flex items-center gap-2 text-xl font-semibold">
@@ -170,7 +213,9 @@ export function AccountStatementView({
             {account.cbu ? ` · CBU ${account.cbu}` : ''}
           </p>
         </div>
-        {canCreateMovement && <NewMovementButton accounts={accounts} concepts={concepts} defaultAccountId={account.id} />}
+        {canCreateMovement && (
+          <NewMovementButton accounts={accounts} concepts={concepts} defaultAccountId={account.id} />
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -181,7 +226,7 @@ export function AccountStatementView({
           { label: 'Proyectado', value: indicators.projected },
         ].map((k) => (
           <Card key={k.label}>
-            <CardContent className="pt-6">
+            <CardContent>
               <p className="text-xs text-muted-foreground">{k.label}</p>
               <p className={`text-lg font-semibold tabular-nums ${tone(k.value)}`}>{formatMoney(k.value)}</p>
             </CardContent>
@@ -194,7 +239,8 @@ export function AccountStatementView({
           <CardHeader>
             <CardTitle className="text-base">Cheques emitidos sin debitar</CardTitle>
             <CardDescription>
-              Suman en &quot;A debitar&quot; hasta que se confirma su débito. Los que tienen la fecha de pago vencida están pendientes de confirmar.
+              Suman en &quot;A debitar&quot; hasta que se confirma su débito. Los que tienen la fecha de pago vencida
+              están pendientes de confirmar.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -211,7 +257,10 @@ export function AccountStatementView({
                 {initial.issuedChecks.map((c) => (
                   <TableRow key={c.id}>
                     <TableCell>
-                      <Link href={`/dashboard/treasury/own-checks/${c.id}`} className="font-mono text-xs underline underline-offset-4">
+                      <Link
+                        href={`/dashboard/treasury/own-checks/${c.id}`}
+                        className="font-mono text-xs underline underline-offset-4"
+                      >
                         {OWN_CHECK_KIND_LABELS[c.kind]} Nº {c.number}
                       </Link>
                     </TableCell>
@@ -239,13 +288,21 @@ export function AccountStatementView({
           <div className="space-y-1">
             <CardTitle className="text-base">Movimientos</CardTitle>
             <CardDescription aria-live="polite">
-              {isFetching ? 'Actualizando…' : statement ? `${statement.rows.length} movimientos del ${formatDay(statement.from)} al ${formatDay(statement.to)}` : 'Sin datos para el período'}
+              {isFetching
+                ? 'Actualizando…'
+                : statement
+                  ? `${statement.rows.length} movimientos del ${formatDay(statement.from)} al ${formatDay(statement.to)}`
+                  : 'Sin datos para el período'}
             </CardDescription>
-            <p className="text-xs text-muted-foreground">El período puede abarcar hasta {MAX_ACCOUNT_STATEMENT_MONTHS} meses.</p>
+            <p className="text-xs text-muted-foreground">
+              El período puede abarcar hasta {MAX_ACCOUNT_STATEMENT_MONTHS} meses.
+            </p>
           </div>
           <div className="flex flex-wrap items-end gap-2">
             <div className="space-y-1">
-              <Label htmlFor="statement-from" className="text-xs">Desde</Label>
+              <Label htmlFor="statement-from" className="text-xs">
+                Desde
+              </Label>
               <EnhancedDatePicker
                 id="statement-from"
                 aria-label="Desde"
@@ -255,7 +312,9 @@ export function AccountStatementView({
               />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="statement-to" className="text-xs">Hasta</Label>
+              <Label htmlFor="statement-to" className="text-xs">
+                Hasta
+              </Label>
               <EnhancedDatePicker
                 id="statement-to"
                 aria-label="Hasta"
@@ -264,7 +323,13 @@ export function AccountStatementView({
                 placeholder="DD/MM/AAAA"
               />
             </div>
-            <Button type="button" variant="outline" size="sm" disabled={excel.isPending || isFetching || !statement} onClick={() => statement && excel.mutate(statement)}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={excel.isPending || isFetching || !statement}
+              onClick={() => statement && excel.mutate(statement)}
+            >
               <FileSpreadsheet aria-hidden="true" className="mr-1 h-4 w-4" />
               Excel
             </Button>
@@ -276,103 +341,114 @@ export function AccountStatementView({
               {rangeError}
             </p>
           )}
-          {!statement && validRange && (
-            isFetching ? (
-              <p className="py-6 text-center text-sm text-muted-foreground" aria-busy="true">Cargando el período…</p>
+          {!statement &&
+            validRange &&
+            (isFetching ? (
+              <p className="py-6 text-center text-sm text-muted-foreground" aria-busy="true">
+                Cargando el período…
+              </p>
             ) : (
               <StateBlock
-              variant="error"
-              title="No se pudo cargar el período"
-              description="La consulta falló o devolvió un período inválido. El Excel queda deshabilitado hasta que carguen los datos."
-              action={
-                <Button type="button" variant="outline" size="sm" onClick={() => refetch()}>
-                  Reintentar
-                </Button>
-              }
-            />
-            )
-          )}
+                variant="error"
+                title="No se pudo cargar el período"
+                description="La consulta falló o devolvió un período inválido. El Excel queda deshabilitado hasta que carguen los datos."
+                action={
+                  <Button type="button" variant="outline" size="sm" onClick={() => refetch()}>
+                    Reintentar
+                  </Button>
+                }
+              />
+            ))}
           {statement && (
-          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Movimientos del período">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-24">Fecha</TableHead>
-                  <TableHead>Detalle</TableHead>
-                  <TableHead className="w-28">Origen</TableHead>
-                  <TableHead className="w-32 text-right">Ingreso</TableHead>
-                  <TableHead className="w-32 text-right">Egreso</TableHead>
-                  <TableHead className="w-36 text-right">Saldo</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <TableRow className="bg-muted/40">
-                  <TableCell>{formatDay(statement.from)}</TableCell>
-                  <TableCell className="font-medium" colSpan={4}>
-                    Saldo anterior
-                  </TableCell>
-                  <TableCell className={`text-right font-medium tabular-nums ${tone(statement.previous)}`}>{formatMoney(statement.previous)}</TableCell>
-                </TableRow>
-                {statement.rows.length === 0 && (
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Movimientos del período">
+              <Table>
+                <TableHeader>
                   <TableRow>
-                    <TableCell colSpan={6} className="py-6 text-center text-sm text-muted-foreground">
-                      No hay movimientos en el período.
+                    <TableHead className="w-24">Fecha</TableHead>
+                    <TableHead>Detalle</TableHead>
+                    <TableHead className="w-28">Origen</TableHead>
+                    <TableHead className="w-32 text-right">Ingreso</TableHead>
+                    <TableHead className="w-32 text-right">Egreso</TableHead>
+                    <TableHead className="w-36 text-right">Saldo</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  <TableRow className="bg-muted/40">
+                    <TableCell>{formatDay(statement.from)}</TableCell>
+                    <TableCell className="font-medium" colSpan={4}>
+                      Saldo anterior
+                    </TableCell>
+                    <TableCell className={`text-right font-medium tabular-nums ${tone(statement.previous)}`}>
+                      {formatMoney(statement.previous)}
                     </TableCell>
                   </TableRow>
-                )}
-                {statement.rows.map((r) => (
-                  <TableRow key={r.id} className={r.cancelled ? 'text-muted-foreground' : undefined}>
-                    <TableCell className="whitespace-nowrap">{formatDay(r.date)}</TableCell>
-                    <TableCell>
-                      <div className={r.cancelled ? 'line-through' : undefined}>
-                        <span className="text-xs text-muted-foreground">
-                          {TREASURY_MOVEMENT_KIND_LABELS[r.kind]}
-                          {detailOf(r) ? ' · ' : ''}
-                        </span>
-                        {detailOf(r)}
-                      </div>
-                      <div className="flex flex-wrap gap-1 pt-0.5">
-                        {r.cancelled && (
-                          <Badge variant={TONE_TO_BADGE[MOVEMENT_STATE_UI.CANCELLED.tone]} className="text-xs">
-                            <Ban aria-hidden="true" />
-                            {MOVEMENT_STATE_UI.CANCELLED.label}: {r.cancelReason}
-                          </Badge>
-                        )}
-                        {!r.cancelled && r.reconciled && (
-                          <Badge variant={TONE_TO_BADGE[MOVEMENT_STATE_UI.RECONCILED.tone]} title="Conciliado con el extracto del banco">
-                            <CheckCheck aria-hidden="true" />
-                            {MOVEMENT_STATE_UI.RECONCILED.label}
-                          </Badge>
-                        )}
-                        {!r.cancelled && r.future && (
-                          <Badge variant="outline" className="text-xs">
-                            {isNegative(r.amount) ? 'A debitar' : 'A acreditar'}
-                          </Badge>
-                        )}
-                      </div>
+                  {statement.rows.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={6} className="py-6 text-center text-sm text-muted-foreground">
+                        No hay movimientos en el período.
+                      </TableCell>
+                    </TableRow>
+                  )}
+                  {statement.rows.map((r) => (
+                    <TableRow key={r.id} className={r.cancelled ? 'text-muted-foreground' : undefined}>
+                      <TableCell className="whitespace-nowrap">{formatDay(r.date)}</TableCell>
+                      <TableCell>
+                        <div className={r.cancelled ? 'line-through' : undefined}>
+                          <span className="text-xs text-muted-foreground">
+                            {TREASURY_MOVEMENT_KIND_LABELS[r.kind]}
+                            {detailOf(r) ? ' · ' : ''}
+                          </span>
+                          {detailOf(r)}
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-0.5">
+                          {r.cancelled && (
+                            <Badge variant={TONE_TO_BADGE[MOVEMENT_STATE_UI.CANCELLED.tone]} className="text-xs">
+                              <Ban aria-hidden="true" />
+                              {MOVEMENT_STATE_UI.CANCELLED.label}: {r.cancelReason}
+                            </Badge>
+                          )}
+                          {!r.cancelled && r.reconciled && (
+                            <Badge
+                              variant={TONE_TO_BADGE[MOVEMENT_STATE_UI.RECONCILED.tone]}
+                              title="Conciliado con el extracto del banco"
+                            >
+                              <CheckCheck aria-hidden="true" />
+                              {MOVEMENT_STATE_UI.RECONCILED.label}
+                            </Badge>
+                          )}
+                          {!r.cancelled && r.future && (
+                            <Badge variant="outline" className="text-xs">
+                              {isNegative(r.amount) ? 'A debitar' : 'A acreditar'}
+                            </Badge>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <OriginLink row={r} />
+                      </TableCell>
+                      <TableCell className={`text-right tabular-nums ${r.cancelled ? 'line-through' : ''}`}>
+                        {isNegative(r.amount) ? '' : formatMoney(r.amount)}
+                      </TableCell>
+                      <TableCell className={`text-right tabular-nums ${r.cancelled ? 'line-through' : ''}`}>
+                        {isNegative(r.amount) ? formatMoney(abs(r.amount)) : ''}
+                      </TableCell>
+                      <TableCell className={`text-right tabular-nums ${tone(r.balance)}`}>
+                        {formatMoney(r.balance)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  <TableRow className="bg-muted/40">
+                    <TableCell>{formatDay(statement.to)}</TableCell>
+                    <TableCell className="font-medium" colSpan={4}>
+                      Saldo final
                     </TableCell>
-                    <TableCell>
-                      <OriginLink row={r} />
+                    <TableCell className={`text-right font-semibold tabular-nums ${tone(statement.closing)}`}>
+                      {formatMoney(statement.closing)}
                     </TableCell>
-                    <TableCell className={`text-right tabular-nums ${r.cancelled ? 'line-through' : ''}`}>
-                      {isNegative(r.amount) ? '' : formatMoney(r.amount)}
-                    </TableCell>
-                    <TableCell className={`text-right tabular-nums ${r.cancelled ? 'line-through' : ''}`}>
-                      {isNegative(r.amount) ? formatMoney(abs(r.amount)) : ''}
-                    </TableCell>
-                    <TableCell className={`text-right tabular-nums ${tone(r.balance)}`}>{formatMoney(r.balance)}</TableCell>
                   </TableRow>
-                ))}
-                <TableRow className="bg-muted/40">
-                  <TableCell>{formatDay(statement.to)}</TableCell>
-                  <TableCell className="font-medium" colSpan={4}>
-                    Saldo final
-                  </TableCell>
-                  <TableCell className={`text-right font-semibold tabular-nums ${tone(statement.closing)}`}>{formatMoney(statement.closing)}</TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
-          </div>
+                </TableBody>
+              </Table>
+            </div>
           )}
         </CardContent>
       </Card>

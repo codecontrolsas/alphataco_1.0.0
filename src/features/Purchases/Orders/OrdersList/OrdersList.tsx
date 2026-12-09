@@ -23,7 +23,7 @@ export async function OrdersList({ searchParams }: { searchParams: DataTableSear
 
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_OrdersDataTable
           data={data}
           totalRows={total}

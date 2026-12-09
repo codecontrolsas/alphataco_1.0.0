@@ -23,7 +23,7 @@ export async function DepotsList({ searchParams, permissionsMap }: DepotsListPro
 
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_DepotsDataTable
           data={data}
           totalRows={total}

@@ -23,7 +23,7 @@ export async function QuotesList({ searchParams }: { searchParams: DataTableSear
 
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_QuotesDataTable
           data={data}
           totalRows={total}

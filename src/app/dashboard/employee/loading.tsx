@@ -15,7 +15,7 @@ export default function Loading() {
 
       {/* Employee DataTable in Card */}
       <Card>
-        <CardContent className="pt-6">
+        <CardContent>
           <div className="space-y-4">
             {/* Toolbar */}
             <div className="flex flex-wrap items-center justify-between gap-2">

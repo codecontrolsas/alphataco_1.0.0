@@ -27,7 +27,7 @@ export async function MovementsList({ searchParams, canUpdate, accounts, concept
 
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_MovementsDataTable
           data={data}
           totalRows={total}

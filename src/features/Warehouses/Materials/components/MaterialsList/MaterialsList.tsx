@@ -23,7 +23,7 @@ export async function MaterialsList({ searchParams, permissionsMap }: MaterialsL
 
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_MaterialsDataTable
           data={data}
           totalRows={total}

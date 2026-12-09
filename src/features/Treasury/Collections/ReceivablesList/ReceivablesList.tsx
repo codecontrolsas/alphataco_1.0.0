@@ -24,7 +24,7 @@ export async function ReceivablesList({ searchParams, permissionsMap }: Props) {
 
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_ReceivablesDataTable
           data={data}
           totalRows={total}

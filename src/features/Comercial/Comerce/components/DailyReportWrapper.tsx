@@ -14,7 +14,7 @@ interface Props {
 export default function DailyReportWrapper({ searchParams }: Props) {
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <CertificationList searchParams={searchParams} />
       </CardContent>
       <DailyReportRowFormRefactored />

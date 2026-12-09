@@ -20,7 +20,7 @@ export async function UsersTableList({ searchParams, permissionsMap }: UsersTabl
   if (!(await canViewCompanyUsers())) {
     return (
       <Card>
-        <CardContent className="pt-6">
+        <CardContent>
           <StateBlock variant="noperm" title="Sin permiso" description={USERS_VIEW_DENIED_MESSAGE} />
         </CardContent>
       </Card>
@@ -37,7 +37,7 @@ export async function UsersTableList({ searchParams, permissionsMap }: UsersTabl
 
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_UsersDataTable
           data={data}
           totalRows={total}

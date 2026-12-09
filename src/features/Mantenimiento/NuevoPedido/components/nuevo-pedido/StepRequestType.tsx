@@ -175,8 +175,8 @@ export function StepRequestType({
         <div className="flex items-start gap-3 rounded-lg border border-dashed p-4">
           <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
           <p className="text-sm text-muted-foreground">
-            En el paso siguiente vas a cargar directamente las reparaciones que necesita el equipo, sin partir de un
-            checklist.
+            En el paso siguiente vas a cargar directamente las reparaciones que necesita el{' '}
+            {isOtherEquipment ? 'equipamiento' : 'equipo'}, sin partir de un checklist.
           </p>
         </div>
       )}

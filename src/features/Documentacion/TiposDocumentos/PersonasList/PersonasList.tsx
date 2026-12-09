@@ -44,7 +44,7 @@ export async function PersonasList({ searchParams, permissionsMap }: PersonasLis
       <DocTypeMetricsSection metrics={metrics} />
 
       <Card>
-        <CardContent className="pt-6">
+        <CardContent>
           <_DocTypesDataTable
             applies={document_applies.Persona}
             data={data}

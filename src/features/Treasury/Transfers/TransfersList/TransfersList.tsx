@@ -7,7 +7,13 @@ import { _TransfersDataTable } from './components/_TransfersDataTable';
 
 const TABLE_ID = 'treasury-transfers';
 
-export async function TransfersList({ searchParams, canUpdate }: { searchParams: DataTableSearchParams; canUpdate: boolean }) {
+export async function TransfersList({
+  searchParams,
+  canUpdate,
+}: {
+  searchParams: DataTableSearchParams;
+  canUpdate: boolean;
+}) {
   const tableParams = stripPrefixFromSearchParams(searchParams, TABLE_ID);
 
   // Los facets se cargan lazy en el cliente (al abrir cada filtro), no en SSR.
@@ -18,7 +24,7 @@ export async function TransfersList({ searchParams, canUpdate }: { searchParams:
 
   return (
     <Card>
-      <CardContent className="pt-6">
+      <CardContent>
         <_TransfersDataTable
           data={data}
           totalRows={total}
