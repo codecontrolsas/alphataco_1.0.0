@@ -50,25 +50,31 @@ export async function PriceRunsHistory() {
             </TableRow>
           )}
           {runs.map((run) => (
-            <TableRow key={run.id} className="align-top">
+            <TableRow key={run.id}>
               <TableCell className="whitespace-nowrap tabular-nums">{formatArgentinaDateTime(run.appliedAt)}</TableCell>
-              <TableCell className="font-medium">
+              <TableCell className="min-w-48 font-medium whitespace-normal">
                 {run.ruleName}
                 {run.note && <p className="text-muted-foreground mt-0.5 text-xs font-normal">{run.note}</p>}
               </TableCell>
               <TableCell className="whitespace-nowrap tabular-nums">
                 {run.validFrom ? moment(run.validFrom, 'YYYY-MM-DD').format('DD/MM/YYYY') : '—'}
               </TableCell>
-              <TableCell className="text-sm">{adjustmentOf(run)}</TableCell>
+              <TableCell className="min-w-28 text-sm whitespace-normal">{adjustmentOf(run)}</TableCell>
               <TableCell className="text-right tabular-nums">{run.itemsAffected}</TableCell>
-              <TableCell className="text-sm">
+              <TableCell className="min-w-72 text-sm whitespace-normal">
                 {run.contracts.length === 0 ? (
                   <span className="text-muted-foreground">—</span>
                 ) : (
                   <ul className="space-y-0.5">
-                    {run.contracts.map((label) => (
-                      <li key={label}>{label}</li>
-                    ))}
+                    {run.contracts.map((label) => {
+                      const [head, number] = label.split(' · N° ');
+                      return (
+                        <li key={label}>
+                          {head}
+                          {number && <span className="whitespace-nowrap"> · N° {number}</span>}
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </TableCell>
