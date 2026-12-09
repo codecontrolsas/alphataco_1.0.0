@@ -1,12 +1,13 @@
 import { Skeleton } from '@/components/ui/skeleton';
+import MarcasTabContent from '@/features/Mantenimiento/Gomeria/Marcas/MarcasTabContent';
+import PlantillasTabContent from '@/features/Mantenimiento/Gomeria/Plantillas/PlantillasTabContent';
+import TiposTabContent from '@/features/Mantenimiento/Gomeria/Tipos/TiposTabContent';
+import PreventiveProgramsWrapper from '@/features/Mantenimiento/ProgramasPreventivos/PreventiveProgramsWrapper';
 import MaintenanceGroupsWrapper from '@/features/Mantenimiento/TiposReparaciones/MaintenanceGroupsWrapper';
 import RepairTypeFormWrapper from '@/features/Mantenimiento/TiposReparaciones/RepairTypeFormWrapper';
 import { createTabVisibilityChecker } from '@/features/Permissions/lib/tab-visibility';
 import { ViewManagerServer } from '@/features/TabsManager/ViewManagerServer';
 import { CatalogTableSurface } from '@/shared/components/common/CatalogFormSheet';
-import MarcasTabContent from '@/features/Mantenimiento/Gomeria/Marcas/MarcasTabContent';
-import PlantillasTabContent from '@/features/Mantenimiento/Gomeria/Plantillas/PlantillasTabContent';
-import TiposTabContent from '@/features/Mantenimiento/Gomeria/Tipos/TiposTabContent';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import TalleresTab from '../General/components/mantenimiento/TalleresTab';
@@ -17,7 +18,7 @@ const TIRE_CATALOG_TABS = ['plantillas_cubiertas', 'marcas_cubiertas', 'tipos_cu
 
 /**
  * Sección Taller de Configuración: las pantallas que definen cómo trabaja el taller
- * (talleres, los tipos de reparación y los grupos de mantenimiento), reagrupadas en tres vistas; la tercera,
+ * (talleres, los tipos de reparación y los grupos de mantenimiento, los programas preventivos), reagrupadas en vistas; la tercera,
  * Cubiertas, reúne plantillas, marcas y tipos de cubierta (antes pestañas de Mantenimiento > Gomería, 778).
  * Los sectores de taller se administran desde Mantenimiento > Sectores: un enlace viejo
  * `?subtab=sectores_taller` redirige ahí; `?subtab=maintenance_groups` cae en la vista de su grupo.
@@ -37,7 +38,9 @@ export default function TallerSectionContent({
   // Las vistas de cubiertas (plantillas, marcas, tipos) cuentan: quien solo tiene esas y los sectores se queda acá.
   const onlySectors =
     isTabVisible('configuracion', 'sectores_taller') &&
-    !['talleres', 'type_of_repair', 'maintenance_groups'].some((tab) => isTabVisible('configuracion', tab)) &&
+    !['talleres', 'type_of_repair', 'maintenance_groups', 'preventive_programs'].some((tab) =>
+      isTabVisible('configuracion', tab)
+    ) &&
     !TIRE_CATALOG_TABS.some((tab) => isTabVisible('mantenimiento', tab));
   if (searchParams.subtab === 'sectores_taller' || onlySectors) redirect(buildSectorsAdminHref());
 
@@ -94,6 +97,23 @@ export default function TallerSectionContent({
                   </Suspense>
                 </CatalogTableSurface>
               ) : null}
+            </div>
+          ),
+        },
+        {
+          value: 'preventive_programs',
+          label: 'Preventivos',
+          description:
+            'Programas de mantenimiento preventivo armados con tareas y grupos, para pedir desde Nuevo pedido',
+          moduleSlug: 'configuracion',
+          tabSlug: 'preventive_programs',
+          content: (
+            <div className="flex min-w-0 flex-col gap-6">
+              <CatalogTableSurface id="programas-preventivos" title="Programas preventivos">
+                <Suspense fallback={<Skeleton className="h-[400px] w-full rounded-md" />}>
+                  <PreventiveProgramsWrapper />
+                </Suspense>
+              </CatalogTableSurface>
             </div>
           ),
         },

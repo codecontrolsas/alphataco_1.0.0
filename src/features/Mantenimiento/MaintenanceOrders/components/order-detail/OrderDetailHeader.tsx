@@ -7,10 +7,7 @@ import { buildOrderStages } from '@/features/Mantenimiento/lib/order-stages';
 import { MaintenanceStatusPill } from '@/features/Mantenimiento/shared/components/MaintenanceStatusPill';
 import { ResourceCell, toResourceCellResource } from '@/features/Mantenimiento/shared/components/ResourceCell';
 import { StageBar } from '@/features/Mantenimiento/shared/components/StageBar';
-import {
-  getResourceCondition,
-  getResourceKindLabel,
-} from '@/features/Mantenimiento/shared/maintenance-resource';
+import { getResourceCondition, getResourceKindLabel } from '@/features/Mantenimiento/shared/maintenance-resource';
 import {
   PREVENTIVE_TYPES,
   PREVENTIVE_TYPE_ICONS,
@@ -88,14 +85,12 @@ export function OrderDetailHeader({ order, panelTitle }: OrderDetailHeaderProps)
               </Badge>
             )}
             {order.source && (
-              <span className="text-muted-foreground text-sm">
-                Origen: {SOURCE_LABELS[order.source] ?? 'Manual'}
-              </span>
+              <span className="text-muted-foreground text-sm">Origen: {SOURCE_LABELS[order.source] ?? 'Manual'}</span>
             )}
-            {preventiveKey && PREVENTIVE_TYPES[preventiveKey] && (
+            {preventiveKey && (
               <Badge variant="secondary" className="gap-1">
                 {PreventiveIcon && <PreventiveIcon aria-hidden="true" className="h-3 w-3" />}
-                {PREVENTIVE_TYPES[preventiveKey]}
+                {PREVENTIVE_TYPES[preventiveKey] ?? preventiveKey}
               </Badge>
             )}
           </div>
@@ -114,10 +109,7 @@ export function OrderDetailHeader({ order, panelTitle }: OrderDetailHeaderProps)
           label="Ingreso a taller"
           value={order.workshop_entry_date ? formatArgentinaDay(order.workshop_entry_date) : '—'}
         />
-        <KeyFact
-          label="Km al ingreso"
-          value={formatKilometers(order.kilometer_at_entry)}
-        />
+        <KeyFact label="Km al ingreso" value={formatKilometers(order.kilometer_at_entry)} />
         <KeyFact
           label="Horómetro"
           value={order.engine_hours_at_entry != null ? `${order.engine_hours_at_entry} hs` : '—'}

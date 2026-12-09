@@ -4,12 +4,14 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import type { fetchAllEquipmentBasicData } from '@/features/Mantenimiento/actions/equipment-basic';
 import { useRouter } from 'next/navigation';
+import { useCallback, useMemo } from 'react';
 import { useNewRequestData } from '../hooks/useNewRequestData';
 import { useNewRequestHandlers } from '../hooks/useNewRequestHandlers';
 import { useNewRequestState } from '../hooks/useNewRequestState';
 import { useSubmitNewRequest } from '../hooks/useSubmitNewRequest';
 import { canAdvanceStep } from '../lib/can-advance-step';
 import { NewRequestCompletion } from './nuevo-pedido/NewRequestCompletion';
+import { RequestSummaryPanel, type SummaryRow } from './nuevo-pedido/RequestSummaryPanel';
 import { StepChecklistItems } from './nuevo-pedido/StepChecklistItems';
 import { StepConfirm } from './nuevo-pedido/StepConfirm';
 import { StepEquipmentSelector } from './nuevo-pedido/StepEquipmentSelector';
@@ -17,8 +19,8 @@ import { StepManualRepairs } from './nuevo-pedido/StepManualRepairs';
 import { StepRequestType } from './nuevo-pedido/StepRequestType';
 import { StepResource } from './nuevo-pedido/StepResource';
 import { StepSupervisor } from './nuevo-pedido/StepSupervisor';
+import { WizardHeader } from './nuevo-pedido/WizardHeader';
 import { WizardNavigation } from './nuevo-pedido/WizardNavigation';
-import { WizardProgressBar, WizardStepper } from './nuevo-pedido/WizardProgress';
 
 interface NuevoPedidoChecklistFormProps {
   equipment: Awaited<ReturnType<typeof fetchAllEquipmentBasicData>>;
@@ -73,13 +75,84 @@ export function NuevoPedidoChecklistForm({
     hasOrphanManualDraft: state.hasOrphanManualDraft,
     selectedEquipmentId: state.selectedEquipmentId,
     selectedTemplateId: state.selectedTemplateId,
-    selectedPreventiveType: state.selectedPreventiveType,
+    selectedPreventiveProgramId: state.selectedPreventiveProgramId,
     selectedDeviationCount: state.selectedDeviations.length,
     manualItemCount: state.manualItems.length,
     manualRepairCount: state.manualRepairs.length,
     selectedSupervisorId: state.selectedSupervisorId,
     isCurrentUserSupervisor,
   });
+
+  const { setCurrentStep } = state;
+  // Solo se vuelve a pasos ya hechos: adelantar saltearía las validaciones de cada paso
+  const handleGoToStep = useCallback(
+    (index: number) => {
+      if (index < currentStep) setCurrentStep(index);
+    },
+    [currentStep, setCurrentStep]
+  );
+
+  const resourceNoun = data.isOtherEquipment ? 'Equipamiento' : 'Equipo';
+  // El paso del recurso se nombra con lo que se eligió en "Para quién"
+  const headerSteps = useMemo(
+    () => steps.map((step) => (step.key === 'equipment' ? { ...step, title: resourceNoun } : step)),
+    [steps, resourceNoun]
+  );
+  const itemCount = requestType === 'manual' ? state.manualRepairs.length : state.selectedDeviations.length;
+  const summaryRows: SummaryRow[] = [
+    { step: 'resource', label: 'Para', value: resourceNoun },
+    {
+      step: 'equipment',
+      label: resourceNoun,
+      value: data.selectedEquipment?.label ?? null,
+      detail: [data.selectedEquipment?.typeName, data.selectedEquipment?.subTypeName].filter(Boolean).join(' · '),
+    },
+    {
+      step: 'type',
+      label: 'Tipo de pedido',
+      value:
+        requestType === 'preventive'
+          ? 'Preventivo'
+          : requestType === 'manual'
+            ? 'Correctivo manual'
+            : 'Desde checklist',
+      detail:
+        requestType === 'preventive'
+          ? data.selectedPreventiveProgram?.name ?? null
+          : requestType === 'checklist'
+            ? data.selectedTemplate?.name ?? null
+            : null,
+    },
+    {
+      step: 'items',
+      label: requestType === 'manual' ? 'Reparaciones' : 'Desvíos',
+      value:
+        itemCount > 0
+          ? `${itemCount} ${requestType === 'manual' ? (itemCount === 1 ? 'reparación' : 'reparaciones') : itemCount === 1 ? 'desvío' : 'desvíos'}`
+          : null,
+    },
+    {
+      step: 'supervisor',
+      label: 'Supervisor',
+      value: isCurrentUserSupervisor ? data.currentUser?.fullname ?? 'Vos' : data.selectedSupervisor?.fullName ?? null,
+      detail: isCurrentUserSupervisor ? 'El pedido se crea aprobado' : null,
+    },
+  ];
+
+  const stepHeading =
+    currentStepKey === 'resource'
+      ? '¿Para quién es el pedido?'
+      : currentStepKey === 'equipment'
+        ? `¿Qué ${resourceNoun.toLowerCase()}?`
+        : currentStepKey === 'type'
+          ? '¿Qué tipo de pedido?'
+          : currentStepKey === 'supervisor'
+            ? '¿Quién supervisa el pedido?'
+            : currentStepKey === 'confirm'
+              ? isCurrentUserSupervisor
+                ? 'Revisión del pedido'
+                : 'Revisión de la solicitud'
+              : steps[currentStep].title;
 
   const renderCurrentStep = () => {
     switch (currentStepKey) {
@@ -118,10 +191,14 @@ export function NuevoPedidoChecklistForm({
             isOtherEquipment={data.isOtherEquipment}
             preventiveDescription={state.preventiveDescription}
             requestType={requestType}
-            selectedPreventiveType={state.selectedPreventiveType}
+            selectedPreventiveProgramId={state.selectedPreventiveProgramId}
             selectedTemplateId={state.selectedTemplateId}
             setPreventiveDescription={state.setPreventiveDescription}
-            setSelectedPreventiveType={state.setSelectedPreventiveType}
+            setSelectedPreventiveProgramId={state.setSelectedPreventiveProgramId}
+            preventivePrograms={data.preventivePrograms}
+            isLoadingPreventivePrograms={data.isLoadingPreventivePrograms}
+            hasPreventiveProgramsError={data.hasPreventiveProgramsError}
+            refetchPreventivePrograms={() => void data.refetchPreventivePrograms()}
             templates={data.templates}
             templatesError={data.templatesError}
             refetchTemplates={() => void data.refetchTemplates()}
@@ -184,7 +261,7 @@ export function NuevoPedidoChecklistForm({
             requestType={requestType}
             selectedDeviations={state.selectedDeviations}
             selectedEquipment={data.selectedEquipment}
-            selectedPreventiveType={state.selectedPreventiveType}
+            selectedPreventiveProgram={data.selectedPreventiveProgram}
             selectedSupervisor={data.selectedSupervisor}
           />
         );
@@ -205,13 +282,21 @@ export function NuevoPedidoChecklistForm({
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
-      <WizardProgressBar steps={steps} currentStep={currentStep} />
-      <WizardStepper steps={steps} currentStep={currentStep} />
+    <div className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-6">
+      <WizardHeader
+        steps={headerSteps}
+        currentStep={currentStep}
+        subtitle={
+          data.selectedEquipment && currentStep > steps.findIndex((s) => s.key === 'equipment')
+            ? `${resourceNoun} ${data.selectedEquipment.label}`
+            : 'Para un equipo o un equipamiento'
+        }
+        onGoToStep={handleGoToStep}
+      />
 
-      <Card className="lg:col-span-2" aria-busy={isSubmitting}>
+      <Card aria-busy={isSubmitting} className="min-w-0 pb-0">
         <CardHeader>
-          <CardTitle className="text-xl">{steps[currentStep].title}</CardTitle>
+          <CardTitle className="text-xl text-balance">{stepHeading}</CardTitle>
         </CardHeader>
         <CardContent>{renderCurrentStep()}</CardContent>
 
@@ -228,6 +313,8 @@ export function NuevoPedidoChecklistForm({
           onSubmit={handleSubmit}
         />
       </Card>
+
+      <RequestSummaryPanel steps={steps} currentStep={currentStep} rows={summaryRows} onGoToStep={handleGoToStep} />
     </div>
   );
 }

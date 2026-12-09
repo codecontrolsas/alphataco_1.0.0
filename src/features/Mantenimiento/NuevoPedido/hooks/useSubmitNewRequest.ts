@@ -1,4 +1,3 @@
-import type { PreventiveType } from '@/features/Mantenimiento/shared/preventive-maintenance';
 import { uploadRepairImages } from '@/features/Mantenimiento/shared/utils/uploadRepairImages';
 import { invalidateAllMaintenanceQueries } from '@/features/Mantenimiento/utils/queryInvalidation';
 import { Logger } from '@/lib/logger';
@@ -32,7 +31,7 @@ export function useSubmitNewRequest({
 }: SubmitParams) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { selectedEquipment, currentUser, selectedSupervisor } = data;
+  const { selectedEquipment, currentUser, selectedSupervisor, selectedPreventiveProgram } = data;
 
   const handleSubmit = async () => {
     const {
@@ -42,7 +41,7 @@ export function useSubmitNewRequest({
       selectedDeviations,
       manualItems,
       manualRepairs,
-      selectedPreventiveType,
+      selectedPreventiveProgramId,
       preventiveDescription,
       kilometer,
       engineHours,
@@ -63,7 +62,7 @@ export function useSubmitNewRequest({
       toast.error('Debes seleccionar al menos un desvío o agregar un ítem manual');
       return;
     }
-    if (requestType === 'preventive' && !selectedPreventiveType) {
+    if (requestType === 'preventive' && !selectedPreventiveProgramId) {
       toast.error('Debes seleccionar un programa de mantenimiento preventivo');
       return;
     }
@@ -135,7 +134,7 @@ export function useSubmitNewRequest({
           await createMaintenanceOrderFromDeviations({
             ...base,
             source: 'preventive',
-            preventiveType: selectedPreventiveType as PreventiveType,
+            preventiveProgramId: selectedPreventiveProgramId,
             driverEmployeeId: driverEmployeeId || undefined,
             description: preventiveDescription.trim() || undefined,
           });
@@ -156,7 +155,7 @@ export function useSubmitNewRequest({
           await createMaintenanceRequestPendingApproval({
             ...base,
             source: 'preventive',
-            preventiveType: selectedPreventiveType as PreventiveType,
+            preventiveProgramId: selectedPreventiveProgramId,
             description: preventiveDescription.trim() || undefined,
           });
         } else {
@@ -180,7 +179,7 @@ export function useSubmitNewRequest({
         requestType === 'manual'
           ? manualRepairs.length
           : requestType === 'preventive'
-            ? 1
+            ? selectedPreventiveProgram?.taskCount ?? 0
             : selectedDeviations.length + manualItems.length;
       const itemNoun =
         requestType === 'manual'
@@ -188,7 +187,9 @@ export function useSubmitNewRequest({
             ? 'reparación'
             : 'reparaciones'
           : requestType === 'preventive'
-            ? 'programa preventivo'
+            ? itemCount === 1
+              ? 'tarea preventiva'
+              : 'tareas preventivas'
             : itemCount === 1
               ? 'ítem'
               : 'ítems';
@@ -212,7 +213,7 @@ export function useSubmitNewRequest({
       state.setManualRepairs([]);
       state.setSelectedSupervisorId('');
       state.setIsCurrentUserSupervisor(skipSupervisorQuestion ? false : null);
-      state.setSelectedPreventiveType('');
+      state.setSelectedPreventiveProgramId('');
       state.setPreventiveDescription('');
       state.setRequestType('checklist');
 

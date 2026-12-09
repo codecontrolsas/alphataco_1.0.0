@@ -16,34 +16,25 @@ interface StepResourceProps {
  */
 export function StepResource({ isOtherEquipment, onChangeKind }: StepResourceProps) {
   return (
-    <div className="space-y-4">
-      <div>
-        <h3 id="resource-kind-label" className="text-base font-medium text-balance">
-          ¿Para qué es el pedido?
-        </h3>
-        <p className="text-sm text-muted-foreground text-pretty">
-          Define qué equipos vas a poder elegir en el paso siguiente.
-        </p>
-      </div>
-
-      <div role="radiogroup" aria-labelledby="resource-kind-label" className="grid gap-3 sm:grid-cols-2 max-w-2xl">
-        <ResourceKindCard
-          kind="vehicle"
-          icon={Truck}
-          title="Equipos"
-          description="Vehículos con dominio y kilometraje."
-          selected={!isOtherEquipment}
-          onSelect={onChangeKind}
-        />
-        <ResourceKindCard
-          kind="other_equipment"
-          icon={Boxes}
-          title="Equipamientos"
-          description="Contenedores, piletas, trailers. Sin dominio, se miden con horómetro."
-          selected={isOtherEquipment}
-          onSelect={onChangeKind}
-        />
-      </div>
+    <div role="radiogroup" aria-label="¿Para quién es el pedido?" className="grid max-w-2xl gap-3 sm:grid-cols-2">
+      <ResourceKindCard
+        kind="vehicle"
+        icon={Truck}
+        title="Equipo"
+        description="Vehículos con dominio y kilometraje."
+        size="lg"
+        selected={!isOtherEquipment}
+        onSelect={onChangeKind}
+      />
+      <ResourceKindCard
+        kind="other_equipment"
+        icon={Boxes}
+        title="Equipamiento"
+        description="Contenedores, piletas, trailers. Sin dominio, se miden con horómetro."
+        size="lg"
+        selected={isOtherEquipment}
+        onSelect={onChangeKind}
+      />
     </div>
   );
 }

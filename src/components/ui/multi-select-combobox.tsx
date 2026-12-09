@@ -31,6 +31,8 @@ interface MultiSelectComboboxProps {
   searchPlaceholder?: string;
   /** Nombre accesible del combo (opcional; sin él, el lector de pantalla lee solo el texto del botón). */
   'aria-label'?: string;
+  /** Texto del botón con varias opciones elegidas (por defecto "N recursos seleccionados") */
+  selectedLabel?: (count: number) => string;
 }
 
 export function MultiSelectCombobox({
@@ -48,6 +50,7 @@ export function MultiSelectCombobox({
   closeOnSelect = false,
   searchPlaceholder,
   'aria-label': ariaLabel,
+  selectedLabel,
 }: MultiSelectComboboxProps) {
   const [open, setOpen] = React.useState(false);
 
@@ -132,7 +135,9 @@ export function MultiSelectCombobox({
               </CardDescription>
             ) : (
               <CardDescription className="flex flex-wrap gap-1">
-                {selectedValues.length} recursos seleccionados
+                {selectedLabel
+                  ? selectedLabel(selectedValues.length)
+                  : `${selectedValues.length} recursos seleccionados`}
               </CardDescription>
             )
           ) : (

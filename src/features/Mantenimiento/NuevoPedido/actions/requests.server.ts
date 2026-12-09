@@ -1,9 +1,12 @@
 'use server';
+import {
+  createPreventiveRequestItems,
+  expandPreventiveProgram,
+} from '@/features/Mantenimiento/ProgramasPreventivos/lib/expand-program.server';
 import { ACTIVITY_LOG } from '@/features/Mantenimiento/shared/activity-log/action-types';
 import { logActivity } from '@/features/Mantenimiento/shared/activity-log/log-activity';
 import { withMaintenanceActor } from '@/features/Mantenimiento/shared/maintenance-actor';
 import { resourceIdFields, type MaintenanceResourceKind } from '@/features/Mantenimiento/shared/maintenance-resource';
-import type { PreventiveType } from '@/features/Mantenimiento/shared/preventive-maintenance';
 import { NUEVO_PEDIDO_CREATE, requireResourceAccess } from '@/features/Mantenimiento/shared/resource-access.server';
 import { assertSupervisorInCompany } from '@/features/Mantenimiento/shared/supervisor-perimeter';
 import { Logger } from '@/lib/logger';
@@ -37,7 +40,8 @@ export async function createMaintenanceRequestPendingApproval(input: {
    * filtro de items "no propagables" (matriz checklist × item) funcione al aprobar en validate. */
   templateId?: string;
   source?: 'preventive';
-  preventiveType?: PreventiveType;
+  /** Programa preventivo de la empresa (daily 9/12): se abre en sus tareas al crear. */
+  preventiveProgramId?: string;
   driverEmployeeId?: string;
   /** Vehiculo o equipamiento (ticket 596). Por defecto, vehiculo */
   resourceKind?: MaintenanceResourceKind;
@@ -52,7 +56,7 @@ export async function createMaintenanceRequestPendingApproval(input: {
       supervisorId: input.supervisorId,
       deviationsCount: input.deviations?.length ?? 0,
       source: input.source,
-      preventiveType: input.preventiveType,
+      preventiveProgramId: input.preventiveProgramId,
     },
   });
 
@@ -72,10 +76,18 @@ export async function createMaintenanceRequestPendingApproval(input: {
   // El supervisor llega del cliente: tiene que ser de la empresa del recurso.
   await assertSupervisorInCompany(input.supervisorId, companyId);
 
-  const isPreventive = input.source === 'preventive' && input.preventiveType;
+  const isPreventive = input.source === 'preventive' && input.preventiveProgramId;
 
   if (isPreventive) {
     const { request } = await withMaintenanceActor(profile.id, async (tx) => {
+      const program = await expandPreventiveProgram(
+        tx,
+        input.preventiveProgramId!,
+        companyId,
+        input.resourceKind ?? 'vehicle'
+      );
+      if (!program) throw new Error('El programa preventivo ya no está disponible para este recurso');
+
       const request = await tx.maintenance_requests.create({
         data: {
           ...resourceIdFields(input.resourceKind, input.equipmentId),
@@ -85,19 +97,31 @@ export async function createMaintenanceRequestPendingApproval(input: {
           user_id: profile.id,
           kilometer: input.kilometer ?? null,
           source: 'preventive',
-          preventive_type: input.preventiveType!,
+          // El nombre queda escrito: las pantallas lo muestran aunque después se renombre el programa
+          preventive_type: program.name,
+          preventive_program_id: program.id,
+          engine_hours: input.engine_hours ?? null,
           description: input.description?.trim() || null,
         },
+      });
+
+      await createPreventiveRequestItems(tx, {
+        requestId: request.id,
+        companyId,
+        tasks: program.tasks,
+        approved: false,
       });
 
       await logActivity(tx, {
         maintenanceRequestId: request.id,
         actionType: ACTIVITY_LOG.CREATED,
         performedBy: profile.id,
-        notes: `Solicitud de mantenimiento preventivo creada: ${input.preventiveType} - Pendiente de aprobación`,
+        notes: `Solicitud de mantenimiento preventivo creada: ${program.name} (${program.tasks.length} ${program.tasks.length === 1 ? 'tarea' : 'tareas'}) - Pendiente de aprobación`,
         metadata: {
           source: 'preventive',
-          preventive_type: input.preventiveType,
+          preventive_type: program.name,
+          preventive_program_id: program.id,
+          tasks_count: program.tasks.length,
           supervisor_id: input.supervisorId,
           requires_approval: true,
         },
@@ -149,7 +173,7 @@ export async function createMaintenanceRequestPendingApproval(input: {
     }
 
     serverLogger.info('Solicitud preventiva creada - Pendiente de aprobación', {
-      data: { requestId: request.id, preventiveType: input.preventiveType },
+      data: { requestId: request.id, preventiveProgramId: input.preventiveProgramId },
     });
 
     await invalidateCacheTags(INVALIDATION_MAP.createMaintenanceRequestPendingApproval);

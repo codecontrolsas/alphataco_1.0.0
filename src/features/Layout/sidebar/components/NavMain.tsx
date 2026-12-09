@@ -131,7 +131,12 @@ export function NavMain({ accessibleModuleSlugs, visibleTabs, inboxEnabled = fal
         <SidebarGroup className="pb-0">
           <SidebarMenu className="gap-0.5">
             <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Mi bandeja" isActive={pathname === '/dashboard/inbox'} className={ITEM_BUTTON}>
+              <SidebarMenuButton
+                asChild
+                tooltip="Mi bandeja"
+                isActive={pathname === '/dashboard/inbox'}
+                className={ITEM_BUTTON}
+              >
                 <Link href="/dashboard/inbox">
                   <Inbox />
                   <span>Mi bandeja</span>
@@ -141,127 +146,136 @@ export function NavMain({ accessibleModuleSlugs, visibleTabs, inboxEnabled = fal
           </SidebarMenu>
         </SidebarGroup>
       ) : null}
-    <SidebarGroup>
-      <SidebarGroupLabel className="text-sidebar-foreground/60 text-xs font-semibold tracking-wider uppercase">
-        Módulos
-      </SidebarGroupLabel>
-      <SidebarMenu className="gap-0.5">
-        {items.map((item) => {
-          const isActive = item.name === activeName;
-          // Con sub-items, el contador del modulo sale de los sub-items VISIBLES (ya filtrados
-          // por permiso): quien ve Ayuda solo por el Manual no tiene tickets que leer.
-          const badgeCount = item.items?.length
-            ? Math.max(0, ...item.items.map((subItem) => countFor(subItem.badge)))
-            : countFor(item.badge);
-          const activeTab = !isActive
-            ? null
-            : item.moduleSlug === 'dashboard' && dashboardBoard
-              ? dashboardBoard.navTab
-              : resolveActiveTab(item, tabParam, subTabParam);
+      <SidebarGroup>
+        <SidebarGroupLabel className="text-sidebar-foreground/60 text-xs font-semibold tracking-wider uppercase">
+          Módulos
+        </SidebarGroupLabel>
+        <SidebarMenu className="gap-0.5">
+          {items.map((item) => {
+            const isActive = item.name === activeName;
+            // Con sub-items, el contador del modulo sale de los sub-items VISIBLES (ya filtrados
+            // por permiso): quien ve Ayuda solo por el Manual no tiene tickets que leer.
+            const badgeCount = item.items?.length
+              ? Math.max(0, ...item.items.map((subItem) => countFor(subItem.badge)))
+              : countFor(item.badge);
+            const activeTab = !isActive
+              ? null
+              : item.moduleSlug === 'dashboard' && dashboardBoard
+                ? dashboardBoard.navTab
+                : resolveActiveTab(item, tabParam, subTabParam);
 
-          // Sin sub-items visibles (modulo de una sola tab, sin tabs, o sin permisos sobre
-          // ninguna): link directo, sin desplegable. Al ser la hoja, va con relleno sólido.
-          if (!item.items?.length) {
-            return (
-              <SidebarMenuItem key={item.name}>
-                <SidebarMenuButton asChild tooltip={item.name} isActive={isActive} className={ITEM_BUTTON}>
-                  <Link href={item.href}>
-                    <item.icon />
-                    <span>{item.name}</span>
-                  </Link>
-                </SidebarMenuButton>
-                {badgeCount > 0 && (
-                  <SidebarMenuBadge className={BADGE_CLASS}>{badgeLabel(badgeCount)}</SidebarMenuBadge>
-                )}
-              </SidebarMenuItem>
-            );
-          }
-
-          return (
-            <Collapsible key={item.name} asChild defaultOpen={isActive} className="group/collapsible">
-              <SidebarMenuItem>
-                <CollapsibleTrigger asChild>
-                  {/* El módulo padre no se rellena: lo elegido es el sub-item, y dos rellenos juntos compiten. */}
-                  <SidebarMenuButton
-                    tooltip={item.name}
-                    isActive={isActive}
-                    className={cn(
-                      ITEM_BUTTON,
-                      'data-[active=true]:bg-transparent data-[active=true]:hover:bg-sidebar-accent'
-                    )}
-                  >
-                    <item.icon />
-                    <span>{item.name}</span>
-                    <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+            // Sin sub-items visibles (modulo de una sola tab, sin tabs, o sin permisos sobre
+            // ninguna): link directo, sin desplegable. Al ser la hoja, va con relleno sólido.
+            if (!item.items?.length) {
+              return (
+                <SidebarMenuItem key={item.name}>
+                  <SidebarMenuButton asChild tooltip={item.name} isActive={isActive} className={ITEM_BUTTON}>
+                    <Link href={item.href}>
+                      <item.icon />
+                      <span>{item.name}</span>
+                    </Link>
                   </SidebarMenuButton>
-                </CollapsibleTrigger>
-                {/* Con el desplegable cerrado el contador del sub-item no se ve: se repite
-                    sobre el modulo, corrido a la izquierda del chevron. */}
-                {badgeCount > 0 && (
-                  <SidebarMenuBadge className={cn(BADGE_CLASS, 'right-8 group-data-[state=open]/collapsible:hidden')}>
-                    {badgeLabel(badgeCount)}
-                  </SidebarMenuBadge>
-                )}
-                <CollapsibleContent>
-                  <SidebarMenuSub className="border-sidebar-border/70">
-                    <SectionCountsLoader moduleSlug={item.moduleSlug}>
-                      {(sectionCounts) =>
-                        item.items?.map((subItem) => {
-                          const subKey = subLinkKey(subItem);
-                          const SubIcon = SUB_ITEM_ICONS[`${item.moduleSlug}:${subKey}`];
-                          const subCount = countFor(subItem.badge);
-                          const counterLabel = SECTION_COUNTER_LABELS[`${item.moduleSlug}:${subKey}`];
-                          const sectionCount = counterLabel ? sectionCounts?.[subKey] ?? null : null;
+                  {badgeCount > 0 && (
+                    <SidebarMenuBadge className={BADGE_CLASS}>{badgeLabel(badgeCount)}</SidebarMenuBadge>
+                  )}
+                </SidebarMenuItem>
+              );
+            }
 
-                          return (
-                            <SidebarMenuSubItem key={subKey}>
-                              <SidebarMenuSubButton asChild isActive={subKey === activeTab} className={ITEM_BUTTON}>
-                                <Link
-                                  href={subLinkHref(item.href, subItem)}
-                                  {...(subItem.newTab ? { target: '_blank', rel: 'noopener' } : {})}
+            return (
+              <Collapsible key={item.name} asChild defaultOpen={isActive} className="group/collapsible">
+                <SidebarMenuItem>
+                  <CollapsibleTrigger asChild>
+                    {/* El módulo padre no se rellena: lo elegido es el sub-item, y dos rellenos juntos compiten. */}
+                    <SidebarMenuButton
+                      tooltip={item.name}
+                      isActive={isActive}
+                      className={cn(
+                        ITEM_BUTTON,
+                        'data-[active=true]:bg-transparent data-[active=true]:hover:bg-sidebar-accent'
+                      )}
+                    >
+                      <item.icon />
+                      <span>{item.name}</span>
+                      <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+                    </SidebarMenuButton>
+                  </CollapsibleTrigger>
+                  {/* Con el desplegable cerrado el contador del sub-item no se ve: se repite
+                    sobre el modulo, corrido a la izquierda del chevron. */}
+                  {badgeCount > 0 && (
+                    <SidebarMenuBadge className={cn(BADGE_CLASS, 'right-8 group-data-[state=open]/collapsible:hidden')}>
+                      {badgeLabel(badgeCount)}
+                    </SidebarMenuBadge>
+                  )}
+                  <CollapsibleContent>
+                    <SidebarMenuSub className="border-sidebar-border/70">
+                      <SectionCountsLoader moduleSlug={item.moduleSlug}>
+                        {(sectionCounts) =>
+                          item.items?.map((subItem) => {
+                            const subKey = subLinkKey(subItem);
+                            const SubIcon = SUB_ITEM_ICONS[`${item.moduleSlug}:${subKey}`];
+                            const subCount = countFor(subItem.badge);
+                            const counterLabel = SECTION_COUNTER_LABELS[`${item.moduleSlug}:${subKey}`];
+                            const sectionCount = counterLabel ? sectionCounts?.[subKey] ?? null : null;
+
+                            return (
+                              <SidebarMenuSubItem key={subKey}>
+                                {/* Alto flexible: un nombre largo ("Equipos con desvíos") pasa entero a una
+                                  segunda línea en vez de quedar recortado por el alto fijo del botón. */}
+                                <SidebarMenuSubButton
+                                  asChild
+                                  isActive={subKey === activeTab}
+                                  className={cn(
+                                    ITEM_BUTTON,
+                                    'h-auto min-h-7 py-1 [&>span:last-child]:!whitespace-normal'
+                                  )}
                                 >
-                                  {SubIcon && <SubIcon />}
-                                  <span>{subItem.name}</span>
-                                  {subItem.newTab && (
-                                    <>
-                                      <ExternalLink aria-hidden="true" className="ml-auto !size-3.5 opacity-60" />
-                                      <span className="sr-only"> (se abre en una pestaña nueva)</span>
-                                    </>
-                                  )}
-                                  {subCount > 0 && (
-                                    <span
-                                      className={cn(
-                                        BADGE_CLASS,
-                                        'ml-auto flex h-5 min-w-5 items-center justify-center px-1 text-xs font-medium tabular-nums'
-                                      )}
-                                    >
-                                      {badgeLabel(subCount)}
-                                    </span>
-                                  )}
-                                  {sectionCount !== null && sectionCount > 0 && (
-                                    <span
-                                      role="img"
-                                      aria-label={`${sectionCount.toLocaleString('es-AR')} ${counterLabel}`}
-                                      className="bg-brand-subtle text-brand-subtle-foreground ml-auto flex h-5 min-w-5 items-center justify-center rounded-md px-1 text-xs font-medium tabular-nums"
-                                    >
-                                      {sectionCount > 99 ? '99+' : sectionCount.toLocaleString('es-AR')}
-                                    </span>
-                                  )}
-                                </Link>
-                              </SidebarMenuSubButton>
-                            </SidebarMenuSubItem>
-                          );
-                        })
-                      }
-                    </SectionCountsLoader>
-                  </SidebarMenuSub>
-                </CollapsibleContent>
-              </SidebarMenuItem>
-            </Collapsible>
-          );
-        })}
-      </SidebarMenu>
-    </SidebarGroup>
+                                  <Link
+                                    href={subLinkHref(item.href, subItem)}
+                                    {...(subItem.newTab ? { target: '_blank', rel: 'noopener' } : {})}
+                                  >
+                                    {SubIcon && <SubIcon />}
+                                    <span className="min-w-0 flex-1 leading-snug text-pretty">{subItem.name}</span>
+                                    {subItem.newTab && (
+                                      <>
+                                        <ExternalLink aria-hidden="true" className="!size-3.5 shrink-0 opacity-60" />
+                                        <span className="sr-only"> (se abre en una pestaña nueva)</span>
+                                      </>
+                                    )}
+                                    {subCount > 0 && (
+                                      <span
+                                        className={cn(
+                                          BADGE_CLASS,
+                                          'flex h-5 min-w-5 shrink-0 items-center justify-center rounded-md px-1 text-xs font-medium tabular-nums'
+                                        )}
+                                      >
+                                        {badgeLabel(subCount)}
+                                      </span>
+                                    )}
+                                    {sectionCount !== null && sectionCount > 0 && (
+                                      <span
+                                        role="img"
+                                        aria-label={`${sectionCount.toLocaleString('es-AR')} ${counterLabel}`}
+                                        className="bg-brand-subtle text-brand-subtle-foreground flex h-5 min-w-5 shrink-0 items-center justify-center rounded-md px-1 text-xs font-medium tabular-nums"
+                                      >
+                                        {sectionCount > 99 ? '99+' : sectionCount.toLocaleString('es-AR')}
+                                      </span>
+                                    )}
+                                  </Link>
+                                </SidebarMenuSubButton>
+                              </SidebarMenuSubItem>
+                            );
+                          })
+                        }
+                      </SectionCountsLoader>
+                    </SidebarMenuSub>
+                  </CollapsibleContent>
+                </SidebarMenuItem>
+              </Collapsible>
+            );
+          })}
+        </SidebarMenu>
+      </SidebarGroup>
     </>
   );
 }

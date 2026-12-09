@@ -6,7 +6,11 @@ import {
 import { normalizeSearchText } from '@/shared/utils/search-text';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { getChecklistTemplatesForEquipment, getCurrentUserForSupervisorCheck } from '../actions/queries.server';
+import {
+  getChecklistTemplatesForEquipment,
+  getCurrentUserForSupervisorCheck,
+  getPreventiveProgramsForResource,
+} from '../actions/queries.server';
 import { MAX_RESOURCE_RESULTS } from '../components/nuevo-pedido/SelectableCard';
 import { REQUEST_TYPE_ORDER, type ResourceOption } from '../components/nuevo-pedido/types';
 import { getWizardSteps } from '../lib/steps';
@@ -33,11 +37,11 @@ export function useNewRequestData({ state, equipment, defaultEquipmentId }: NewR
   const isOtherEquipment = resourceKind === 'other_equipment';
 
   /**
-   * Tarjetas de "Tipo de pedido" que se ofrecen para el recurso elegido.
-   * Los equipamientos no tienen programa preventivo (ticket 654).
+   * Tarjetas de "Tipo de pedido" que se pueden elegir con el recurso actual. Desde la daily del
+   * 9/12 los equipamientos también piden preventivos; lo que no tienen es checklist.
    */
   const visibleRequestTypes = useMemo(
-    () => (isOtherEquipment ? REQUEST_TYPE_ORDER.filter((type) => type !== 'preventive') : REQUEST_TYPE_ORDER),
+    () => (isOtherEquipment ? REQUEST_TYPE_ORDER.filter((type) => type !== 'checklist') : REQUEST_TYPE_ORDER),
     [isOtherEquipment]
   );
 
@@ -127,8 +131,27 @@ export function useNewRequestData({ state, equipment, defaultEquipmentId }: NewR
   } = useQuery({
     queryKey: ['checklist-templates-for-equipment', selectedEquipmentId],
     queryFn: () => getChecklistTemplatesForEquipment(selectedEquipmentId),
-    enabled: !!selectedEquipmentId && currentStep >= 1,
+    // Los equipamientos no tienen checklist: la consulta es solo de vehículos
+    enabled: !!selectedEquipmentId && currentStep >= 1 && !isOtherEquipment,
   });
+
+  // Programas preventivos que aplican al recurso (daily 9/12). Se piden al llegar al paso Tipo.
+  const {
+    data: preventivePrograms = [],
+    isLoading: isLoadingPreventivePrograms,
+    isError: hasPreventiveProgramsError,
+    refetch: refetchPreventivePrograms,
+  } = useQuery({
+    queryKey: ['preventive-programs-for-resource', resourceKind, selectedEquipmentId],
+    queryFn: () => getPreventiveProgramsForResource(resourceKind, selectedEquipmentId),
+    enabled: !!selectedEquipmentId && currentStep >= 1,
+    staleTime: 60 * 1000,
+  });
+
+  const selectedPreventiveProgram = useMemo(
+    () => preventivePrograms.find((program) => program.id === state.selectedPreventiveProgramId),
+    [preventivePrograms, state.selectedPreventiveProgramId]
+  );
 
   const selectedTemplate = useMemo(
     () => templates?.find((t) => t.id === selectedTemplateId),
@@ -178,6 +201,11 @@ export function useNewRequestData({ state, equipment, defaultEquipmentId }: NewR
     templatesError,
     refetchTemplates,
     selectedTemplate,
+    preventivePrograms,
+    isLoadingPreventivePrograms,
+    hasPreventiveProgramsError,
+    refetchPreventivePrograms,
+    selectedPreventiveProgram,
     currentUser,
     isLoadingCurrentUser,
     supervisors,

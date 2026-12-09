@@ -14,7 +14,10 @@ import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 import { getActionErrorMessage } from '../../../shared/components/ActionDialogParts';
 import type { MaintenanceRequestData } from '../../actions/queries.server';
-import { useApproveMaintenanceRequestItems, useRejectMaintenanceRequestItems } from '../../hooks/useMaintenanceRequests';
+import {
+  useApproveMaintenanceRequestItems,
+  useRejectMaintenanceRequestItems,
+} from '../../hooks/useMaintenanceRequests';
 import { ApprovalDescriptionField } from './ApprovalDescriptionField';
 import { RequestSummary } from './RequestSummary';
 import { preventiveApprovalSchema, type PreventiveApprovalValues } from './approval-schema';
@@ -89,7 +92,14 @@ export function PreventiveApprovalForm({ request, onClose }: PreventiveApprovalF
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-2">
           <RequestSummary request={request} />
-          <PreventiveInfoCard preventiveType={request.preventive_type ?? ''} />
+          <PreventiveInfoCard
+            preventiveType={request.preventive_type ?? ''}
+            tasks={request.maintenance_request_items.flatMap((item) =>
+              item.types_of_repairs
+                ? [{ id: item.id, name: item.types_of_repairs.name, groupName: item.maintenance_request_groups?.name }]
+                : []
+            )}
+          />
 
           <FormField
             control={form.control}
@@ -113,7 +123,13 @@ export function PreventiveApprovalForm({ request, onClose }: PreventiveApprovalF
                 <FormItem>
                   <FormLabel>Motivo del rechazo *</FormLabel>
                   <FormControl>
-                    <Textarea {...field} placeholder="Ingrese el motivo del rechazo..." rows={3} disabled={blocked} autoFocus />
+                    <Textarea
+                      {...field}
+                      placeholder="Ingrese el motivo del rechazo..."
+                      rows={3}
+                      disabled={blocked}
+                      autoFocus
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

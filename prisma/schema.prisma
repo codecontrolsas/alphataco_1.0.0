@@ -596,6 +596,8 @@ model company {
   type                          type[]
   types_of_repairs              types_of_repairs[]
   maintenance_request_groups    maintenance_request_groups[]
+  maintenance_preventive_programs      maintenance_preventive_programs[]
+  maintenance_preventive_program_items maintenance_preventive_program_items[]
   user_roles                    user_roles[]
   user_permissions              user_permissions[]
   user_dashboards               user_dashboards[]
@@ -1982,6 +1984,7 @@ model maintenance_request_groups {
   maintenance_group_type_of_repairs maintenance_group_type_of_repairs[]
   maintenance_order_items           maintenance_order_items[]
   maintenance_request_items         maintenance_request_items[]
+  maintenance_preventive_program_items maintenance_preventive_program_items[]
 
   @@unique([company_id, name])
   @@index([company_id])
@@ -2056,6 +2059,9 @@ model maintenance_requests {
   source                                              String?                     @default("checklist")
   engine_hours                                        String?
   preventive_type                                     String?
+  /// Daily 9/12: programa preventivo del que salio el pedido (preventive_type guarda su nombre)
+  preventive_program_id                               String?                     @db.Uuid
+  preventive_program                                  maintenance_preventive_programs? @relation(fields: [preventive_program_id], references: [id], onDelete: SetNull)
   driver_employee_id                                  String?                     @db.Uuid
   description                                         String?
   maintenance_activity_log                            maintenance_activity_log[]
@@ -2077,6 +2083,7 @@ model maintenance_requests {
   @@index([equipment_id], map: "idx_maintenance_requests_equipment")
   @@index([status], map: "idx_maintenance_requests_status")
   @@index([company_id], map: "idx_maintenance_requests_company_id")
+  @@index([preventive_program_id], map: "idx_maintenance_requests_preventive_program")
   @@schema("public")
 }
 
@@ -2990,6 +2997,7 @@ model types_of_repairs {
   maintenance_order_item_repair_types maintenance_order_item_repair_types[]
   maintenance_order_items             maintenance_order_items[]
   maintenance_request_items           maintenance_request_items[]
+  maintenance_preventive_program_items maintenance_preventive_program_items[]
   sector_repair_types                 sector_repair_types[]
   company                             company                               @relation(fields: [company_id], references: [id], onDelete: Cascade)
   work_order_item_repairs             work_order_item_repairs[]
@@ -7401,5 +7409,46 @@ model hse_expiry_notices {
   @@unique([employee_id, item_kind, item_id, due_on, window], map: "hse_expiry_notices_key")
   @@index([company_id, email_status], map: "idx_hse_expiry_notices_company_email")
   @@index([employee_id, created_at], map: "idx_hse_expiry_notices_employee")
+  @@schema("public")
+}
+
+/// Daily 9/12: programa de mantenimiento preventivo armado con tareas y grupos de Reparaciones.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model maintenance_preventive_programs {
+  id                   String                                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id           String                                 @default(dbgenerated("app_current_company_id()")) @db.Uuid
+  name                 String
+  description          String?
+  /// 'vehicle' | 'other_equipment' | 'both' (CHECK en BD)
+  applies_to           String                                 @default("both")
+  is_active            Boolean                                @default(true)
+  created_at           DateTime                               @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime                               @default(now()) @db.Timestamptz(6)
+  company              company                                @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  items                maintenance_preventive_program_items[]
+  maintenance_requests maintenance_requests[]
+
+  @@unique([company_id, name], map: "maintenance_preventive_programs_company_name_key")
+  @@index([company_id], map: "idx_maintenance_preventive_programs_company")
+  @@schema("public")
+}
+
+/// Tarea o grupo de un programa preventivo (exactamente uno de los dos, CHECK en BD).
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model maintenance_preventive_program_items {
+  id             String                          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id     String                          @default(dbgenerated("app_current_company_id()")) @db.Uuid
+  program_id     String                          @db.Uuid
+  repair_type_id String?                         @db.Uuid
+  group_id       String?                         @db.Uuid
+  sort_order     Int                             @default(0)
+  created_at     DateTime                        @default(now()) @db.Timestamptz(6)
+  company        company                         @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  program        maintenance_preventive_programs @relation(fields: [program_id], references: [id], onDelete: Cascade)
+  repair_type    types_of_repairs?               @relation(fields: [repair_type_id], references: [id], onDelete: Cascade)
+  group          maintenance_request_groups?     @relation(fields: [group_id], references: [id], onDelete: Cascade)
+
+  @@index([program_id], map: "idx_mpp_items_program")
+  @@index([company_id], map: "idx_mpp_items_company")
   @@schema("public")
 }

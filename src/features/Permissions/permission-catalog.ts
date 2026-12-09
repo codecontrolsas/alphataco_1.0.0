@@ -97,6 +97,7 @@ export const TAB_DESCRIPTIONS: Record<string, string> = {
   '10000000-0000-0000-0000-000000000162': 'Sectores de trabajo dentro de cada taller',
   '60000000-0000-0000-0000-000000000012': 'Tipos de reparación que se piden al taller',
   '60000000-0000-0000-0000-000000000014': 'Grupos que ordenan los tipos de reparación',
+  '10000000-0000-0000-0000-000000000163': 'Programas de mantenimiento preventivo armados con tareas y grupos',
   '50000000-0000-0000-0000-000000000004': 'Tipos de documento que se exigen al personal, los equipos y la empresa',
   '60000000-0000-0000-0000-000000000006': 'Tipos de documento que se exigen al personal',
   '60000000-0000-0000-0000-000000000007': 'Tipos de documento que se exigen a los equipos',

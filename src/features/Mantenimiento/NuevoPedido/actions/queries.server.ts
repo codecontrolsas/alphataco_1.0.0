@@ -1,5 +1,6 @@
 'use server';
 
+import type { MaintenanceResourceKind } from '@/features/Mantenimiento/shared/maintenance-resource';
 import {
   NUEVO_PEDIDO_CREATE,
   NUEVO_PEDIDO_VIEW,
@@ -146,3 +147,78 @@ export async function getCurrentUserForSupervisorCheck() {
 }
 
 export type CurrentUserForSupervisorCheck = Awaited<ReturnType<typeof getCurrentUserForSupervisorCheck>>;
+
+/**
+ * Programas preventivos activos que se pueden pedir para el recurso elegido (daily 9/12).
+ *
+ * La empresa sale del recurso, no de la sesión: el operario del QR no tiene empresa activa.
+ * Devuelve el contenido resumido para que el paso "Tipo de pedido" muestre qué incluye cada uno.
+ */
+export async function getPreventiveProgramsForResource(resourceKind: MaintenanceResourceKind, resourceId: string) {
+  const { companyId } = await requireResourceAccess(resourceKind, resourceId, {
+    dashboardPermissions: [NUEVO_PEDIDO_VIEW, NUEVO_PEDIDO_CREATE],
+    modules: ['mantenimiento'],
+  });
+
+  const programs = await runInCompanyScope(companyId, () =>
+    prisma.maintenance_preventive_programs.findMany({
+      where: {
+        company_id: companyId,
+        is_active: true,
+        applies_to: { in: [resourceKind, 'both'] },
+      },
+      orderBy: { name: 'asc' },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        items: {
+          orderBy: { sort_order: 'asc' },
+          select: {
+            repair_type: { select: { id: true, name: true, is_active: true } },
+            group: {
+              select: {
+                id: true,
+                name: true,
+                is_active: true,
+                maintenance_group_type_of_repairs: {
+                  select: { types_of_repairs: { select: { id: true, is_active: true } } },
+                },
+              },
+            },
+          },
+        },
+      },
+    })
+  );
+
+  return programs
+    .map((program) => {
+      const taskIds = new Set<string>();
+      const groupNames: string[] = [];
+      const looseTaskNames: string[] = [];
+      for (const item of program.items) {
+        if (item.repair_type?.is_active && !taskIds.has(item.repair_type.id)) {
+          taskIds.add(item.repair_type.id);
+          looseTaskNames.push(item.repair_type.name);
+        }
+        if (item.group?.is_active) {
+          groupNames.push(item.group.name);
+          for (const link of item.group.maintenance_group_type_of_repairs) {
+            if (link.types_of_repairs.is_active) taskIds.add(link.types_of_repairs.id);
+          }
+        }
+      }
+      return {
+        id: program.id,
+        name: program.name,
+        description: program.description,
+        taskCount: taskIds.size,
+        groupNames,
+        looseTaskNames,
+      };
+    })
+    .filter((program) => program.taskCount > 0);
+}
+
+export type PreventiveProgramOption = Awaited<ReturnType<typeof getPreventiveProgramsForResource>>[number];

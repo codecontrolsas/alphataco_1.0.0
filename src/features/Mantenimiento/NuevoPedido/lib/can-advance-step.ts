@@ -8,7 +8,7 @@ export interface CanAdvanceInput {
   hasOrphanManualDraft: boolean;
   selectedEquipmentId: string;
   selectedTemplateId: string;
-  selectedPreventiveType: string;
+  selectedPreventiveProgramId: string;
   selectedDeviationCount: number;
   manualItemCount: number;
   manualRepairCount: number;
@@ -28,7 +28,7 @@ export function canAdvanceStep(input: CanAdvanceInput): boolean {
       if (input.requestType === 'checklist') return !!input.selectedTemplateId;
       // La carga manual no elige nada en este paso: se avanza directo a cargar reparaciones
       if (input.requestType === 'manual') return true;
-      return !!input.selectedPreventiveType;
+      return !!input.selectedPreventiveProgramId;
     case 'items':
       // El borrador incompleto tambien habilita el boton: el click tiene que
       // llegar para poder avisar por que no se avanza (handleAdvanceStep).

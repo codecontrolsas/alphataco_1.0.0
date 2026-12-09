@@ -5,12 +5,12 @@ import { checkPermissionServer } from '@/features/Permissions/actions/permission
 /**
  * Permisos de la configuración de Tipos de Reparación y Grupos. Las claves son las que usa la
  * UI (`EmpresaComponent` y los formularios): `configuracion:type_of_repair` y
- * `configuracion:maintenance_groups`.
+ * `configuracion:maintenance_groups` y `configuracion:preventive_programs`.
  *
  * Módulo server-only (NO es una Server Action).
  */
 
-type ConfigTab = 'type_of_repair' | 'maintenance_groups';
+type ConfigTab = 'type_of_repair' | 'maintenance_groups' | 'preventive_programs';
 type ConfigAction = 'view' | 'create' | 'update' | 'delete';
 
 export class ConfigPermissionError extends Error {

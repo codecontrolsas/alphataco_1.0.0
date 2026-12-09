@@ -5,7 +5,6 @@ import type {
   ManualRepairsInputHandle,
 } from '@/features/Mantenimiento/shared/components/ManualRepairsInput';
 import type { MaintenanceResourceKind } from '@/features/Mantenimiento/shared/maintenance-resource';
-import type { PreventiveType } from '@/features/Mantenimiento/shared/preventive-maintenance';
 import { useCallback, useRef, useState } from 'react';
 import type { RequestType, SelectedDeviation } from '../components/nuevo-pedido/types';
 
@@ -43,7 +42,8 @@ export function useNewRequestState({
 
   // Tipo de pedido
   const [requestType, setRequestType] = useState<RequestType>('checklist');
-  const [selectedPreventiveType, setSelectedPreventiveType] = useState<PreventiveType | ''>('');
+  // Programa preventivo de la empresa (daily 9/12): reemplaza a los 4 tipos fijos
+  const [selectedPreventiveProgramId, setSelectedPreventiveProgramId] = useState<string>('');
   const [preventiveDescription, setPreventiveDescription] = useState<string>('');
 
   // Paso 1: Selección de equipo
@@ -96,8 +96,8 @@ export function useNewRequestState({
     setResourceKind,
     requestType,
     setRequestType,
-    selectedPreventiveType,
-    setSelectedPreventiveType,
+    selectedPreventiveProgramId,
+    setSelectedPreventiveProgramId,
     preventiveDescription,
     setPreventiveDescription,
     selectedEquipmentId,

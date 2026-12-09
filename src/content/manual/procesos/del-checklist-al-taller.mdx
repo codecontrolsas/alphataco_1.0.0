@@ -55,8 +55,8 @@ En el modal **Registrar Desvíos** se elige el **Supervisor de Turno** que va a 
 También se puede pedir mantenimiento sin checklist, desde <GuideLink to="nuevo-pedido-de-mantenimiento">Mantenimiento → Nuevo Pedido</GuideLink>. Se elige el equipo y el tipo:
 
 - **Checklist**: desde desvíos de inspección ya registrados.
-- **Mant. Preventivo**: un mantenimiento planificado (no se ofrece para equipamientos).
-- **Carga Manual - Mant. Correctivo**: se cargan las reparaciones directamente, eligiendo un tipo de reparación o escribiendo texto libre.
+- **Preventivo**: uno de los programas armados en Configuración → Taller → Preventivos, con sus grupos y tareas de Reparaciones.
+- **Correctivo manual**: se cargan las reparaciones directamente, eligiendo un tipo de reparación o escribiendo texto libre.
 
 El asistente pregunta **¿Eres el supervisor de este pedido?**. Esa respuesta cambia el camino:
 
@@ -91,7 +91,7 @@ El taller trabaja en <GuideLink to="taller">Mantenimiento → Gestión → Talle
 1. **Programación pendiente**: pedidos aprobados sin fecha. Con **Planificar Pedido de Mantenimiento** se fija la **Fecha de recepción en taller**. El taller también puede **Rechazar Pedido** con motivo; queda en el historial del equipo.
 2. **Para ingreso**: pedidos con fecha. Cuando el equipo llega, **Aprobar Entrada a Taller** pide el **Kilometraje actual del equipo** (no puede ser menor al registrado) y, si corresponde, el horómetro. Al confirmar, **el equipo pasa a No operativo** ("Entrada a taller aprobada. El equipo ahora está "No Operativo"").
 3. **En mantenimiento**: los equipos activos. Se reparten los trabajos por **sector** y se generan las **órdenes de trabajo** (OT), que los operarios ejecutan desde su <GuideLink to="panel-del-operario">panel</GuideLink>. Los trabajos de un taller externo se registran como OT externas. La sección <GuideLink to="vista-taller">Sectores</GuideLink> muestra lo mismo agrupado por sector. Si hacen falta **repuestos**, el operario (desde su OT) o el taller (desde el detalle de la orden) hacen un **pedido de materiales** al almacén, imputado a la orden (ver <GuideLink to="pedidos-de-materiales">Pedidos de materiales</GuideLink>).
-Las aprobaciones del jefe de taller (tareas a autorizar, reasignaciones de sector y pedidos con todas sus OT terminadas) están en <GuideLink to="mi-bandeja">Mi bandeja</GuideLink>.
+   Las aprobaciones del jefe de taller (tareas a autorizar, reasignaciones de sector y pedidos con todas sus OT terminadas) están en <GuideLink to="mi-bandeja">Mi bandeja</GuideLink>.
 
 <Figure
   name="taller-circuito"
@@ -137,7 +137,7 @@ Cuando todas las OT de un pedido están **Completada** o **Completada Parcial**,
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | Se guarda un checklist con ítems en M        | Se crean los desvíos del equipo; si no se registran, el equipo aparece en **Equipos con Desvíos**. |
 | Se guarda un checklist con kilometraje mayor | Se actualiza el kilometraje del equipo.                                                            |
-| Se aprueba una solicitud                     | Se crea el pedido en **Programación pendiente**.                                                            |
+| Se aprueba una solicitud                     | Se crea el pedido en **Programación pendiente**.                                                   |
 | Se aprueba la entrada a taller               | El equipo pasa a **No operativo** y se actualiza su kilometraje/horómetro.                         |
 | Se cierra el último pedido del equipo        | El equipo vuelve a **Operativo**.                                                                  |
 

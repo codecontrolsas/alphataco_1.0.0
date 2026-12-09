@@ -1,11 +1,15 @@
 'use server';
 
+import {
+  copyRequestItemsToOrder,
+  createPreventiveRequestItems,
+  expandPreventiveProgram,
+} from '@/features/Mantenimiento/ProgramasPreventivos/lib/expand-program.server';
 import { isNonPropagatingChecklistItem } from '@/features/Mantenimiento/constants/non-propagating-checklist-items';
 import { ACTIVITY_LOG } from '@/features/Mantenimiento/shared/activity-log/action-types';
 import { logActivity } from '@/features/Mantenimiento/shared/activity-log/log-activity';
 import { withMaintenanceActor } from '@/features/Mantenimiento/shared/maintenance-actor';
 import { resourceIdFields, type MaintenanceResourceKind } from '@/features/Mantenimiento/shared/maintenance-resource';
-import type { PreventiveType } from '@/features/Mantenimiento/shared/preventive-maintenance';
 import { NUEVO_PEDIDO_CREATE, requireResourceAccess } from '@/features/Mantenimiento/shared/resource-access.server';
 import { assertSupervisorInCompany } from '@/features/Mantenimiento/shared/supervisor-perimeter';
 import { Logger } from '@/lib/logger';
@@ -50,7 +54,8 @@ export async function createMaintenanceOrderFromDeviations(input: {
   /** ID del template del checklist desde donde se eligieron los desvíos. Usado para detectar items no-propagables. */
   templateId?: string;
   source?: 'preventive';
-  preventiveType?: PreventiveType;
+  /** Programa preventivo de la empresa (daily 9/12): se abre en sus tareas al crear. */
+  preventiveProgramId?: string;
   driverEmployeeId?: string;
   /** Vehiculo o equipamiento (ticket 596). Por defecto, vehiculo */
   resourceKind?: MaintenanceResourceKind;
@@ -65,7 +70,7 @@ export async function createMaintenanceOrderFromDeviations(input: {
       supervisorId: input.supervisorId,
       deviationsCount: input.deviations?.length ?? 0,
       source: input.source,
-      preventiveType: input.preventiveType,
+      preventiveProgramId: input.preventiveProgramId,
     },
   });
 
@@ -85,10 +90,18 @@ export async function createMaintenanceOrderFromDeviations(input: {
   // El supervisor llega del cliente: tiene que ser de la empresa del recurso.
   await assertSupervisorInCompany(input.supervisorId, companyId);
 
-  const isPreventive = input.source === 'preventive' && input.preventiveType;
+  const isPreventive = input.source === 'preventive' && input.preventiveProgramId;
 
   if (isPreventive) {
     const { request, order } = await withMaintenanceActor(profile.id, async (tx) => {
+      const program = await expandPreventiveProgram(
+        tx,
+        input.preventiveProgramId!,
+        companyId,
+        input.resourceKind ?? 'vehicle'
+      );
+      if (!program) throw new Error('El programa preventivo ya no está disponible para este recurso');
+
       const request = await tx.maintenance_requests.create({
         data: {
           ...resourceIdFields(input.resourceKind, input.equipmentId),
@@ -100,9 +113,18 @@ export async function createMaintenanceOrderFromDeviations(input: {
           user_id: profile.id,
           kilometer: input.kilometer ?? null,
           source: 'preventive',
-          preventive_type: input.preventiveType!,
+          preventive_type: program.name,
+          preventive_program_id: program.id,
+          engine_hours: input.engine_hours ?? null,
           description: input.description?.trim() || null,
         },
+      });
+
+      await createPreventiveRequestItems(tx, {
+        requestId: request.id,
+        companyId,
+        tasks: program.tasks,
+        approved: true,
       });
 
       const order = await tx.maintenance_orders.create({
@@ -113,20 +135,25 @@ export async function createMaintenanceOrderFromDeviations(input: {
           status: 'pending_scheduling',
           kilometer_at_entry: input.kilometer ?? null,
           source: 'preventive',
-          preventive_type: input.preventiveType!,
+          preventive_type: program.name,
+          engine_hours_at_entry: input.engine_hours ?? null,
           description: input.description?.trim() || null,
         },
       });
+
+      await copyRequestItemsToOrder(tx, { requestId: request.id, orderId: order.id, companyId });
 
       await logActivity(tx, {
         maintenanceRequestId: request.id,
         maintenanceOrderId: order.id,
         actionType: ACTIVITY_LOG.CREATED,
         performedBy: profile.id,
-        notes: `Pedido de mantenimiento preventivo creado: ${input.preventiveType}`,
+        notes: `Pedido de mantenimiento preventivo creado: ${program.name} (${program.tasks.length} ${program.tasks.length === 1 ? 'tarea' : 'tareas'})`,
         metadata: {
           source: 'preventive',
-          preventive_type: input.preventiveType,
+          preventive_type: program.name,
+          preventive_program_id: program.id,
+          tasks_count: program.tasks.length,
           supervisor_id: input.supervisorId,
         },
       });
@@ -177,7 +204,7 @@ export async function createMaintenanceOrderFromDeviations(input: {
     }
 
     serverLogger.info('Pedido preventivo creado exitosamente', {
-      data: { requestId: request.id, orderId: order.id, preventiveType: input.preventiveType },
+      data: { requestId: request.id, orderId: order.id, preventiveProgramId: input.preventiveProgramId },
     });
 
     await invalidateCacheTags(INVALIDATION_MAP.createMaintenanceOrderFromDeviations);

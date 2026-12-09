@@ -58,6 +58,15 @@ interface PositionsFormNewProps {
 
 export default function PositionsFormNew({ selectedPosition, onDone }: PositionsFormNewProps) {
   const queryClient = useQueryClient();
+  // El puesto se ve también en el organigrama (nombre, sectores donde se ofrece, titulares): sin
+  // invalidar esas consultas el organigrama quedaba viejo hasta recargar la página.
+  const invalidatePositionViews = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['positions'] }),
+      queryClient.invalidateQueries({ queryKey: ['org-chart'] }),
+      queryClient.invalidateQueries({ queryKey: ['org-chart-positions'] }),
+      queryClient.invalidateQueries({ queryKey: ['org-chart-titulars'] }),
+    ]);
   const setBusy = useCatalogSheetBusy();
   const isEditing = selectedPosition !== null;
   const [showDependencyModal, setShowDependencyModal] = useState(false);
@@ -163,7 +172,7 @@ export default function PositionsFormNew({ selectedPosition, onDone }: Positions
       aptitudes: aptitudeDelta,
     });
     toast.success(`Posición actualizada. Aptitudes: ${result.added} agregadas, ${result.removed} quitadas.`);
-    await queryClient.invalidateQueries({ queryKey: ['positions'] });
+    await invalidatePositionViews();
     form.reset();
     onDone();
   };
@@ -199,7 +208,7 @@ export default function PositionsFormNew({ selectedPosition, onDone }: Positions
       }
 
       // Invalidar queries para refrescar la tabla
-      await queryClient.invalidateQueries({ queryKey: ['positions'] });
+      await invalidatePositionViews();
 
       form.reset();
       onDone();
