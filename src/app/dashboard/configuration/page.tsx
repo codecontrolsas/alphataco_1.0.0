@@ -4,7 +4,8 @@ import EmpresaComponent from '@/features/Empresa/EmpresaComponent';
 export async function generateMetadata() {
   return companyPageMetadata(
     'Configuración',
-    (name) => `Configuración de ${name}: organización, personal, flota, taller y tipos de documento`
+    (name) =>
+      `Configuración de ${name}: organización, personal, flota, taller, tipos de documento y la configuración de cada módulo`
   );
 }
 

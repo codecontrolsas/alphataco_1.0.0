@@ -4,7 +4,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 /** Carga de Configuración de Tesorería: cuentas y conceptos. */
 export function TreasurySettingsSkeleton() {
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="space-y-4">
       {Array.from({ length: 2 }).map((_, i) => (
         <Card key={i}>
           <CardHeader>

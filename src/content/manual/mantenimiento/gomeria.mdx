@@ -7,13 +7,13 @@ updated: 2026-11-20
 
 **Gomería** lleva el control de las cubiertas: cuántas hay, de qué marca y medida, dónde está montada cada una y qué se le hizo. Ya no es una pestaña de **Mantenimiento**: cada parte vive donde se usa. Cada cubierta es además una **unidad de stock** en el módulo **Almacenes**, con su depósito y su costo: montarla, desmontarla o descartarla mueve ese stock solo (ver [Las cubiertas en el stock de Almacenes](#las-cubiertas-en-el-stock-de-almacenes)).
 
-| Parte | Dónde está ahora | Para qué sirve |
-| ----- | ---------------- | -------------- |
-| **Órdenes** | **Mantenimiento → Gestión → Taller → Gomería** | Cada intervención de gomería sobre un vehículo: calibrar, reparar, reemplazar, reportar extravío. |
-| **Catálogo** | **Almacenes → Cubiertas** | Cada cubierta con su número, marca, medida, estado, depósito y costo. |
-| **Plantillas** | **Configuración → Taller → Cubiertas** | La forma de los ejes de cada tipo de vehículo (cuántos ejes, simples o duales, auxilio). |
-| **Marcas** | **Configuración → Taller → Cubiertas** | Las marcas de cubiertas. |
-| **Tipos** | **Configuración → Taller → Cubiertas** | Los tipos de cubierta: medida y tipo de banda. |
+| Parte          | Dónde está ahora                               | Para qué sirve                                                                                    |
+| -------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| **Órdenes**    | **Mantenimiento → Gestión → Taller → Gomería** | Cada intervención de gomería sobre un vehículo: calibrar, reparar, reemplazar, reportar extravío. |
+| **Catálogo**   | **Almacenes → Cubiertas**                      | Cada cubierta con su número, marca, medida, estado, depósito y costo.                             |
+| **Plantillas** | **Configuración → Taller → Cubiertas**         | La forma de los ejes de cada tipo de vehículo (cuántos ejes, simples o duales, auxilio).          |
+| **Marcas**     | **Configuración → Taller → Cubiertas**         | Las marcas de cubiertas.                                                                          |
+| **Tipos**      | **Configuración → Taller → Cubiertas**         | Los tipos de cubierta: medida y tipo de banda.                                                    |
 
 Los permisos no cambiaron: cada parte se ve con el mismo permiso de siempre (ver [Permisos](#permisos)). Los enlaces viejos a la pestaña **Gomería** de Mantenimiento reenvían solos a la ubicación nueva.
 
@@ -214,7 +214,7 @@ Al revés, desde Almacenes las cubiertas **se ingresan y se transfieren**, pero 
 
 <Callout type="info" title="Cubiertas cargadas antes de Almacenes">
   Las cubiertas que ya existían figuran con **Sin stock** en la columna **Depósito**. Funcionan como antes, sin mover
-  stock, hasta que alguien las carga con el **Inventario inicial de cubiertas** de **Almacenes → Configuración**, que
+  stock, hasta que alguien las carga con el **Inventario inicial de cubiertas** de **Configuración → Almacenes**, que
   les pone depósito y costo y deja imputadas a su vehículo las que están montadas (ver{' '}
   <GuideLink to="configuracion-de-almacenes">Configuración de Almacenes</GuideLink>).
 </Callout>

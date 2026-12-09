@@ -23,7 +23,14 @@ export const comercialSection = defineSection({
         { path: '/dashboard/comercial', tab: 'comerce' },
         { path: '/dashboard/configuration/customers/action' },
       ],
-      related: ['contratos', 'del-pedido-a-la-factura', 'diagramas-afectaciones-y-desvios', 'documentos-alertas-y-estado', 'facturacion', 'cuenta-corriente-de-clientes'],
+      related: [
+        'contratos',
+        'del-pedido-a-la-factura',
+        'diagramas-afectaciones-y-desvios',
+        'documentos-alertas-y-estado',
+        'facturacion',
+        'cuenta-corriente-de-clientes',
+      ],
     },
     {
       slug: 'contratos',
@@ -39,7 +46,7 @@ export const comercialSection = defineSection({
     {
       slug: 'unidades-de-medida',
       access: [tab('comercial', 'mensure_units')],
-      screens: [{ path: '/dashboard/comercial', tab: 'comerce', subtab: 'mensure_units' }],
+      screens: [{ path: '/dashboard/configuration', tab: 'comercial' }],
       related: ['contratos'],
     },
     {

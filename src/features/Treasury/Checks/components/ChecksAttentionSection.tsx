@@ -31,7 +31,11 @@ async function Attention({
       <TreasuryAttentionBanner
         tableId={tableId}
         tone={data && data.expired > 0 ? 'danger' : 'warn'}
-        title={count && count > 0 ? `${plural(count, 'cheque por vencer o vencido', 'cheques por vencer o vencidos')} para depositar` : null}
+        title={
+          count && count > 0
+            ? `${plural(count, 'cheque por vencer o vencido', 'cheques por vencer o vencidos')} para depositar`
+            : null
+        }
         description={
           data
             ? `${plural(data.expired, 'vencido', 'vencidos')} · ${plural(data.dueSoon, 'por vencer', 'por vencer')}. Solo avisa: no bloquea ninguna operación.`
@@ -42,7 +46,7 @@ async function Attention({
       />
       {data && data.portfolios.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Todavía no hay una cartera de cheques. Creala en Tesorería → Configuración, con el tipo «Cartera de cheques».
+          Todavía no hay una cartera de cheques. Creala en Configuración → Tesorería, con el tipo «Cartera de cheques».
         </p>
       ) : data ? (
         <ChecksHeaderCards header={data} />

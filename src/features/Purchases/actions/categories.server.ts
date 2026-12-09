@@ -41,6 +41,7 @@ export async function createSupplierCategory(
       select: { id: true },
     });
     revalidatePath(PURCHASES_PATH);
+    revalidatePath('/dashboard/configuration');
     return ok(created);
   } catch (error) {
     return toPurchaseActionError(error, logger, 'crear el rubro', DUPLICATE);
@@ -60,6 +61,7 @@ export async function updateSupplierCategory(id: string, values: SupplierCategor
     });
     if (count === 0) return fail('El rubro no existe');
     revalidatePath(PURCHASES_PATH);
+    revalidatePath('/dashboard/configuration');
     return ok(null);
   } catch (error) {
     return toPurchaseActionError(error, logger, 'actualizar el rubro', DUPLICATE);
@@ -81,6 +83,7 @@ export async function setSupplierCategoryActive(id: string, isActive: boolean): 
     });
     if (count === 0) return fail('El rubro no existe');
     revalidatePath(PURCHASES_PATH);
+    revalidatePath('/dashboard/configuration');
     return ok(null);
   } catch (error) {
     return toPurchaseActionError(error, logger, isActive ? 'reactivar el rubro' : 'desactivar el rubro');

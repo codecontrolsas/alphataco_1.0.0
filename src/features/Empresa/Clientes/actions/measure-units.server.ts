@@ -166,6 +166,7 @@ export async function createMeasureUnit(input: MeasureUnitFormValues): Promise<A
     const created = await prisma.measure_units.create({ data: parsed.data, select: { id: true } });
     logger.info('Unidad de medida creada', { data: { id: created.id } });
     revalidatePath(COMERCIAL_PATH);
+    revalidatePath('/dashboard/configuration');
     return ok({ id: created.id });
   } catch (error) {
     logger.error('Error al crear unidad de medida', { data: { error } });
@@ -193,6 +194,7 @@ export async function updateMeasureUnit(
     await prisma.measure_units.update({ where: { id, company_id: companyId }, data: parsed.data });
     logger.info('Unidad de medida actualizada', { data: { id } });
     revalidatePath(COMERCIAL_PATH);
+    revalidatePath('/dashboard/configuration');
     return ok({ id });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
@@ -215,6 +217,7 @@ export async function deleteMeasureUnit(id: number): Promise<ActionResult> {
     await prisma.measure_units.delete({ where: { id, company_id: companyId } });
     logger.info('Unidad de medida eliminada', { data: { id } });
     revalidatePath(COMERCIAL_PATH);
+    revalidatePath('/dashboard/configuration');
     return ok(null);
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {

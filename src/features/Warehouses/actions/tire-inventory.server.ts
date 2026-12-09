@@ -59,6 +59,7 @@ export async function registerInitialTireInventoryAction(
       data: { entry: result.entryNumber, tires: result.tires },
     });
     revalidatePath(WAREHOUSE_PATH);
+    revalidatePath('/dashboard/configuration');
     return ok(result);
   } catch (error) {
     return toActionError(error, logger, 'cargar el inventario inicial de cubiertas');

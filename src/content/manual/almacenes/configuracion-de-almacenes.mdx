@@ -5,7 +5,7 @@ keywords: configuración, categorías, unidades de medida, abreviatura, salida d
 updated: 2026-10-08
 ---
 
-La sección **Configuración** de Almacenes reúne lo que se define una vez y se usa en todo el módulo: cómo se agrupan los materiales, en qué se miden, hasta qué monto se puede sacar material sin pedido y, si la empresa ya usaba Gomería, la carga inicial de sus cubiertas al stock.
+La sección **Almacenes** de **Configuración** (en el menú lateral, **Configuración → Almacenes**) reúne lo que se define una vez y se usa en todo el módulo: cómo se agrupan los materiales, en qué se miden, hasta qué monto se puede sacar material sin pedido y, si la empresa ya usaba Gomería, la carga inicial de sus cubiertas al stock.
 
 <OpenScreen />
 
@@ -47,15 +47,11 @@ Si la empresa ya tenía cubiertas cargadas en Gomería antes de usar Almacenes, 
 Las cubiertas se agrupan por **medida, banda y marca**, con cuántas hay en cada estado (por ejemplo "12 cubiertas: 8 disponible, 3 instalada, 1 en reparación").
 
 <Steps>
-<Step title="Elegí el depósito">
-En **Depósito**, el depósito al que entran.
-</Step>
-<Step title="Cargá el costo de cada grupo">
-Un **Costo unitario** por grupo de medida y marca. Es obligatorio para todos los grupos.
-</Step>
-<Step title="Cargá">
-Tocá **Cargar N cubiertas al stock**. Todo se registra junto o no se registra nada.
-</Step>
+  <Step title="Elegí el depósito">En **Depósito**, el depósito al que entran.</Step>
+  <Step title="Cargá el costo de cada grupo">
+    Un **Costo unitario** por grupo de medida y marca. Es obligatorio para todos los grupos.
+  </Step>
+  <Step title="Cargá">Tocá **Cargar N cubiertas al stock**. Todo se registra junto o no se registra nada.</Step>
 </Steps>
 
 Qué hace el sistema:
@@ -68,17 +64,18 @@ Qué hace el sistema:
 El aviso final resume todo: "**Inventario cargado: 40 cubiertas en MOV-000210 y 3 salida(s) a los equipos (…)**". Las cubiertas descartadas no se cargan.
 
 <Callout type="info" title="Quién lo ve">
-El bloque necesita **Ajustar stock** en **Movimientos**, porque carga stock sin un comprobante de compra. Desaparece cuando ya no quedan cubiertas sin stock.
+  El bloque necesita **Ajustar stock** en **Movimientos**, porque carga stock sin un comprobante de compra. Desaparece
+  cuando ya no quedan cubiertas sin stock.
 </Callout>
 
 Las cubiertas que se dan de alta después en Gomería ya entran al stock con su depósito y su costo (ver <GuideLink to="gomeria">Gomería</GuideLink>).
 
 ## Permisos
 
-| Para… | Hace falta |
-|---|---|
-| Ver la pantalla | **Ver** en **Configuración** de Almacenes |
-| **Agregar** categorías y unidades | **Crear** |
-| Editar, reactivar, y guardar el monto de salida directa | **Editar** |
-| Dar de baja categorías y unidades | **Eliminar** |
-| Cargar el inventario inicial de cubiertas | **Ajustar stock** en **Movimientos** |
+| Para…                                                   | Hace falta                                |
+| ------------------------------------------------------- | ----------------------------------------- |
+| Ver la pantalla                                         | **Ver** en **Configuración** de Almacenes |
+| **Agregar** categorías y unidades                       | **Crear**                                 |
+| Editar, reactivar, y guardar el monto de salida directa | **Editar**                                |
+| Dar de baja categorías y unidades                       | **Eliminar**                              |
+| Cargar el inventario inicial de cubiertas               | **Ajustar stock** en **Movimientos**      |

@@ -8,7 +8,8 @@ import { defineSection, tab } from '../define.ts';
 export const comprasSection = defineSection({
   key: 'compras',
   title: 'Compras',
-  description: 'Proveedores, solicitudes de compra, pedidos de cotización, órdenes de compra, recepciones, facturas de proveedor, Libro IVA Compras, órdenes de pago, cuenta corriente y retenciones.',
+  description:
+    'Proveedores, solicitudes de compra, pedidos de cotización, órdenes de compra, recepciones, facturas de proveedor, Libro IVA Compras, órdenes de pago, cuenta corriente y retenciones.',
   icon: 'purchases',
   guides: [
     {
@@ -45,47 +46,60 @@ export const comprasSection = defineSection({
     {
       slug: 'solicitudes-de-compra',
       access: [tab('compras', 'solicitudes')],
-      screens: [
-        { path: '/dashboard/purchases', tab: 'solicitudes' },
-        { path: '/dashboard/purchases/requests/*' },
+      screens: [{ path: '/dashboard/purchases', tab: 'solicitudes' }, { path: '/dashboard/purchases/requests/*' }],
+      related: [
+        'compras',
+        'pedidos-de-cotizacion',
+        'ordenes-de-compra',
+        'proveedores',
+        'pedidos-de-materiales',
+        'materiales',
       ],
-      related: ['compras', 'pedidos-de-cotizacion', 'ordenes-de-compra', 'proveedores', 'pedidos-de-materiales', 'materiales'],
     },
     {
       slug: 'pedidos-de-cotizacion',
       access: [tab('compras', 'cotizaciones')],
-      screens: [
-        { path: '/dashboard/purchases', tab: 'cotizaciones' },
-        { path: '/dashboard/purchases/quotes/*' },
-      ],
+      screens: [{ path: '/dashboard/purchases', tab: 'cotizaciones' }, { path: '/dashboard/purchases/quotes/*' }],
       related: ['solicitudes-de-compra', 'ordenes-de-compra', 'proveedores', 'compras'],
     },
     {
       slug: 'ordenes-de-compra',
       access: [tab('compras', 'ordenes')],
-      screens: [
-        { path: '/dashboard/purchases', tab: 'ordenes' },
-        { path: '/dashboard/purchases/orders/*' },
+      screens: [{ path: '/dashboard/purchases', tab: 'ordenes' }, { path: '/dashboard/purchases/orders/*' }],
+      related: [
+        'solicitudes-de-compra',
+        'pedidos-de-cotizacion',
+        'recepciones',
+        'facturas-de-proveedor',
+        'proveedores',
+        'compras',
       ],
-      related: ['solicitudes-de-compra', 'pedidos-de-cotizacion', 'recepciones', 'facturas-de-proveedor', 'proveedores', 'compras'],
     },
     {
       slug: 'recepciones',
       access: [tab('compras', 'recepciones')],
-      screens: [
-        { path: '/dashboard/purchases', tab: 'recepciones' },
-        { path: '/dashboard/purchases/receipts/*' },
+      screens: [{ path: '/dashboard/purchases', tab: 'recepciones' }, { path: '/dashboard/purchases/receipts/*' }],
+      related: [
+        'ordenes-de-compra',
+        'solicitudes-de-compra',
+        'facturas-de-proveedor',
+        'movimientos-de-stock',
+        'compras',
       ],
-      related: ['ordenes-de-compra', 'solicitudes-de-compra', 'facturas-de-proveedor', 'movimientos-de-stock', 'compras'],
     },
     {
       slug: 'facturas-de-proveedor',
       access: [tab('compras', 'facturas')],
-      screens: [
-        { path: '/dashboard/purchases', tab: 'facturas' },
-        { path: '/dashboard/purchases/invoices/*' },
+      screens: [{ path: '/dashboard/purchases', tab: 'facturas' }, { path: '/dashboard/purchases/invoices/*' }],
+      related: [
+        'ordenes-de-compra',
+        'recepciones',
+        'libro-iva-compras',
+        'ordenes-de-pago',
+        'cuenta-corriente-y-vencimientos',
+        'configuracion-de-compras',
+        'compras',
       ],
-      related: ['ordenes-de-compra', 'recepciones', 'libro-iva-compras', 'ordenes-de-pago', 'cuenta-corriente-y-vencimientos', 'configuracion-de-compras', 'compras'],
     },
     {
       slug: 'libro-iva-compras',
@@ -96,11 +110,20 @@ export const comprasSection = defineSection({
     {
       slug: 'ordenes-de-pago',
       access: [tab('compras', 'pagos')],
-      screens: [
-        { path: '/dashboard/purchases', tab: 'pagos' },
-        { path: '/dashboard/purchases/payments/*' },
+      screens: [{ path: '/dashboard/purchases', tab: 'pagos' }, { path: '/dashboard/purchases/payments/*' }],
+      related: [
+        'cuenta-corriente-y-vencimientos',
+        'retenciones',
+        'facturas-de-proveedor',
+        'proveedores',
+        'configuracion-de-compras',
+        'cuentas-y-saldos',
+        'configuracion-de-tesoreria',
+        'endosar-cheques',
+        'cheques-propios',
+        'chequeras',
+        'compras',
       ],
-      related: ['cuenta-corriente-y-vencimientos', 'retenciones', 'facturas-de-proveedor', 'proveedores', 'configuracion-de-compras', 'cuentas-y-saldos', 'configuracion-de-tesoreria', 'endosar-cheques', 'cheques-propios', 'chequeras', 'compras'],
     },
     {
       // Tesorería etapa 3a: el endoso se hace al registrar el pago de la orden.
@@ -123,17 +146,28 @@ export const comprasSection = defineSection({
     {
       slug: 'proveedores',
       access: [tab('compras', 'proveedores')],
-      screens: [
-        { path: '/dashboard/purchases', tab: 'proveedores' },
-        { path: '/dashboard/purchases/suppliers/*' },
+      screens: [{ path: '/dashboard/purchases', tab: 'proveedores' }, { path: '/dashboard/purchases/suppliers/*' }],
+      related: [
+        'compras',
+        'configuracion-de-compras',
+        'solicitudes-de-compra',
+        'ordenes-de-compra',
+        'cuenta-corriente-y-vencimientos',
+        'retenciones',
       ],
-      related: ['compras', 'configuracion-de-compras', 'solicitudes-de-compra', 'ordenes-de-compra', 'cuenta-corriente-y-vencimientos', 'retenciones'],
     },
     {
       slug: 'configuracion-de-compras',
       access: [tab('compras', 'config-compras')],
-      screens: [{ path: '/dashboard/purchases', tab: 'config-compras' }],
-      related: ['proveedores', 'facturas-de-proveedor', 'ordenes-de-pago', 'retenciones', 'configuracion-de-tesoreria', 'compras'],
+      screens: [{ path: '/dashboard/configuration', tab: 'compras' }],
+      related: [
+        'proveedores',
+        'facturas-de-proveedor',
+        'ordenes-de-pago',
+        'retenciones',
+        'configuracion-de-tesoreria',
+        'compras',
+      ],
     },
   ],
 });

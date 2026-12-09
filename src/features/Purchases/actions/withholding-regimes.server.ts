@@ -113,6 +113,7 @@ export async function createWithholdingRegime(
   try {
     const created = await prisma.withholding_regimes.create({ data: { ...toData(parsed.data) }, select: { id: true } });
     revalidatePath(PURCHASES_PATH);
+    revalidatePath('/dashboard/configuration');
     return ok(created);
   } catch (error) {
     return toPurchaseActionError(error, logger, 'crear el régimen', duplicate(parsed.data));
@@ -132,6 +133,7 @@ export async function updateWithholdingRegime(id: string, values: WithholdingReg
     });
     if (count === 0) return fail(NOT_FOUND);
     revalidatePath(PURCHASES_PATH);
+    revalidatePath('/dashboard/configuration');
     return ok(null);
   } catch (error) {
     return toPurchaseActionError(error, logger, 'actualizar el régimen', duplicate(parsed.data));
@@ -150,6 +152,7 @@ export async function setWithholdingRegimeActive(id: string, isActive: boolean):
     });
     if (count === 0) return fail(NOT_FOUND);
     revalidatePath(PURCHASES_PATH);
+    revalidatePath('/dashboard/configuration');
     return ok(null);
   } catch (error) {
     return toPurchaseActionError(error, logger, isActive ? 'reactivar el régimen' : 'desactivar el régimen');

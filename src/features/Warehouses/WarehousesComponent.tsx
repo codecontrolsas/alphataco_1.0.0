@@ -1,18 +1,17 @@
+import CatalogoTabContent from '@/features/Mantenimiento/Gomeria/Catalogo/CatalogoTabContent';
+import { CatalogoSkeleton } from '@/features/Mantenimiento/Gomeria/Catalogo/fallback/CatalogoSkeleton';
 import { getUserPermissionsMapServer } from '@/features/Permissions/actions/permissions.server';
 import { SectionManagerServer } from '@/features/TabsManager/SectionManagerServer';
 import { sectionTab } from '@/features/TabsManager/section-tab';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
 import { SectionTableSkeleton } from '@/shared/components/skeletons/SectionTableSkeleton';
-import CatalogoTabContent from '@/features/Mantenimiento/Gomeria/Catalogo/CatalogoTabContent';
-import { CatalogoSkeleton } from '@/features/Mantenimiento/Gomeria/Catalogo/fallback/CatalogoSkeleton';
-import { ArrowLeftRight, CircleDot, ClipboardList, HandHelping, Layers, Package, Settings, Warehouse } from 'lucide-react';
+import { ArrowLeftRight, CircleDot, ClipboardList, HandHelping, Layers, Package, Warehouse } from 'lucide-react';
+import { redirect } from 'next/navigation';
 import DepotsTabContent from './Depots/DepotsTabContent';
 import LoansTabContent from './Loans/LoansTabContent';
 import MaterialsTabContent from './Materials/MaterialsTabContent';
 import MovementsTabContent from './Movements/MovementsTabContent';
 import RequestsTabContent from './Requests/RequestsTabContent';
-import SettingsTabContent from './Settings/SettingsTabContent';
-import { SettingsSkeleton } from './Settings/fallback/SettingsSkeleton';
 import StockTabContent from './Stock/StockTabContent';
 
 /**
@@ -27,7 +26,11 @@ const warehouseTab = sectionTab<'almacenes' | 'mantenimiento'>;
  * Secciones elegidas desde el sidebar (`?tab=`). Los iconos son los mismos que
  * `SUB_ITEM_ICONS` de `navigation.ts`, para que cada seccion se vea igual en los dos lados.
  */
+/** La configuración del módulo vive en Configuración (daily del 9/12): el enlace viejo va ahí. */
+const LEGACY_SETTINGS_TAB = 'config-almacen';
+
 export default async function WarehousesComponent({ searchParams }: { searchParams: DataTableSearchParams }) {
+  if (searchParams.tab === LEGACY_SETTINGS_TAB) redirect('/dashboard/configuration?tab=almacenes');
   const permissions = await getUserPermissionsMapServer();
 
   return (
@@ -95,14 +98,6 @@ export default async function WarehousesComponent({ searchParams }: { searchPara
           text: 'Depósitos',
           fallback: <SectionTableSkeleton />,
           children: <DepotsTabContent searchParams={searchParams} permissions={permissions} />,
-        }),
-        warehouseTab({
-          moduleSlug: 'almacenes',
-          tabSlug: 'config-almacen',
-          icon: Settings,
-          text: 'Configuración',
-          fallback: <SettingsSkeleton />,
-          children: <SettingsTabContent permissions={permissions} />,
         }),
       ]}
     />

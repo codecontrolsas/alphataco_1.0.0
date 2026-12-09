@@ -223,6 +223,10 @@ export function TreasuryAccountsSection({
                         <Scale className="h-4 w-4" />
                       </Button>
                     )}
+                    {/* Hueco del botón de saldo inicial: mantiene las acciones alineadas en columna. */}
+                    {canUpdate && !(a.is_active && a.kind !== 'CHECK_PORTFOLIO') && (
+                      <span className="h-8 w-8" aria-hidden="true" />
+                    )}
                     {canUpdate && (
                       <>
                         <Button

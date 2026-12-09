@@ -19,7 +19,7 @@ export default async function ReconciliationTabContent({
   if (accounts.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        No hay cuentas bancarias. Creá una en Tesorería → Configuración para conciliar su extracto.
+        No hay cuentas bancarias. Creá una en Configuración → Tesorería para conciliar su extracto.
       </p>
     );
   }

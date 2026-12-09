@@ -73,6 +73,7 @@ export async function createMaterialCategory(
       select: { id: true },
     });
     revalidatePath(WAREHOUSE_PATH);
+    revalidatePath('/dashboard/configuration');
     return ok(created);
   } catch (error) {
     return toActionError(error, logger, 'crear la categoría', 'Ya existe una categoría con ese nombre');
@@ -91,6 +92,7 @@ export async function updateMaterialCategory(id: string, values: MaterialCategor
     });
     if (count === 0) return fail('La categoría no existe');
     revalidatePath(WAREHOUSE_PATH);
+    revalidatePath('/dashboard/configuration');
     return ok(null);
   } catch (error) {
     return toActionError(error, logger, 'actualizar la categoría', 'Ya existe una categoría con ese nombre');
@@ -110,6 +112,7 @@ export async function removeMaterialCategory(id: string): Promise<ActionResult<{
     if (mode === 'delete') await prisma.material_categories.delete({ where: { id } });
     else await prisma.material_categories.update({ where: { id }, data: { is_active: false } });
     revalidatePath(WAREHOUSE_PATH);
+    revalidatePath('/dashboard/configuration');
     return ok({ mode });
   } catch (error) {
     return toActionError(error, logger, 'dar de baja la categoría');
@@ -126,6 +129,7 @@ export async function reactivateMaterialCategory(id: string): Promise<ActionResu
     });
     if (count === 0) return fail('La categoría no existe');
     revalidatePath(WAREHOUSE_PATH);
+    revalidatePath('/dashboard/configuration');
     return ok(null);
   } catch (error) {
     return toActionError(error, logger, 'reactivar la categoría');
@@ -143,6 +147,7 @@ export async function createMeasurementUnit(values: MeasurementUnitFormValues): 
       select: { id: true },
     });
     revalidatePath(WAREHOUSE_PATH);
+    revalidatePath('/dashboard/configuration');
     return ok(created);
   } catch (error) {
     return toActionError(error, logger, 'crear la unidad', 'Ya existe una unidad con ese nombre o abreviatura');
@@ -161,6 +166,7 @@ export async function updateMeasurementUnit(id: string, values: MeasurementUnitF
     });
     if (count === 0) return fail('La unidad no existe');
     revalidatePath(WAREHOUSE_PATH);
+    revalidatePath('/dashboard/configuration');
     return ok(null);
   } catch (error) {
     return toActionError(error, logger, 'actualizar la unidad', 'Ya existe una unidad con ese nombre o abreviatura');
@@ -180,6 +186,7 @@ export async function removeMeasurementUnit(id: string): Promise<ActionResult<{ 
     if (mode === 'delete') await prisma.measurement_units.delete({ where: { id } });
     else await prisma.measurement_units.update({ where: { id }, data: { is_active: false } });
     revalidatePath(WAREHOUSE_PATH);
+    revalidatePath('/dashboard/configuration');
     return ok({ mode });
   } catch (error) {
     return toActionError(error, logger, 'dar de baja la unidad');
@@ -196,6 +203,7 @@ export async function reactivateMeasurementUnit(id: string): Promise<ActionResul
     });
     if (count === 0) return fail('La unidad no existe');
     revalidatePath(WAREHOUSE_PATH);
+    revalidatePath('/dashboard/configuration');
     return ok(null);
   } catch (error) {
     return toActionError(error, logger, 'reactivar la unidad');
