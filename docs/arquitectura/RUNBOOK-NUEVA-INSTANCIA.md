@@ -44,6 +44,19 @@ Objetivo: `scripts/instance/new.sh <slug>` **[a construir]**. Mientras tanto, es
 11. **Verificación [hoy]:** `/api/health` devuelve el `sha` desplegado; probar el login.
 12. Cambiar `RUN_SEED` a `false` una vez creada la empresa.
 
+### 2.1 Alta desde TaskApp: de dónde baja la imagen la VPS nueva [hoy]
+
+La VPS de un cliente nuevo baja la imagen inicial de Alphataco desde el registry de la VPS 31.97.42.82 (donde está la demo), pero **nunca con la credencial de CI** (`alphataco-ci`, que también puede subir imágenes). Baja a través de un servicio de solo lectura:
+
+- **Servicio:** Dokploy de 31.97.42.82 → proyecto **Infra** → aplicación **registry-pull** (`nginx:1.27-alpine`), dominio `registry-pull-31-97-42-82.sslip.io`.
+- **Qué deja hacer:** solo `GET`/`HEAD` sobre `/v2/` y la imagen `alphataco` (manifests, blobs, tags). El catálogo y cualquier otra imagen responden 404; subir responde 403.
+- **Autenticación:** el pedido tiene que traer el encabezado `Authorization: Basic …` con el usuario `alphataco-pull` y su token. Es el único encabezado que sabe mandar `docker pull`, por eso se usa ese y no uno inventado. El servicio lo compara contra `PULL_AUTH` y, si coincide, reenvía al registry con la credencial interna (`UPSTREAM_AUTH`), que nunca sale de esa VPS.
+- **Dónde está el token:** variables del entorno **demo** del proyecto **alphataco** en ese Dokploy (`ALPHATACO_REGISTRY_PULL_URL`, `_USER`, `_PASSWORD`). Para otro proyecto que haga altas, copiarlas de ahí. **El valor no se escribe en el repo ni en tickets.**
+- **Quién lo usa:** el backend de TaskApp (Dokploy → TaskApp → Backend) tiene esas mismas tres variables. Sin ellas el alta se frena en el paso de plan con «falta la credencial de pull». El backend arma la imagen como `<ALPHATACO_REGISTRY_PULL_URL>/alphataco:<tag>` y se la pasa al Dokploy de la VPS nueva con esa credencial.
+- **Rotar el token:** generar uno nuevo (`openssl rand -hex 32`), actualizar `PULL_AUTH` en registry-pull (base64 de `alphataco-pull:<token>`) y redesplegarlo, actualizar las tres variables del entorno demo y las del backend de TaskApp, y redesplegar el backend. Las instancias ya creadas tienen la credencial vieja en su Dokploy: cargarles la nueva en el provider de la aplicación.
+- **Si se rota la contraseña de `alphataco-ci`:** actualizar `UPSTREAM_AUTH` en registry-pull (base64 de `alphataco-ci:<contraseña>`) y redesplegarlo; si no, las altas fallan al bajar la imagen.
+- **Probar que anda:** `curl -I https://registry-pull-31-97-42-82.sslip.io/v2/` sin credencial debe dar 401; `/healthz` da 200. Con credencial, un `docker login` + `docker pull registry-pull-31-97-42-82.sslip.io/alphataco:main` baja la imagen.
+
 ## 3. Redeploy y actualización
 
 - **Desplegar un cambio [hoy]:** push a `main` del repo del cliente → `deploy.yml` filtra por paths, corre `verify` (check-types + vitest) en paralelo con el build, publica `:sha-<commit>`, reetiqueta `:main`, llama al webhook de Dokploy y espera a que `/api/health` devuelva el mismo `sha`.
