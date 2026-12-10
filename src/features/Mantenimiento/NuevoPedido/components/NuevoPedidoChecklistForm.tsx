@@ -243,6 +243,7 @@ export function NuevoPedidoChecklistForm({
             setSelectedSupervisorId={state.setSelectedSupervisorId}
             setSupervisorOpen={state.setSupervisorOpen}
             skipSupervisorQuestion={skipSupervisorQuestion}
+            isOtherEquipment={data.isOtherEquipment}
             supervisorOpen={state.supervisorOpen}
             supervisors={data.supervisors}
           />

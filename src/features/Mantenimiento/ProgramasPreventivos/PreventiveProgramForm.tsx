@@ -272,6 +272,8 @@ function PreventiveProgramFormBody({ program, catalog, onDone }: FormBodyProps) 
                     selectedValues={field.value}
                     onChange={field.onChange}
                     placeholder="Elegir grupos"
+                    searchPlaceholder="Buscar grupos…"
+                    matchTriggerWidth
                     aria-label="Grupos de mantenimiento"
                     selectedLabel={(count) => plural(count, 'grupo elegido', 'grupos elegidos')}
                   />
@@ -295,6 +297,8 @@ function PreventiveProgramFormBody({ program, catalog, onDone }: FormBodyProps) 
                     selectedValues={field.value}
                     onChange={field.onChange}
                     placeholder="Elegir tareas"
+                    searchPlaceholder="Buscar tareas…"
+                    matchTriggerWidth
                     aria-label="Tareas sueltas"
                     selectedLabel={(count) => plural(count, 'tarea elegida', 'tareas elegidas')}
                   />
