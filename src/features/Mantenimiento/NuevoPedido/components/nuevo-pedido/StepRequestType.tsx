@@ -164,7 +164,11 @@ export function StepRequestType({
             <Label htmlFor="preventive-description">Descripción (opcional)</Label>
             <Textarea
               id="preventive-description"
-              placeholder="Ej.: service de los 10.000 km, adelantado por viaje largo"
+              placeholder={
+                isOtherEquipment
+                  ? 'Ej.: service de las 500 hs, adelantado por parada de planta'
+                  : 'Ej.: service de los 10.000 km, adelantado por viaje largo'
+              }
               value={preventiveDescription}
               onChange={(e) => setPreventiveDescription(e.target.value)}
               rows={3}

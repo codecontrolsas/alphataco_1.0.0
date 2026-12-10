@@ -198,6 +198,7 @@ export function useSubmitNewRequest({
         itemCount,
         itemNoun,
         equipmentLabel: selectedEquipment?.label ?? null,
+        resourceNoun: resourceKind === 'other_equipment' ? 'Equipamiento' : 'Equipo',
         supervisorName: isCurrentUserSupervisor ? currentUser?.fullname ?? null : selectedSupervisor?.fullName ?? null,
       });
 

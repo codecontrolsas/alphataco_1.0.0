@@ -14,6 +14,8 @@ export interface NewRequestCompletion {
   itemCount: number;
   itemNoun: string;
   equipmentLabel: string | null;
+  /** 'Equipo' o 'Equipamiento', según para qué se cargó el pedido. */
+  resourceNoun: string;
   supervisorName: string | null;
 }
 

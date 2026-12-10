@@ -26,6 +26,8 @@ export interface StepSupervisorProps {
   setSelectedSupervisorId: (value: string) => void;
   setSupervisorOpen: (value: boolean) => void;
   skipSupervisorQuestion: boolean;
+  /** El pedido es para un equipamiento: ajusta los textos que nombran al recurso. */
+  isOtherEquipment?: boolean;
   supervisorOpen: boolean;
   supervisors: SupervisorOption[];
 }
@@ -44,6 +46,7 @@ export function StepSupervisor({
   setSelectedSupervisorId,
   setSupervisorOpen,
   skipSupervisorQuestion,
+  isOtherEquipment = false,
   supervisorOpen,
   supervisors,
 }: StepSupervisorProps) {
@@ -62,10 +65,10 @@ export function StepSupervisor({
               <p className="text-sm text-muted-foreground text-pretty">
                 Si lo supervisás vos, el pedido se crea aprobado. Si no, lo aprueba el supervisor que elijas.
               </p>
-              <div role="group" aria-labelledby="is-supervisor-label" className="flex flex-col gap-3 sm:flex-row">
+              <div role="group" aria-labelledby="is-supervisor-label" className="flex flex-col gap-3 pt-1 sm:flex-row">
                 <Button
                   type="button"
-                  variant={isCurrentUserSupervisor === true ? 'success' : 'outline'}
+                  variant={isCurrentUserSupervisor === true ? 'default' : 'outline'}
                   aria-pressed={isCurrentUserSupervisor === true}
                   className="h-12 flex-1 text-base"
                   onClick={() => {
@@ -100,7 +103,7 @@ export function StepSupervisor({
 
           {/* Si ES supervisor: mostrar información del usuario actual */}
           {isCurrentUserSupervisor === true && currentUser && (
-            <Card className="mt-4 border-ok/30 bg-ok-subtle text-ok-subtle-foreground">
+            <Card className="border-ok/30 bg-ok-subtle text-ok-subtle-foreground">
               <CardContent className="p-4">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-full bg-ok/15">
@@ -121,9 +124,9 @@ export function StepSupervisor({
 
           {/* Si NO es supervisor: mostrar selector */}
           {isCurrentUserSupervisor === false && (
-            <div className="mt-4 space-y-3">
+            <div className="space-y-3 pt-2">
               <Label>Supervisor de turno</Label>
-              <div className="mb-3 rounded-lg border border-info/30 bg-info-subtle p-3">
+              <div className="rounded-lg border border-info/30 bg-info-subtle p-3">
                 <p className="text-sm text-info-subtle-foreground">
                   Le llega al supervisor para aprobar. Aprobado, va al taller.
                 </p>
@@ -155,7 +158,7 @@ export function StepSupervisor({
                 </div>
               ) : supervisors.length === 0 ? (
                 <div role="status" className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
-                  No hay supervisores configurados para la empresa de este equipo. Avisá a tu responsable.
+                  No hay supervisores configurados para la empresa de este {isOtherEquipment ? 'equipamiento' : 'equipo'}. Avisá a tu responsable.
                 </div>
               ) : (
                 <Popover open={supervisorOpen} onOpenChange={setSupervisorOpen}>

@@ -16,7 +16,7 @@ interface StepResourceProps {
  */
 export function StepResource({ isOtherEquipment, onChangeKind }: StepResourceProps) {
   return (
-    <div role="radiogroup" aria-label="¿Para quién es el pedido?" className="grid max-w-2xl gap-3 sm:grid-cols-2">
+    <div role="radiogroup" aria-label="¿Para quién es el pedido?" className="grid gap-3 sm:grid-cols-2">
       <ResourceKindCard
         kind="vehicle"
         icon={Truck}
@@ -30,7 +30,7 @@ export function StepResource({ isOtherEquipment, onChangeKind }: StepResourcePro
         kind="other_equipment"
         icon={Boxes}
         title="Equipamiento"
-        description="Contenedores, piletas, trailers. Sin dominio, se miden con horómetro."
+        description="Contenedores, piletas y trailers, con horómetro."
         size="lg"
         selected={isOtherEquipment}
         onSelect={onChangeKind}

@@ -38,7 +38,7 @@ export function NewRequestCompletion({
         <CardContent className="grid grid-cols-2 gap-4 p-4">
           {completion.equipmentLabel && (
             <div className="min-w-0">
-              <p className="text-sm text-muted-foreground">Equipo</p>
+              <p className="text-sm text-muted-foreground">{completion.resourceNoun}</p>
               <p className="truncate font-mono text-base font-semibold">{completion.equipmentLabel}</p>
             </div>
           )}

@@ -29,6 +29,8 @@ interface MultiSelectComboboxProps {
   closeOnSelect?: boolean;
   /** Placeholder del buscador; por defecto `Buscar <placeholder>...`. */
   searchPlaceholder?: string;
+  /** El desplegable toma el ancho del botón y se alinea a su borde izquierdo (opt-in). */
+  matchTriggerWidth?: boolean;
   /** Nombre accesible del combo (opcional; sin él, el lector de pantalla lee solo el texto del botón). */
   'aria-label'?: string;
   /** Texto del botón con varias opciones elegidas (por defecto "N recursos seleccionados") */
@@ -49,6 +51,7 @@ export function MultiSelectCombobox({
   isLoading = false,
   closeOnSelect = false,
   searchPlaceholder,
+  matchTriggerWidth = false,
   'aria-label': ariaLabel,
   selectedLabel,
 }: MultiSelectComboboxProps) {
@@ -150,7 +153,10 @@ export function MultiSelectCombobox({
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-full p-0">
+      <PopoverContent
+        className={cn('p-0', matchTriggerWidth ? 'w-[var(--radix-popover-trigger-width)]' : 'w-full')}
+        align={matchTriggerWidth ? 'start' : 'center'}
+      >
         <Command filter={(itemValue, search) => (itemValue.toLowerCase().includes(search.toLowerCase()) ? 1 : 0)}>
           <CommandInput placeholder={searchPlaceholder ?? `Buscar ${placeholder.toLowerCase()}...`} />
           <CommandEmpty>
