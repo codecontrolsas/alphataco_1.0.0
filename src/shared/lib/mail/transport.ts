@@ -27,10 +27,22 @@ function getTransport(): Transporter | null {
   if (!cachedTransport) {
     const user = process.env.SMTP_USER?.trim();
     const pass = process.env.SMTP_PASS?.trim();
+    const rawPort = Number(process.env.SMTP_PORT ?? 587);
+    const port = Number.isFinite(rawPort) && rawPort > 0 ? rawPort : 587;
+    // El puerto manda sobre el interruptor: el 465 es siempre TLS implícito.
+    // Con secure=false contra ese puerto el handshake nunca arranca y todo
+    // envío muere por timeout en silencio (así quedaron sin invitar los
+    // usuarios de una instancia cuyo env traía SMTP_SECURE=false con 465).
+    // El 587 sigue el interruptor (STARTTLS cuando SMTP_SECURE=true no
+    // aplica: en 587 lo correcto es false y la negociación STARTTLS).
+    const secure = port === 465 ? true : process.env.SMTP_SECURE === 'true';
+    if (port === 465 && process.env.SMTP_SECURE?.trim().toLowerCase() === 'false') {
+      logger.warn('SMTP_SECURE=false con puerto 465: se corrige a true (TLS implícito)', { data: { host, port } });
+    }
     cachedTransport = nodemailer.createTransport({
       host,
-      port: Number(process.env.SMTP_PORT ?? 587),
-      secure: process.env.SMTP_SECURE === 'true',
+      port,
+      secure,
       auth: user && pass ? { user, pass } : undefined,
     });
   }
