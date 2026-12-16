@@ -5,12 +5,13 @@ import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { titled } from '@/shared/components/common/DataTable/column-helpers';
 import { NULL_FILTER_VALUE } from '@/shared/components/common/DataTable/helpers';
-import { formatArgentinaDay } from '@/shared/lib/argentina-time';
+import { formatArgentinaDateTime, formatArgentinaDay } from '@/shared/lib/argentina-time';
 import type { ColumnDef } from '@tanstack/react-table';
 import { Crown, Shield } from 'lucide-react';
 import Link from 'next/link';
 import { LinkEmployeeCell } from '../components/LinkEmployeeCell';
 import type { CompanyUserListItem } from '../lib/users-types';
+import { ResendInvitationButton } from './ResendInvitationButton';
 import { UserStatusCell } from './UserStatusCell';
 
 type Permissions = {
@@ -117,10 +118,36 @@ function RoleCell({ row }: { row: CompanyUserListItem }) {
   );
 }
 
+// ── Estado: baja, invitación pendiente/vencida o activo ─────────────────────
+function StatusCell({ row }: { row: CompanyUserListItem }) {
+  if (!row.is_active) return <Badge variant="destructive">Baneado</Badge>;
+  if (!row.invitation) return <Badge variant="success">Activo</Badge>;
+
+  const expiresAt = row.invitation.expiresAt ? new Date(row.invitation.expiresAt) : null;
+  const expired = !expiresAt || expiresAt.getTime() <= Date.now();
+  const detail = expiresAt
+    ? `${expired ? 'El enlace venció el' : 'El enlace vence el'} ${formatArgentinaDateTime(expiresAt)}`
+    : 'No tiene un enlace vigente para definir su contraseña';
+
+  return (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Badge variant={expired ? 'expired' : 'pending'} className="cursor-default">
+            {expired ? 'Invitación vencida' : 'Invitación pendiente'}
+          </Badge>
+        </TooltipTrigger>
+        <TooltipContent>{detail}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+}
+
 // ── Columnas de la tabla ──────────────────────────────────────────────────────
 export function getCompanyUsersColumns(permissions: Permissions): ColumnDef<CompanyUserListItem>[] {
   const canDelete = permissions.hasPermission('configuracion', 'usuarios-empleados', 'delete');
   const canUpdate = permissions.hasPermission('configuracion', 'usuarios-empleados', 'update');
+  const canInvite = permissions.hasPermission('configuracion', 'usuarios-empleados', 'create');
 
   return [
     // ── Nombre + Avatar ────────────────────────────────────────────────────────
@@ -189,10 +216,7 @@ export function getCompanyUsersColumns(permissions: Permissions): ColumnDef<Comp
       id: 'is_active',
       accessorFn: (row) => row.is_active,
       ...titled('Estado'),
-      cell: ({ row }) => {
-        const isActive = row.original.is_active;
-        return <Badge variant={isActive ? 'success' : 'destructive'}>{isActive ? 'Activo' : 'Baneado'}</Badge>;
-      },
+      cell: ({ row }) => <StatusCell row={row.original} />,
       filterFn: (row, _id, value: string[]) => {
         return value.includes(String(row.original.is_active));
       },
@@ -275,10 +299,17 @@ export function getCompanyUsersColumns(permissions: Permissions): ColumnDef<Comp
         // El owner no se puede banear ni eliminar
         if (row.original.isOwner) return null;
 
-        // Mostrar UserStatusCell si tiene permiso de delete (ban) o update (reactivar)
-        if (!canDelete && !canUpdate) return null;
+        const showResend = canInvite && row.original.is_active && row.original.invitation !== null;
+        if (!showResend && !canDelete && !canUpdate) return null;
 
-        return <UserStatusCell row={row.original} canBan={canDelete} canReactivate={canUpdate} />;
+        return (
+          <div className="flex items-center justify-end gap-1">
+            {showResend && <ResendInvitationButton shareCompanyUserId={row.original.id} />}
+            {(canDelete || canUpdate) && (
+              <UserStatusCell row={row.original} canBan={canDelete} canReactivate={canUpdate} />
+            )}
+          </div>
+        );
       },
     },
   ];

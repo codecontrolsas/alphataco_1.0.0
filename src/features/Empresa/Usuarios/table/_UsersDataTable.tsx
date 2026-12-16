@@ -189,7 +189,12 @@ export function _UsersDataTable({
       formatters: {
         fullname: (_val: unknown, row: CompanyUserListItem) => row.profile?.fullname ?? '',
         email: (_val: unknown, row: CompanyUserListItem) => row.profile?.email ?? '',
-        is_active: (_val: unknown, row: CompanyUserListItem) => (row.is_active ? 'Activo' : 'Baneado'),
+        is_active: (_val: unknown, row: CompanyUserListItem) => {
+          if (!row.is_active) return 'Baneado';
+          if (!row.invitation) return 'Activo';
+          const expiresAt = row.invitation.expiresAt ? new Date(row.invitation.expiresAt).getTime() : 0;
+          return expiresAt > Date.now() ? 'Invitación pendiente' : 'Invitación vencida';
+        },
         role: (_val: unknown, row: CompanyUserListItem) => {
           const roles = row.profile?.user_roles ?? [];
           if (row.isOwner && roles.length === 0) return 'Propietario';
