@@ -5,7 +5,7 @@ name: _e2e
 # Referencia de estructura: el _e2e.yml de Ecokit (shards y fast lane se pueden sumar cuando la suite crezca).
 #
 # Dos modos:
-#  - `image_artifact` vacio (por defecto): el job construye la imagen con compose, como siempre.
+#  - `prebuilt_image: false` (por defecto): el job construye la imagen con compose, como siempre.
 #  - `prebuilt_image: true`: la imagen se construye con el builder persistente (`.github/actions/e2e-image`) y queda
 #    cargada en el Docker del runner; el compose se levanta con `docker-compose.ci.yml` (sin build). Es lo que usa ci.yml.
 #    Sin artifact: la cuota de artefactos de la organizacion dejaba el CI en rojo sin que el codigo tuviera nada que ver.
