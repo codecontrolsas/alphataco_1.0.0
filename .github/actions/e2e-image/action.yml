@@ -1,0 +1,84 @@
+name: Imagen de la app para los e2e
+description: >
+  Construye la imagen de la app que levanta el e2e y la deja cargada en el Docker del runner (sin artifact).
+# Antes la construia UNA vez el job `image` (`_e2e-image.yml`) y la pasaba a `e2e` / `e2e-rls` como artifact (~220 MB).
+# La cuota de artefactos de la organizacion es chica: cuando se llenaba, el upload fallaba y el CI quedaba en rojo sin
+# que el codigo tuviera nada que ver. Ahora cada job de e2e la construye con el builder persistente de Blacksmith
+# (~2 min con las capas en disco, lo mismo que costaba subir y bajar el artifact) y la usa directo con `load`.
+#
+# Por que no el registry del VPS: NO es la imagen que se despliega. Las NEXT_PUBLIC_* se hornean en el bundle y el e2e
+# necesita las de `.env.docker.example` (localhost:3000, Better Auth valida el origen). Si se publicara como
+# `alphataco:sha-<commit>`, `_build-image.yml` (skip_if_exists) la encontraria y mandaria a produccion una imagen con
+# localhost adentro. Es el MISMO Dockerfile que el de produccion: lo unico que cambia son esos build-args.
+inputs:
+  runs_on:
+    description: Runner del job. Con un label `blacksmith-*` usa su builder (useblacksmith/*).
+    required: true
+  image_tag:
+    description: Tag con el que queda la imagen (docker-compose.ci.yml usa APP_IMAGE).
+    required: false
+    default: 'alphataco-e2e:ci'
+
+runs:
+  using: composite
+  steps:
+    - name: Build-args (NEXT_PUBLIC_*) del e2e
+      id: args
+      shell: bash
+      # Mismos valores que el e2e usaba al construir con compose desde `.env.docker.example`: una sola fuente.
+      run: |
+        {
+          echo 'build_args<<EOF'
+          for k in NEXT_PUBLIC_POSTHOG_KEY NEXT_PUBLIC_POSTHOG_HOST NEXT_PUBLIC_SHOW_LOGS; do
+            v=$(sed -n "s/^${k}=//p" .env.docker.example | head -1)
+            echo "${k}=${v}"
+          done
+          echo "GIT_SHA=${GITHUB_SHA}"
+          echo 'EOF'
+        } >> "$GITHUB_OUTPUT"
+
+    # El runner de GitHub arranca con ~14 GB libres y `next build` necesita margen. Blacksmith trae disco de sobra.
+    - name: Liberar espacio en el runner
+      if: ${{ !startsWith(inputs.runs_on, 'blacksmith') }}
+      shell: bash
+      run: |
+        sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android \
+          /opt/hostedtoolcache/CodeQL /usr/local/share/powershell || true
+        df -h / | tail -1
+
+    # ── Builder ─────────────────────────────────────────────────────────
+    - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      if: ${{ !startsWith(inputs.runs_on, 'blacksmith') }}
+    - uses: useblacksmith/setup-docker-builder@19215110ab936351210feebdfa5b440b4493e184 # v2.2.0
+      if: ${{ startsWith(inputs.runs_on, 'blacksmith') }}
+      with:
+        cache-key: Dockerfile
+
+    # Cache de capas en el cache de Actions (scope propio, NO toca el `:buildcache` del registry de produccion; tampoco
+    # cuenta en la cuota de artefactos). Solo se ESCRIBE en push (dev/main): los PR leen el de su base.
+    - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+      if: ${{ !startsWith(inputs.runs_on, 'blacksmith') }}
+      with:
+        context: .
+        push: false
+        load: true
+        tags: ${{ inputs.image_tag }}
+        build-args: ${{ steps.args.outputs.build_args }}
+        provenance: false
+        cache-from: type=gha,scope=e2e-image
+        cache-to: ${{ github.event_name == 'push' && 'type=gha,scope=e2e-image,mode=max' || '' }}
+
+    # Blacksmith: builder persistente (capas y mounts en disco), sin cache-from/to.
+    - uses: useblacksmith/build-push-action@9b0579bbec7a6cad2f171596c57e7ac1e7658850 # v2.3.0
+      if: ${{ startsWith(inputs.runs_on, 'blacksmith') }}
+      with:
+        context: .
+        push: false
+        load: true
+        tags: ${{ inputs.image_tag }}
+        build-args: ${{ steps.args.outputs.build_args }}
+        provenance: false
+
+    - name: Imagen cargada
+      shell: bash
+      run: docker image inspect "${{ inputs.image_tag }}" --format '{{.Id}} {{.Size}}'

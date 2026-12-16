@@ -5,9 +5,10 @@ name: _e2e
 # Referencia de estructura: el _e2e.yml de Ecokit (shards y fast lane se pueden sumar cuando la suite crezca).
 #
 # Dos modos:
-#  - `image_artifact` vacio (por defecto): el job construye la imagen con compose, como siempre.
-#  - `image_artifact: <nombre>`: la imagen la construyo UNA vez `_e2e-image.yml`; este job la baja del artifact,
-#    la carga con `docker load` y levanta el compose con `docker-compose.ci.yml` (sin build). Es lo que usa ci.yml.
+#  - `prebuilt_image: false` (por defecto): el job construye la imagen con compose, como siempre.
+#  - `prebuilt_image: true`: la imagen se construye con el builder persistente (`.github/actions/e2e-image`) y queda
+#    cargada en el Docker del runner; el compose se levanta con `docker-compose.ci.yml` (sin build). Es lo que usa ci.yml.
+#    Sin artifact: la cuota de artefactos de la organizacion dejaba el CI en rojo sin que el codigo tuviera nada que ver.
 on:
   workflow_call:
     inputs:
@@ -16,9 +17,10 @@ on:
       # true = la app conecta como `alphataco_app` (sin BYPASSRLS) (docker-compose.rls.yml):
       # prueba la instancia bajo RLS. Los roles se habilitan despues de migrar y antes de levantar la app.
       rls: { required: false, type: boolean, default: false }
-      # Nombre del artifact con la imagen construida por `_e2e-image.yml` (`docker save | zstd`). Vacio = construir aca.
-      image_artifact: { required: false, type: string, default: '' }
-      # Tag de la imagen cargada; debe coincidir con `image_tag` de `_e2e-image.yml`.
+      # true = construir la imagen con `.github/actions/e2e-image` (builder persistente) antes de levantar el compose.
+      # false = la construye compose (`--build`) con el builder por defecto.
+      prebuilt_image: { required: false, type: boolean, default: false }
+      # Tag de la imagen cargada (docker-compose.ci.yml usa APP_IMAGE).
       image_tag: { required: false, type: string, default: 'alphataco-e2e:ci' }
 
 jobs:
@@ -31,18 +33,18 @@ jobs:
       # usar un espejo propio.
       STORAGE_IMAGE: ${{ vars.STORAGE_IMAGE }}
       # Con imagen prearmada se suma docker-compose.ci.yml (app y migrate sin build); con rls, el override de RLS.
-      COMPOSE_FILE: docker-compose.yml${{ inputs.image_artifact != '' && ':docker-compose.ci.yml' || '' }}${{ inputs.rls && ':docker-compose.rls.yml' || '' }}
+      COMPOSE_FILE: docker-compose.yml${{ inputs.prebuilt_image && ':docker-compose.ci.yml' || '' }}${{ inputs.rls && ':docker-compose.rls.yml' || '' }}
       APP_IMAGE: ${{ inputs.image_tag }}
-      # Solo se construye con compose si no viene la imagen del artifact.
-      BUILD_FLAG: ${{ inputs.image_artifact == '' && '--build' || '' }}
+      # Solo se construye con compose si no se construyo antes con el builder persistente.
+      BUILD_FLAG: ${{ !inputs.prebuilt_image && '--build' || '' }}
     steps:
       - uses: actions/checkout@v4
 
       # Solo cuando el job construye la imagen: el runner de GitHub arranca con ~14 GB libres y ahi se construyen la
-      # imagen de la app (stage build + runner) y se baja todo lo demas. Con imagen prearmada no hace falta
-      # (borrar dotnet/ghc/android costaba ~100 s por job). Blacksmith trae disco de sobra.
+      # imagen de la app (stage build + runner) y se baja todo lo demas. Con imagen prearmada lo hace la action
+      # `e2e-image`. Blacksmith trae disco de sobra.
       - name: Liberar espacio en el runner
-        if: ${{ inputs.image_artifact == '' && !startsWith(inputs.runs_on, 'blacksmith') }}
+        if: ${{ !inputs.prebuilt_image && !startsWith(inputs.runs_on, 'blacksmith') }}
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android \
             /opt/hostedtoolcache/CodeQL /usr/local/share/powershell || true
@@ -79,27 +81,22 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
 
-      # Lo que no depende de la imagen de la app se hace en segundo plano mientras se baja y se carga:
+      # Lo que no depende de la imagen de la app se hace en segundo plano mientras se construye:
       # la imagen de Postgres con pgTAP (compose la construye) y la del almacenamiento. Se espera antes de usar compose.
       - name: Preparar Postgres y almacenamiento (segundo plano)
-        if: ${{ inputs.image_artifact != '' }}
+        if: ${{ inputs.prebuilt_image }}
         run: |
-          setsid nohup bash -c 'docker compose --env-file .env.docker build postgres && docker compose --env-file .env.docker pull storage; echo $? > "$RUNNER_TEMP/compose-prep.status"' \
+          # BUILDX_BUILDER=default: la action `e2e-image` cambia el builder por defecto mientras esto corre; Postgres se
+          # construye siempre con el Docker local, como antes.
+          setsid nohup env BUILDX_BUILDER=default bash -c 'docker compose --env-file .env.docker build postgres && docker compose --env-file .env.docker pull storage; echo $? > "$RUNNER_TEMP/compose-prep.status"' \
             > "$RUNNER_TEMP/compose-prep.log" 2>&1 &
 
-      - name: Descargar la imagen de la app
-        if: ${{ inputs.image_artifact != '' }}
-        uses: actions/download-artifact@v4
+      - name: Construir la imagen de la app
+        if: ${{ inputs.prebuilt_image }}
+        uses: ./.github/actions/e2e-image
         with:
-          name: ${{ inputs.image_artifact }}
-          path: ${{ runner.temp }}/e2e-image
-
-      - name: Cargar la imagen de la app
-        if: ${{ inputs.image_artifact != '' }}
-        run: |
-          zstd -dc "$RUNNER_TEMP"/e2e-image/*.zst | docker load
-          docker image inspect "$APP_IMAGE" --format '{{.Id}} {{.Size}}'
-          rm -rf "$RUNNER_TEMP/e2e-image"
+          runs_on: ${{ inputs.runs_on }}
+          image_tag: ${{ inputs.image_tag }}
 
       - run: npm ci
         env:
@@ -112,7 +109,7 @@ jobs:
             > "$RUNNER_TEMP/pw.log" 2>&1 &
 
       - name: Esperar Postgres y almacenamiento
-        if: ${{ inputs.image_artifact != '' }}
+        if: ${{ inputs.prebuilt_image }}
         run: |
           for i in $(seq 1 180); do
             [ -f "$RUNNER_TEMP/compose-prep.status" ] && break
@@ -190,6 +187,9 @@ jobs:
 
       - name: Subir el reporte
         if: ${{ !cancelled() }}
+        # El reporte ayuda a revisar un fallo, pero no es el resultado: si la cuota de artefactos de la organizacion
+        # esta llena, el upload falla y eso no puede dejar en rojo un e2e que paso.
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           # Un nombre por job: con el mismo nombre, el segundo upload de un mismo run falla (artifacts v4).

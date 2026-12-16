@@ -114,7 +114,11 @@ jobs:
       registry_username: ${{ vars.REGISTRY_USERNAME }}
       expected_sha: ${{ github.sha }}
       commit_message: ${{ github.event.head_commit.message }}
-      mobile_capabilities_url: ${{ vars.MOBILE_CAPABILITIES_URL }}
+      # La API movil de DESARROLLO: MOBILE_CAPABILITIES_URL es la de produccion y no sirve aca. Con API movil
+      # (MOBILE_CAPABILITIES_URL cargada) se espera en el dominio de dev (`health_url`), salvo que
+      # MOBILE_DEV_CAPABILITIES_URL diga otra cosa.
+      mobile_capabilities_url: ${{ vars.MOBILE_DEV_CAPABILITIES_URL }}
+      mobile_api: ${{ vars.MOBILE_CAPABILITIES_URL != '' }}
     secrets:
       registry_password: ${{ secrets.REGISTRY_PASSWORD }}
       deploy_webhook: ${{ secrets.DOKPLOY_DEV_DEPLOY_WEBHOOK }}
