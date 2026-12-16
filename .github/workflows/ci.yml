@@ -2,6 +2,9 @@ name: CI
 on:
   pull_request:
     branches: [dev, main]
+    # `closed` no corre nada: solo entra en el grupo de concurrencia del PR y asi cancela el run que estaba en curso
+    # (cerrar un PR sin mergear no tiene que seguir gastando runner).
+    types: [opened, synchronize, reopened, closed]
   push:
     branches: [dev, main]
 # Un push nuevo cancela el run anterior de la misma rama/PR: no tiene sentido terminarlo. EXCEPTO en main: ahi cada
@@ -18,6 +21,8 @@ permissions:
 jobs:
   # Que corre y que no, segun los archivos que toca el cambio.
   changes:
+    # Al cerrar el PR no se corre nada (ver `types` arriba); todo lo demas cuelga de este job y queda salteado.
+    if: github.event.action != 'closed'
     # Cuesta segundos: va al mismo runner que el resto para no gastar minutos de GitHub.
     runs-on: ${{ vars.CI_RUNNER }}
     outputs:
@@ -209,7 +214,7 @@ jobs:
   # Un unico check que resume los obligatorios (los jobs salteados por filtros de rutas cuentan como ok).
   ci-gate:
     name: CI gate
-    if: always()
+    if: always() && github.event.action != 'closed'
     needs: [changes, docs-check, types-and-lint, db-tests, image, e2e, e2e-rls]
     # Cuesta segundos: va al mismo runner que el resto para no gastar minutos de GitHub.
     runs-on: ${{ vars.CI_RUNNER }}
@@ -223,3 +228,24 @@ jobs:
           case " $RESULTADOS " in
             *" failure "*|*" cancelled "*) echo "::error::hay jobs obligatorios en rojo o cancelados"; exit 1 ;;
           esac
+
+  # La imagen de los e2e pesa ~220 MB y la cuota de artefactos de la organizacion es chica: apenas la usaron `e2e` y
+  # `e2e-rls` se borra, sin esperar el vencimiento de 1 dia. Los reportes de los e2e quedan.
+  cleanup-image:
+    if: always() && needs.image.result == 'success'
+    needs: [image, e2e, e2e-rls]
+    runs-on: ${{ vars.CI_RUNNER }}
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Borrar la imagen del run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          for id in $(gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts" --jq '.artifacts[] | select(.name == "e2e-image") | .id'); do
+            gh api -X DELETE "repos/$REPO/actions/artifacts/$id"
+            echo "borrado el artefacto $id"
+          done

@@ -198,4 +198,5 @@ jobs:
             blob-report/
             test-results/
           if-no-files-found: ignore
-          retention-days: 7
+          # Un fallo se revisa en el dia: no hace falta guardarlo una semana.
+          retention-days: 2
