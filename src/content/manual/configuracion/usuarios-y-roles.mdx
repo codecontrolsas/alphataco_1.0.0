@@ -1,7 +1,7 @@
 ---
 title: Usuarios y roles
 summary: Cómo dar de alta e invitar usuarios, darlos de baja, vincularlos a un legajo, armar roles con sus permisos y crear accesos externos de solo lectura.
-keywords: usuario, alta de usuario, invitar, contraseña, rol, roles, permisos, dar de baja usuario, banear, reactivar, vincular empleado, gestión de roles, accesos externos, API, clave, rotar, revocar, tipos de equipamiento
+keywords: usuario, alta de usuario, invitar, reenviar invitación, invitación vencida, contraseña, rol, roles, permisos, dar de baja usuario, banear, reactivar, vincular empleado, gestión de roles, accesos externos, API, clave, rotar, revocar, tipos de equipamiento
 updated: 2026-10-07
 ---
 
@@ -27,7 +27,7 @@ La tabla **Usuarios de la Empresa** lista a todas las personas con acceso a la e
 |---|---|
 | **Nombre** | Nombre y foto. Hacé clic en el nombre para abrir el detalle del usuario. El propietario de la empresa lleva una corona y no tiene detalle. |
 | **Correo** | El correo con el que entra. |
-| **Estado** | **Activo** o **Baneado** (dado de baja). |
+| **Estado** | **Activo**, **Baneado** (dado de baja), **Invitación pendiente** (todavía no definió su contraseña y el enlace sigue vigente) o **Invitación vencida** (el enlace ya no sirve). Pasá el mouse sobre la invitación para ver cuándo vence o venció. |
 | **Rol** | El rol asignado. Si tiene varios, se ve el primero con un **+N**; pasá el mouse para ver el resto. **Sin rol** si no tiene ninguno; **Propietario** si es el dueño sin rol asignado. |
 | **Empleado vinculado** | El legajo con el que está vinculado, o el botón **Vincular**. |
 | **Fecha de alta** | Hace cuánto se le dio acceso. |
@@ -67,8 +67,16 @@ La contraseña que cargás es provisoria: la primera vez que la persona entre, e
 - **Si no tenía usuario**, se le crea y le llega un correo de invitación con un enlace para definir su contraseña.
 - **Si ya tenía usuario** (por ejemplo, trabaja en otra empresa que usa el sistema), se le suma esta empresa con el rol elegido. No hace falta que cree nada: la próxima vez que entre la va a ver en su selector de empresas.
 
+El enlace de la invitación vence a las 24 horas.
+
+### Cómo reenviar una invitación
+
+Si la persona no recibió el correo o el enlace venció, buscala en la tabla: mientras no haya definido su contraseña, en su fila aparece **Reenviar invitación**. Al hacer clic le llega un correo nuevo con otro enlace, que vence a las 24 horas; el enlace anterior deja de servir. Entre un reenvío y otro tiene que pasar al menos un minuto.
+
+El botón desaparece cuando la persona ya definió su contraseña o entró con Google, y no se muestra si el usuario está dado de baja. Lo ve quien tiene permiso para dar de alta usuarios.
+
 <Callout type="tip" title="Si el correo de invitación no llega">
-El usuario ya quedó creado aunque el correo no salga. La persona puede entrar con **¿Olvidaste tu contraseña?** usando ese mismo correo y definir su contraseña desde ahí.
+El usuario ya quedó creado aunque el correo no salga. Reenviá la invitación, o pedile a la persona que entre con **¿Olvidaste tu contraseña?** usando ese mismo correo y defina su contraseña desde ahí.
 </Callout>
 
 ### Cómo vincular un usuario con su legajo

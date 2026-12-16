@@ -7,6 +7,7 @@ import { type DataTableSearchParams } from '@/shared/components/common/DataTable
 import { NULL_FILTER_VALUE, buildDateRangeFiltersWhere } from '@/shared/components/common/DataTable/helpers';
 import { prisma } from '@/shared/lib/prisma';
 import { dateRangeKeys, sanitizeFilters } from '@/shared/lib/table-filters';
+import { loadInvitationStates } from './invitation-state';
 import type { CompanyUserRow } from './users-types';
 
 const logger = new Logger('Empresa/Usuarios/lib');
@@ -198,7 +199,11 @@ export async function normalizeRows(
   isOwner = false
 ) {
   const profileIds = rows.map((r) => r.profile_id).filter((id): id is string => Boolean(id));
-  const rolesMap = await loadUserRoles(profileIds, companyId);
+  const credentialIds = rows.map((r) => r.profile?.credential_id).filter((id): id is string => Boolean(id));
+  const [rolesMap, invitations] = await Promise.all([
+    loadUserRoles(profileIds, companyId),
+    loadInvitationStates(credentialIds),
+  ]);
 
   return rows.map((row) => ({
     id: row.id,
@@ -212,6 +217,8 @@ export async function normalizeRows(
           user_roles: rolesMap.get(row.profile.id) ?? [],
         }
       : null,
+    /** `null` = ya definió su contraseña (o entra con Google); si no, el vencimiento del último enlace. */
+    invitation: (row.profile?.credential_id && invitations.get(row.profile.credential_id)) || null,
   }));
 }
 
@@ -236,6 +243,7 @@ export async function getCompanyOwner(companyId: string): Promise<CompanyUserRow
       is_active: true,
       isOwner: true,
       profile: { ...ownerProfile, user_roles: rolesMap.get(company.owner_id) ?? [] },
+      invitation: null,
     };
   } catch (error) {
     logger.error('Error obteniendo owner de la compañía', { data: { error, companyId } });
