@@ -10,8 +10,11 @@ on:
 # Un push nuevo cancela el run anterior de la misma rama/PR: no tiene sentido terminarlo. EXCEPTO en main: ahi cada
 # commit mergeado tiene que terminar su e2e (un merge seguido de otro cancelaria el del primero y ese commit quedaria
 # sin e2e). Los deploys tienen su propia cola en deploy.yml (tampoco cancelan).
+# El grupo de un PR va por numero y no por github.ref: al cerrar o mergear un PR, el evento `closed` trae como ref la
+# rama base (refs/heads/dev), caia en el grupo del push a dev y lo cancelaba. El CI gate de ese push quedaba en rojo
+# ("cancelados") y llegaba un correo de falla por cada merge a dev.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 permissions:
   contents: read
