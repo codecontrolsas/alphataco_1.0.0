@@ -35,16 +35,18 @@ push a main ──► changes (filtro de paths: docs, *.md, .claude… no dispar
     `e2e` y `e2e-rls` sí. La concurrencia de CI no cancela en `main` (cada commit mergeado termina su e2e).
   - `e2e-rls` (informativo): en `main` (push o PR a `main`) o si el cambio toca `prisma/`, `src/shared/lib/tenant*`,
     `prisma*`, `actor*`, `docker*`, `Dockerfile`, `.github/` o `e2e/`.
-  - `types-and-lint`, `db-tests` e `image` corren en paralelo; ya no hay `needs` entre ellos.
-- **La imagen de los e2e se construye una vez** (`_e2e-image.yml`) y `e2e` / `e2e-rls` la bajan como artifact
-  (`docker save | zstd`, 1 día) y la cargan con `docker-compose.ci.yml` (`pull_policy: never`, `migrate` usa la
-  misma imagen runner). **No es la imagen de producción**: las `NEXT_PUBLIC_*` se hornean y el e2e necesita las de
+  - `types-and-lint`, `db-tests` y los e2e corren en paralelo; ya no hay `needs` entre ellos.
+- **La imagen de los e2e la construye cada job** (`.github/actions/e2e-image`, builder persistente de Blacksmith, ~2 min)
+  y queda cargada en el Docker del runner; se levanta con `docker-compose.ci.yml` (`pull_policy: never`, `migrate` usa
+  la misma imagen runner). **No pasa por artifacts**: la cuota de artefactos de la organización es chica y, cuando se
+  llenaba, el upload de la imagen dejaba el CI en rojo sin que el código tuviera nada que ver. El reporte de Playwright
+  sí se sube, con `continue-on-error`. **No es la imagen de producción**: las `NEXT_PUBLIC_*` se hornean y el e2e necesita las de
   `.env.docker.example` (`localhost:3000`). Por eso NO se publica en el registry como `sha-<commit>`: `_build-image.yml`
   (`skip_if_exists`) la encontraría y desplegaría una imagen con `localhost` adentro. Mismo Dockerfile, otros build-args.
 - Chromium de Playwright se cachea (`~/.cache/ms-playwright`, key = versión del lockfile) y se instala en segundo plano
   mientras la instancia arranca; las dependencias de sistema (`apt`) solo si `ldd` dice que faltan
   (`.github/scripts/playwright-chromium.sh`).
-- Runner: con la variable `CI_RUNNER` = `blacksmith-*` los jobs pesados (incluida `image`) usan el builder de Blacksmith
+- Runner: con la variable `CI_RUNNER` = `blacksmith-*` los jobs pesados (incluida la imagen de los e2e) usan el builder de Blacksmith
   (`useblacksmith/setup-docker-builder` + `useblacksmith/build-push-action`); vacía = runners de GitHub con cache de capas
   en el cache de Actions (`type=gha`, scope `e2e-image`, solo se escribe desde push).
 
@@ -352,7 +354,9 @@ La instancia que corre hoy es la **demo** (`SEED_COMPANY_NAME=Empresa Demo`, `DE
 
 - **Deploy:** el workflow `deploy` retaguea `:main` y llama al webhook de `alphataco-app`; si existe la variable de repo `MOBILE_CAPABILITIES_URL`,
   además llama al webhook de `alphataco-api` (secret `DOKPLOY_API_DEPLOY_WEBHOOK`, formato `http://<ip>:3000/api/deploy/<token>`) y espera a que
-  `/api/mobile/v1/capabilities` informe el commit (`serverSha`). `rollback` hace lo mismo con el sha elegido. Los webhooks exigen `autoDeploy` activo en la
+  `/api/mobile/v1/capabilities` informe el commit (`serverSha`). `rollback` hace lo mismo con el sha elegido. `deploy-dev` hace lo mismo
+  con la API de desarrollo (secret `DOKPLOY_DEV_API_DEPLOY_WEBHOOK`) y la espera en el dominio de dev
+  (`DOKPLOY_DEV_HEALTH_URL` con `/api/mobile/v1/capabilities`; `MOBILE_DEV_CAPABILITIES_URL` lo pisa), nunca en la de producción. Los webhooks exigen `autoDeploy` activo en la
   Application.
 - **Schedules de la app (hora argentina):** documentos por vencer (lun 08:00), lotes por vencer de almacenes (lun 08:05), desvíos de partes diarios
   (07:00), indicadores diarios (00:30), estado documental (00:10), purga de comandos procesados (03:15), cierre de exámenes HSE vencidos (`hse-expired-attempts`,

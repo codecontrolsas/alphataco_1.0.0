@@ -180,42 +180,35 @@ jobs:
       # reparacion. Los jobs ya corren asi en test-jobs.sh. Son pocas suites chicas (segundos).
       - run: bash scripts/test-rls.sh
 
-  # La imagen de la app para los e2e se construye UNA vez por commit y la comparten `e2e` y `e2e-rls`
-  # (antes cada uno construia la suya: ~6 min de build por job). Ver `_e2e-image.yml`.
-  image:
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
-    uses: ./.github/workflows/_e2e-image.yml
-    with:
-      runs_on: ${{ vars.CI_RUNNER }}
-
   # E2E de la instancia completa (imagen de produccion + RustFS real + Playwright). Ver `_e2e.yml`.
   # Ya no espera a types-and-lint: es independiente, y en serie sumaba ~3 min al camino critico.
+  # La imagen la construye cada job con el builder persistente (`.github/actions/e2e-image`): sin artifact, asi la cuota
+  # de artefactos de la organizacion no puede dejar el CI en rojo.
   e2e:
-    needs: [changes, image]
+    needs: changes
     if: needs.changes.outputs.code == 'true'
     uses: ./.github/workflows/_e2e.yml
     with:
       runs_on: ${{ vars.CI_RUNNER }}
-      image_artifact: e2e-image
+      prebuilt_image: true
 
   # Mismo e2e con la app conectada como `alphataco_app` (sin BYPASSRLS). Obligatorio: entra en `CI gate`; corre en paralelo
-  # con `e2e` sobre la misma imagen, asi que no alarga el camino critico.
+  # con `e2e` (cada uno construye su imagen con el mismo builder), asi que no alarga el camino critico.
   # Corre en main (push y PR a main) o cuando el cambio toca lo que puede afectarlo (ver filtro `rls`).
   e2e-rls:
-    needs: [changes, image]
+    needs: changes
     if: needs.changes.outputs.code == 'true' && (github.ref == 'refs/heads/main' || github.base_ref == 'main' || needs.changes.outputs.rls == 'true')
     uses: ./.github/workflows/_e2e.yml
     with:
       runs_on: ${{ vars.CI_RUNNER }}
       rls: true
-      image_artifact: e2e-image
+      prebuilt_image: true
 
   # Un unico check que resume los obligatorios (los jobs salteados por filtros de rutas cuentan como ok).
   ci-gate:
     name: CI gate
     if: always() && github.event.action != 'closed'
-    needs: [changes, docs-check, types-and-lint, db-tests, image, e2e, e2e-rls]
+    needs: [changes, docs-check, types-and-lint, db-tests, e2e, e2e-rls]
     # Cuesta segundos: va al mismo runner que el resto para no gastar minutos de GitHub.
     runs-on: ${{ vars.CI_RUNNER }}
     timeout-minutes: 5
@@ -228,24 +221,3 @@ jobs:
           case " $RESULTADOS " in
             *" failure "*|*" cancelled "*) echo "::error::hay jobs obligatorios en rojo o cancelados"; exit 1 ;;
           esac
-
-  # La imagen de los e2e pesa ~220 MB y la cuota de artefactos de la organizacion es chica: apenas la usaron `e2e` y
-  # `e2e-rls` se borra, sin esperar el vencimiento de 1 dia. Los reportes de los e2e quedan.
-  cleanup-image:
-    if: always() && needs.image.result == 'success'
-    needs: [image, e2e, e2e-rls]
-    runs-on: ${{ vars.CI_RUNNER }}
-    timeout-minutes: 5
-    permissions:
-      actions: write
-    steps:
-      - name: Borrar la imagen del run
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          RUN_ID: ${{ github.run_id }}
-        run: |
-          for id in $(gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts" --jq '.artifacts[] | select(.name == "e2e-image") | .id'); do
-            gh api -X DELETE "repos/$REPO/actions/artifacts/$id"
-            echo "borrado el artefacto $id"
-          done

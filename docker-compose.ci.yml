@@ -1,5 +1,5 @@
-# Override SOLO para CI (`_e2e.yml` con `image_artifact`): la app corre desde una imagen ya construida
-# (job `image` de `_e2e-image.yml`, cargada con `docker load`) en vez de construirla en cada job de e2e.
+# Override SOLO para CI (`_e2e.yml` con `prebuilt_image`): la app corre desde una imagen ya construida con el builder
+# persistente (`.github/actions/e2e-image`, cargada en el Docker del runner) en vez de construirla compose.
 #   COMPOSE_FILE=docker-compose.yml:docker-compose.ci.yml[:docker-compose.rls.yml] docker compose --env-file .env.docker up -d --wait app
 # `pull_policy: never`: si la imagen no esta cargada el comando FALLA, en vez de reconstruir en silencio.
 # `migrate` usa la imagen runner con el mismo comando que `docker/entrypoint.sh` (el CLI de Prisma y

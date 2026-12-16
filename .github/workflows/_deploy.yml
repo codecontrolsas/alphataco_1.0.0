@@ -17,6 +17,11 @@ on:
       # URL de `/api/mobile/v1/capabilities` de la instancia. Si viene, el deploy tambien actualiza el contenedor `api`
       # (misma imagen) y espera a que informe el commit desplegado. Vacia = instancia sin API movil.
       mobile_capabilities_url: { required: false, type: string, default: '' }
+      # true = la instancia tiene API movil en el MISMO dominio que `health_url` (path `/api/mobile`): si no viene
+      # `mobile_capabilities_url`, se arma a partir de `health_url`. Lo usa deploy-dev: antes le pasaba la URL de
+      # produccion y esperaba que la API de prod informara el commit de dev (nunca pasaba; deploy-dev en rojo con la
+      # web y la API de dev actualizadas).
+      mobile_api: { required: false, type: boolean, default: false }
     secrets:
       registry_password: { required: true }
       deploy_webhook: { required: true }
@@ -166,15 +171,19 @@ jobs:
       # version se comprueba con `serverSha` de `/capabilities`. Corre DESPUES de la app: si falla, la web ya esta
       # actualizada y el rollback (workflow `rollback`) vuelve a desplegar ambas.
       - name: Desplegar API móvil
-        if: ${{ inputs.mobile_capabilities_url != '' }}
+        if: ${{ inputs.mobile_capabilities_url != '' || inputs.mobile_api }}
         env:
           WEBHOOK: ${{ secrets.api_deploy_webhook }}
           CAPABILITIES_URL: ${{ inputs.mobile_capabilities_url }}
+          HEALTH_URL: ${{ inputs.health_url }}
           DEPLOY_SHA: ${{ inputs.expected_sha }}
         run: |
           if [ -z "$WEBHOOK" ]; then
-            echo "::error::Hay MOBILE_CAPABILITIES_URL pero falta el secret DOKPLOY_API_DEPLOY_WEBHOOK"; exit 1
+            echo "::error::La instancia tiene API movil pero falta el secret del webhook (DOKPLOY_API_DEPLOY_WEBHOOK / DOKPLOY_DEV_API_DEPLOY_WEBHOOK)"; exit 1
           fi
+          # Misma instancia que el health: la API movil vive en el mismo dominio, path /api/mobile.
+          [ -n "$CAPABILITIES_URL" ] || CAPABILITIES_URL="${HEALTH_URL%/api/health}/api/mobile/v1/capabilities"
+          echo "esperando la API movil en $CAPABILITIES_URL"
           payload="{\"head_commit\":{\"id\":\"$DEPLOY_SHA\",\"message\":\"Deploy API movil $DEPLOY_SHA\"}}"
           for i in $(seq 1 4); do
             curl -fsS -X POST "$WEBHOOK" -H 'Content-Type: application/json' -H 'x-github-event: push' -d "$payload" && break
