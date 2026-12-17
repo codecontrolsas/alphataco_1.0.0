@@ -30,6 +30,15 @@ import { enableAllModules, syncModuleCatalog } from './lib/module-control.ts';
 import { uuidV5 } from './lib/uuid-v5.ts';
 import { SYSTEM_ROLE_SLUGS, buildPermissionRows } from './seed/permission-rows.ts';
 
+/** Catalogo global `types_of_vehicles` (la app usa id 1 = Vehiculos). */
+const DEFAULT_VEHICLE_KINDS = [
+  { id: 1, name: 'Vehículos' },
+  { id: 2, name: 'Otros' },
+] as const;
+
+/** Catalogo global `industry_type` (selector de rubro en el alta y edicion de empresa). */
+const DEFAULT_INDUSTRY_TYPES = ['Petróleo y gas', 'Transporte', 'Construcción', 'Minería'] as const;
+
 /** Namespace fijo para derivar UUIDs v5 deterministicos en este seed. No cambiar entre corridas. */
 const SEED_NAMESPACE = 'b6f5a6b0-6b42-4f7e-9a9d-2b8a9d9c9c10';
 
@@ -158,6 +167,25 @@ async function main(): Promise<void> {
         update: {},
         create: { company_id: company.id, name: unit.name, abbreviation: unit.abbreviation },
       });
+    }
+
+    // 2d. Tipos de equipo — catalogo GLOBAL. Sin estas filas el alta de equipos no ofrece nada en
+    //     "Tipo de equipo" (la app trabaja con id 1). Mismos ids y nombres que la migracion
+    //     20261217120000_seed_types_of_vehicles. `update: {}` para no pisar lo que ya exista.
+    for (const kind of DEFAULT_VEHICLE_KINDS) {
+      await prisma.types_of_vehicles.upsert({
+        where: { id: BigInt(kind.id) },
+        update: {},
+        create: { id: BigInt(kind.id), name: kind.name, is_active: true },
+      });
+    }
+
+    // 2e. Rubros — catalogo GLOBAL sin pantalla de carga. Mismos nombres que la migracion
+    //     20261217130000_seed_industry_types; por nombre para no duplicar lo que ya exista.
+    //     Sin setval: en el arranque el seed puede correr con el rol de la app, que no toca las
+    //     secuencias de las tablas publicas; las migraciones (como owner) ya las ajustan.
+    for (const name of DEFAULT_INDUSTRY_TYPES) {
+      await prisma.industry_type.upsert({ where: { name }, update: {}, create: { name, is_active: true } });
     }
 
     // 3. Catalogo de permisos — GLOBAL, no depende de la empresa creada arriba.
