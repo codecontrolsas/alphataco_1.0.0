@@ -30,6 +30,12 @@ import { enableAllModules, syncModuleCatalog } from './lib/module-control.ts';
 import { uuidV5 } from './lib/uuid-v5.ts';
 import { SYSTEM_ROLE_SLUGS, buildPermissionRows } from './seed/permission-rows.ts';
 
+/** Catalogo global `types_of_vehicles` (la app usa id 1 = Vehiculos). */
+const DEFAULT_VEHICLE_KINDS = [
+  { id: 1, name: 'Vehículos' },
+  { id: 2, name: 'Otros' },
+] as const;
+
 /** Namespace fijo para derivar UUIDs v5 deterministicos en este seed. No cambiar entre corridas. */
 const SEED_NAMESPACE = 'b6f5a6b0-6b42-4f7e-9a9d-2b8a9d9c9c10';
 
@@ -159,6 +165,18 @@ async function main(): Promise<void> {
         create: { company_id: company.id, name: unit.name, abbreviation: unit.abbreviation },
       });
     }
+
+    // 2d. Tipos de equipo — catalogo GLOBAL. Sin estas filas el alta de equipos no ofrece nada en
+    //     "Tipo de equipo" (la app trabaja con id 1). Mismos ids y nombres que la migracion
+    //     20261217120000_seed_types_of_vehicles. `update: {}` para no pisar lo que ya exista.
+    for (const kind of DEFAULT_VEHICLE_KINDS) {
+      await prisma.types_of_vehicles.upsert({
+        where: { id: BigInt(kind.id) },
+        update: {},
+        create: { id: BigInt(kind.id), name: kind.name, is_active: true },
+      });
+    }
+    await prisma.$executeRaw`SELECT setval(pg_get_serial_sequence('public.types_of_vehicles', 'id'), GREATEST((SELECT COALESCE(MAX(id), 1) FROM public.types_of_vehicles), 1))`;
 
     // 3. Catalogo de permisos — GLOBAL, no depende de la empresa creada arriba.
     const actionNames = Object.fromEntries(Object.values(ACTIONS).map((a) => [a.slug, a.name]));
