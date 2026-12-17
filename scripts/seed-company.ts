@@ -36,6 +36,9 @@ const DEFAULT_VEHICLE_KINDS = [
   { id: 2, name: 'Otros' },
 ] as const;
 
+/** Catalogo global `industry_type` (selector de rubro en el alta y edicion de empresa). */
+const DEFAULT_INDUSTRY_TYPES = ['Petróleo y gas', 'Transporte', 'Construcción', 'Minería'] as const;
+
 /** Namespace fijo para derivar UUIDs v5 deterministicos en este seed. No cambiar entre corridas. */
 const SEED_NAMESPACE = 'b6f5a6b0-6b42-4f7e-9a9d-2b8a9d9c9c10';
 
@@ -177,6 +180,13 @@ async function main(): Promise<void> {
       });
     }
     await prisma.$executeRaw`SELECT setval(pg_get_serial_sequence('public.types_of_vehicles', 'id'), GREATEST((SELECT COALESCE(MAX(id), 1) FROM public.types_of_vehicles), 1))`;
+
+    // 2e. Rubros — catalogo GLOBAL sin pantalla de carga. Mismos nombres que la migracion
+    //     20261217130000_seed_industry_types; por nombre para no duplicar lo que ya exista.
+    await prisma.$executeRaw`SELECT setval(pg_get_serial_sequence('public.industry_type', 'id'), GREATEST((SELECT COALESCE(MAX(id), 1) FROM public.industry_type), 1))`;
+    for (const name of DEFAULT_INDUSTRY_TYPES) {
+      await prisma.industry_type.upsert({ where: { name }, update: {}, create: { name, is_active: true } });
+    }
 
     // 3. Catalogo de permisos — GLOBAL, no depende de la empresa creada arriba.
     const actionNames = Object.fromEntries(Object.values(ACTIONS).map((a) => [a.slug, a.name]));
