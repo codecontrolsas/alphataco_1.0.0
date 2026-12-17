@@ -179,11 +179,11 @@ async function main(): Promise<void> {
         create: { id: BigInt(kind.id), name: kind.name, is_active: true },
       });
     }
-    await prisma.$executeRaw`SELECT setval(pg_get_serial_sequence('public.types_of_vehicles', 'id'), GREATEST((SELECT COALESCE(MAX(id), 1) FROM public.types_of_vehicles), 1))`;
 
     // 2e. Rubros — catalogo GLOBAL sin pantalla de carga. Mismos nombres que la migracion
     //     20261217130000_seed_industry_types; por nombre para no duplicar lo que ya exista.
-    await prisma.$executeRaw`SELECT setval(pg_get_serial_sequence('public.industry_type', 'id'), GREATEST((SELECT COALESCE(MAX(id), 1) FROM public.industry_type), 1))`;
+    //     Sin setval: en el arranque el seed puede correr con el rol de la app, que no toca las
+    //     secuencias de las tablas publicas; las migraciones (como owner) ya las ajustan.
     for (const name of DEFAULT_INDUSTRY_TYPES) {
       await prisma.industry_type.upsert({ where: { name }, update: {}, create: { name, is_active: true } });
     }
