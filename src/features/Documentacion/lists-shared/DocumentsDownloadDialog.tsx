@@ -94,7 +94,7 @@ export function DocumentsDownloadDialog<Row extends DownloadableDocumentRow>({
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
         <Button size="sm" variant="outline">
-          <Download className="h-4 w-4 mr-2" />
+          <Download className="h-4 w-4" />
           {triggerLabel}
         </Button>
       </AlertDialogTrigger>

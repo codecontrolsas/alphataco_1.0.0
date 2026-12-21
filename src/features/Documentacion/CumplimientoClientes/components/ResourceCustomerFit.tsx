@@ -21,7 +21,7 @@ export async function ResourceCustomerFit({ kind, resourceId }: { kind: FitResou
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1 text-sm">
         <span className="text-muted-foreground">Por cliente:</span>
         {fits.map((f) => (
-          <span key={f.customerId} className="inline-flex items-center gap-1.5">
+          <span key={f.customerId} className="inline-flex max-w-full flex-wrap items-center gap-1.5">
             <span className="max-w-48 truncate">{f.name}</span>
             <FitCellDetail cell={f.cell} typeNames={typeNames} label={f.name} />
           </span>

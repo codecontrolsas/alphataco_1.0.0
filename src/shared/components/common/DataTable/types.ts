@@ -195,6 +195,11 @@ export interface DataTableProps<TData, TValue = unknown> {
    * con scroll horizontal. Opt-in: asume que la 1.ª columna es el selector y la 2.ª la identidad de la fila.
    */
   mobileCards?: boolean;
+  /**
+   * La tabla no lleva alto máximo ni scroll vertical propio (crece con la página); queda solo el scroll
+   * horizontal. Para listas embebidas en una ficha. Opt-in: el encabezado deja de quedar fijo.
+   */
+  pageScroll?: boolean;
   /** Tamaños de página disponibles */
   pageSizeOptions?: number[];
   /** Componente de acciones para el toolbar */

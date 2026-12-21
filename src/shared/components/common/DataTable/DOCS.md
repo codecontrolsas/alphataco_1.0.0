@@ -489,6 +489,7 @@ export default async function Page({ searchParams }: Props) {
 | `queryKey`                | `readonly unknown[]`                 | `undefined`                       | Query key base para React Query (client-side mode)                      |
 | `onStateChange`           | `(params) => void`                   | `undefined`                       | Callback cuando filtros/paginación cambian (para facets reactivos)      |
 | `inMemory`                | `boolean`                            | `false`                           | Opt-in: ordena, filtra y pagina el dataset completo en el cliente       |
+| `pageScroll`              | `boolean`                            | `false`                           | Opt-in: sin alto máximo ni scroll vertical propio (encabezado no fijo)  |
 
 ---
 
