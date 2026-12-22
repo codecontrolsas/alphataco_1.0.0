@@ -2,7 +2,7 @@
 title: Ficha del vehículo
 summary: Todo lo que se ve y se hace dentro de un vehículo: datos, asignación a clientes y centro de costo, documentos, QR, historial de mantenimiento, checklists y cubiertas.
 keywords: ficha, vehículo, detalle, editar, dominio, asignación, contratistas, clientes, centro de costo, sector, qr, historial de mantenimiento, checklist, cubiertas, gomería, en preparación, operativo
-updated: 2026-10-08
+updated: 2026-12-22
 ---
 
 La ficha reúne toda la información de un vehículo: sus datos, a qué clientes y centro de costo está asignado, sus documentos, su código QR, lo que pasó por el taller, los checklists que se le hicieron y la configuración de sus cubiertas. Se abre haciendo clic en el **Dominio**, el **N° Interno** o **Ver** desde el <GuideLink to="equipos-listado">listado de equipos</GuideLink>, o desde cualquier tabla que muestre el equipo como enlace.
@@ -23,12 +23,8 @@ Arriba de todo ves:
 Todo vehículo nuevo nace **En preparación**. Mientras esté así, en lugar del distintivo de condición aparece un selector.
 
 <Steps>
-<Step title="Abrí el selector de condición">
-Debajo del dominio, hacé clic en **En preparación**.
-</Step>
-<Step title="Elegí Operativo">
-Seleccioná **Operativo**. Vas a ver **Equipo actualizado a Operativo**.
-</Step>
+  <Step title="Abrí el selector de condición">Debajo del dominio, hacé clic en **En preparación**.</Step>
+  <Step title="Elegí Operativo">Seleccioná **Operativo**. Vas a ver **Equipo actualizado a Operativo**.</Step>
 </Steps>
 
 Es el **único** cambio de condición que se hace desde la ficha. El resto lo maneja Mantenimiento: el ingreso al taller lo pasa a **No operativo** y el cierre de la orden lo devuelve a **Operativo**. Ver <GuideLink to="equipos-listado">Listado de equipos</GuideLink> para el detalle de cada condición.
@@ -38,28 +34,30 @@ Es el **único** cambio de condición que se hace desde la ficha. El resto lo ma
 La ficha se abre en modo lectura. Para modificarla:
 
 <Steps>
-<Step title="Entrá en modo edición">
-Hacé clic en **Editar**. Los campos de **Datos Básicos** y **Asignación** se habilitan.
-</Step>
-<Step title="Hacé los cambios">
-Las validaciones son las mismas que en el alta (dominio según el año, chasis, campos obligatorios, certificación). Si una pestaña tiene errores, muestra un punto rojo.
-</Step>
-<Step title="Guardá o cancelá">
-**Guardar cambios** confirma (**Equipo actualizado correctamente**). **Cancelar** descarta lo que cambiaste y vuelve al modo lectura.
-</Step>
+  <Step title="Entrá en modo edición">
+    Hacé clic en **Editar**. Los campos de **Datos Básicos** y **Asignación** se habilitan.
+  </Step>
+  <Step title="Hacé los cambios">
+    Las validaciones son las mismas que en el alta (dominio según el año, chasis, campos obligatorios, certificación).
+    Si una pestaña tiene errores, muestra un punto rojo.
+  </Step>
+  <Step title="Guardá o cancelá">
+    **Guardar cambios** confirma (**Equipo actualizado correctamente**). **Cancelar** descarta lo que cambiaste y vuelve
+    al modo lectura.
+  </Step>
 </Steps>
 
 ## Las pestañas de la ficha
 
-| Pestaña | Qué tiene |
-|---|---|
-| **Datos Básicos** | Tipo de equipo, marca, modelo, año, motor, tipo y subtipo, chasis, dominio, kilometraje, horómetro, contrato y propietario, certificación, valor y número interno. |
-| **Asignación** | Centro de costo, tipo de costo, sector y clientes a los que está afectado. |
-| **Documentos** | Los documentos que se le exigen, permanentes y mensuales. |
-| **QR** | El código QR del vehículo para pegar en la unidad. |
-| **Historial de Mantenimiento** | Las órdenes de mantenimiento y las solicitudes rechazadas. |
-| **Checklist** | Todos los checklists completados para este vehículo. |
-| **Cubiertas** | La configuración de ejes y cubiertas y las órdenes de gomería. |
+| Pestaña                        | Qué tiene                                                                                                                                                          |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Datos Básicos**              | Tipo de equipo, marca, modelo, año, motor, tipo y subtipo, chasis, dominio, kilometraje, horómetro, contrato y propietario, certificación, valor y número interno. |
+| **Asignación**                 | Centro de costo, tipo de costo, sector y clientes a los que está afectado.                                                                                         |
+| **Documentos**                 | Los documentos que se le exigen, permanentes y mensuales.                                                                                                          |
+| **QR**                         | El código QR del vehículo para pegar en la unidad.                                                                                                                 |
+| **Historial de Mantenimiento** | Las órdenes de mantenimiento y las solicitudes rechazadas.                                                                                                         |
+| **Checklist**                  | Todos los checklists completados para este vehículo.                                                                                                               |
+| **Cubiertas**                  | La configuración de ejes y cubiertas y las órdenes de gomería.                                                                                                     |
 
 Cada pestaña se muestra solo si tenés permiso para verla. **Documentos**, **Historial de Mantenimiento**, **Checklist** y **Cubiertas** se habilitan recién cuando el vehículo ya está guardado.
 
@@ -76,7 +74,18 @@ Al guardar, el sistema agrega y quita solo los clientes que cambiaste: los que d
 
 ### Documentos
 
-Muestra los documentos del vehículo en dos subpestañas, **Documentos Permanentes** y **Documentos Mensuales**, con las mismas columnas y acciones que en Documentación (incluido **Subir documento** en los pendientes y **Ver documento** en los cargados). A diferencia de las tablas generales, acá también aparecen los documentos que **ya no aplican** al vehículo, marcados **Ya no aplica**, como historial. Ver <GuideLink to="documentos-de-equipos">Documentos de equipos</GuideLink>.
+Muestra los documentos del vehículo en tres vistas: **Por bloques**, **Permanentes** y **Mensuales**.
+
+**Por bloques** es la vista con la que abre. Un anillo muestra qué porcentaje de los documentos obligatorios está al día, y debajo los documentos aparecen agrupados: **Identidad y alta**, **Seguros**, **Habilitaciones técnicas**, **Previsional e impositivo**, **Seguridad, higiene y salud** y **Otros**. Cada bloque dice cuántos tiene al día.
+
+- **Al día** es aprobado y vigente. Un documento **En revisión** todavía no cuenta (solo pasa si la empresa usa el <GuideLink to="control-documental-por-cliente">control documental por cliente</GuideLink>).
+- Los botones de estado (**Faltantes**, **Vencidos**, **En revisión**…) filtran la lista. También podés buscar por nombre.
+- De los documentos mensuales se cuenta el período actual. Los anteriores están en la vista **Mensuales**.
+- Los opcionales y los que **ya no aplican** quedan abajo, en **Otros documentos**, y no cuentan para el porcentaje.
+
+El mismo anillo y el mismo conteo se ven en el encabezado de la ficha. El bloque de cada documento se elige en <GuideLink to="tipos-de-documento">Tipos de documento</GuideLink>.
+
+**Permanentes** y **Mensuales** muestran la tabla completa, con las mismas columnas y acciones que en Documentación (incluido **Subir documento** en los pendientes y **Ver documento** en los cargados). A diferencia de las tablas generales, acá también aparecen los documentos que **ya no aplican** al vehículo, marcados **Ya no aplica**, como historial. Ver <GuideLink to="documentos-de-equipos">Documentos de equipos</GuideLink>.
 
 ### QR
 
@@ -85,7 +94,7 @@ Muestra el código QR del vehículo con tres botones: **Descargar** (imagen), **
 El QR abre la página de acceso de campo de ese equipo: quien lo escanea con el celular inicia sesión y llega al panel del vehículo, desde donde puede completar checklists, pedir mantenimiento o registrar servicios de gomería sin entrar al sistema completo. Ver <GuideLink to="qr-del-equipo">QR del equipo</GuideLink>.
 
 <Callout type="tip" title="Un QR por unidad">
-Imprimí el QR y pegalo en un lugar visible de la unidad. El código identifica a ese vehículo: no lo cambies de equipo.
+  Imprimí el QR y pegalo en un lugar visible de la unidad. El código identifica a ese vehículo: no lo cambies de equipo.
 </Callout>
 
 ### Historial de Mantenimiento
@@ -124,21 +133,23 @@ Ver <GuideLink to="gomeria">Gomería</GuideLink>.
 
 ## Permisos
 
-| Acción | Permiso |
-|---|---|
-| Abrir la ficha | **Ver** en Detalle de Equipo |
-| **Editar**, pasar a **Operativo**, dar de baja o reactivar | **Editar** en Detalle de Equipo |
-| Pestañas **Datos Básicos**, **Asignación**, **QR**, **Historial de Mantenimiento**, **Checklist** | **Ver** en cada una (subpestañas de Detalle de Equipo) |
-| Pestaña **Cubiertas** | **Ver** en Cubiertas; **Editar** en Cubiertas para cambiar la configuración |
-| Pestaña **Documentos** | **Ver** en Documentación → Documentos de Equipos |
-| Subir documentos desde la ficha | **Editar** en la subpestaña de Permanentes o Mensuales de Documentos de Equipos (o **Subir privados** si el tipo es privado) |
+| Acción                                                                                            | Permiso                                                                                                                      |
+| ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Abrir la ficha                                                                                    | **Ver** en Detalle de Equipo                                                                                                 |
+| **Editar**, pasar a **Operativo**, dar de baja o reactivar                                        | **Editar** en Detalle de Equipo                                                                                              |
+| Pestañas **Datos Básicos**, **Asignación**, **QR**, **Historial de Mantenimiento**, **Checklist** | **Ver** en cada una (subpestañas de Detalle de Equipo)                                                                       |
+| Pestaña **Cubiertas**                                                                             | **Ver** en Cubiertas; **Editar** en Cubiertas para cambiar la configuración                                                  |
+| Pestaña **Documentos**                                                                            | **Ver** en Documentación → Documentos de Equipos                                                                             |
+| Subir documentos desde la ficha                                                                   | **Editar** en la subpestaña de Permanentes o Mensuales de Documentos de Equipos (o **Subir privados** si el tipo es privado) |
 
 ## Problemas frecuentes
 
 <Callout type="warning" title="Las pestañas aparecen deshabilitadas">
-En un vehículo que todavía no guardaste, **Documentos**, **Historial de Mantenimiento**, **Checklist** y **Cubiertas** están deshabilitadas. Guardalo primero.
+  En un vehículo que todavía no guardaste, **Documentos**, **Historial de Mantenimiento**, **Checklist** y **Cubiertas**
+  están deshabilitadas. Guardalo primero.
 </Callout>
 
 <Callout type="warning" title="El dominio ya pertenece a otro equipo">
-Si al guardar ves que el dominio ya pertenece a otro equipo, es porque hay otro vehículo activo con esa patente. Buscalo en el listado antes de crear uno nuevo.
+  Si al guardar ves que el dominio ya pertenece a otro equipo, es porque hay otro vehículo activo con esa patente.
+  Buscalo en el listado antes de crear uno nuevo.
 </Callout>

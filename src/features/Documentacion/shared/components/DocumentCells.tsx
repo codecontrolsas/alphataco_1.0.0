@@ -272,12 +272,13 @@ export function DocumentRowActions({
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                {/* El formulario de subida no trae título propio: sin esto el diálogo no tiene nombre accesible. */}
-                <AlertDialogTitle className="sr-only">Subir {label}</AlertDialogTitle>
+                <AlertDialogTitle>Subir {label}</AlertDialogTitle>
                 <AlertDialogDescription className="sr-only">
                   Elegí el archivo y completá los datos del documento.
                 </AlertDialogDescription>
-                <div className="max-h-[90vh] overflow-y-auto">{upload.render(() => setUploadOpen(false))}</div>
+                <div className="max-h-[80dvh] w-full overflow-y-auto text-left">
+                  {upload.render(() => setUploadOpen(false))}
+                </div>
               </AlertDialogHeader>
             </AlertDialogContent>
           </AlertDialog>

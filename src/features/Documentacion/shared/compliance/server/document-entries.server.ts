@@ -2,6 +2,7 @@ import 'server-only';
 
 import { prisma } from '@/shared/lib/prisma';
 import { cache } from 'react';
+import { toDocumentCategory, type DocumentCategory } from '../../lib/document-categories';
 import { typeAppliesTo } from '../applicability';
 import { arCurrentPeriod, arToday, normalizePeriod } from '../dates';
 import { deriveState, evaluateResource } from '../evaluation';
@@ -32,6 +33,8 @@ export interface DocumentEntry {
   resourceId: string;
   typeId: string;
   typeName: string;
+  /** Bloque del legajo al que pertenece el tipo. */
+  category: DocumentCategory;
   type: ComplianceType;
   state: DocumentRowState;
   /** Fila sintética: el tipo es obligatorio y no hay documento. */
@@ -101,7 +104,7 @@ const loadSharedDataset = cache(
     companyId: string,
     kind: ComplianceKind,
     resourceId: string | undefined
-  ): Promise<[ComplianceDataset, Array<{ id: string; name: string }>]> =>
+  ): Promise<[ComplianceDataset, Array<{ id: string; name: string; category: string }>]> =>
     Promise.all([
       loadComplianceDataset(prisma, {
         companyId,
@@ -111,7 +114,7 @@ const loadSharedDataset = cache(
       }),
       prisma.document_types.findMany({
         where: { applies: kind, company_id: companyId },
-        select: { id: true, name: true },
+        select: { id: true, name: true, category: true },
       }),
     ])
 );
@@ -127,6 +130,7 @@ async function loadEntries(params: LoadParams): Promise<LoadedDocumentEntries> {
   const [dataset, typeNames] = await loadSharedDataset(companyId, kind, resourceId);
 
   const nameById = new Map(typeNames.map((t) => [t.id, t.name]));
+  const categoryById = new Map(typeNames.map((t) => [t.id, toDocumentCategory(t.category)]));
   const typeById = new Map(dataset.types.map((t) => [t.id, t]));
   const visibleType = (type: ComplianceType | undefined): type is ComplianceType =>
     Boolean(type) && type!.monthly === monthly && (canViewPrivate || !type!.isPrivate);
@@ -148,6 +152,7 @@ async function loadEntries(params: LoadParams): Promise<LoadedDocumentEntries> {
       resourceId: resource.id,
       typeId: type.id,
       typeName: nameById.get(type.id) ?? '',
+      category: categoryById.get(type.id) ?? 'other',
       type,
       state,
       isMissing,

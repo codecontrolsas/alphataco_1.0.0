@@ -118,11 +118,11 @@ Con **Documento Multirecurso** (en Documentos de Empleados o de Equipos) se sube
 
 Cada empleado y cada equipo tiene un estado de documentación, visible en la columna **Estado** de los listados de <GuideLink to="empleados-listado">empleados</GuideLink> y <GuideLink to="equipos-listado">equipos</GuideLink>. Se calcula mirando **todos sus documentos vigentes** (los archivados como "Ya no aplica" no cuentan):
 
-| Estado                       | Cuándo                                                                     |
-| ---------------------------- | -------------------------------------------------------------------------- |
-| **Completo con doc vencida** | Alguno de sus documentos está en estado **Vencido**.                       |
-| **Completo**                 | Todos sus documentos están cargados y vigentes.                            |
-| **Incompleto**               | Cualquier otro caso: hay algún **Pendiente** o **Rechazado**, por ejemplo. |
+| Estado                       | Cuándo                                                                |
+| ---------------------------- | --------------------------------------------------------------------- |
+| **Completo con doc vencida** | Alguno de sus documentos está en estado **Vencido**.                  |
+| **Completo**                 | Todos sus documentos obligatorios están aprobados y vigentes.         |
+| **Incompleto**               | Hay algún obligatorio **Pendiente**, **Rechazado** o **En revisión**. |
 
 Se recalcula solo cada vez que se sube, renueva, reemplaza o elimina un documento, cada vez que se edita el recurso y cada vez que se activa, desactiva o elimina un tipo.
 

@@ -1,6 +1,7 @@
 import { document_applies } from '@/generated/prisma/enums';
 import { z } from 'zod';
 import { parseDocumentConditions } from '../../shared/compliance/applicability';
+import { DOCUMENT_CATEGORIES } from '../../shared/lib/document-categories';
 import { EQUIPMENT_TYPE_VALUES } from '../config/equipmentTypes';
 
 /**
@@ -56,6 +57,8 @@ const baseShape = {
   down_document: z.boolean().optional(),
   /** Ticket 505: habilita el tipo en el checklist de documentos de un candidato */
   available_for_pre_file: z.boolean().optional(),
+  /** Bloque del legajo (ticket 968). */
+  category: z.enum(DOCUMENT_CATEGORIES).optional(),
 };
 
 export const createDocumentTypeSchema = z
@@ -80,6 +83,7 @@ export const updateDocumentTypeSchema = z
     private: baseShape.private,
     down_document: baseShape.down_document,
     available_for_pre_file: baseShape.available_for_pre_file,
+    category: baseShape.category,
     name: nameSchema.optional(),
     applies: appliesSchema.optional(),
     equipment_type: equipmentTypeSchema.optional(),

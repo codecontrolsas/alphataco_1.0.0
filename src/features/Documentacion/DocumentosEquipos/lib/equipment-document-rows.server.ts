@@ -79,6 +79,7 @@ function toEquipmentDocumentRow(entry: DocumentEntry, vehicle: VehicleDisplay) {
       explired: entry.type.hasExpiry,
       is_it_montlhy: entry.type.monthly,
       private: entry.type.isPrivate,
+      category: entry.category,
     },
     /** Último movimiento del documento (sólo se completa para la página que se muestra). */
     documents_equipment_logs: [] as Array<{ updated_at: Date }>,

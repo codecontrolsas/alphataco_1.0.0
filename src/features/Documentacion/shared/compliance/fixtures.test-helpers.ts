@@ -38,7 +38,7 @@ export function makeDoc(overrides: Partial<ComplianceDoc> = {}): ComplianceDoc {
   return {
     id: `d${seq}`,
     typeId: 't1',
-    storedState: 'presentado',
+    storedState: 'aprobado',
     uploadState: 'presentado',
     validityDay: null,
     period: null,

@@ -45,6 +45,7 @@ export async function seedCustomerCompliance(ctx: Ctx, employees: DemoEmployee[]
       is_it_montlhy: false,
       private: false,
       down_document: false,
+      category: 'safety',
       conditions: [
         {
           filter_column: 'contractor_id',

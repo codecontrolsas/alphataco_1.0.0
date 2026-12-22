@@ -5,6 +5,7 @@
  * Los tipos de documento van ANTES que empleados y vehiculos: los triggers de alta de cada
  * recurso generan sus documentos pendientes segun los tipos obligatorios que existan.
  */
+import { suggestDocumentCategory } from '../../../src/features/Documentacion/shared/lib/document-categories.ts';
 import {
   APTITUDES,
   BRANDS,
@@ -266,6 +267,7 @@ export async function seedCatalogs(ctx: Ctx): Promise<void> {
       down_document: false,
       has_policy_number: d.policy ?? false,
       available_for_pre_file: d.preFile ?? false,
+      category: suggestDocumentCategory(d.name),
     })),
   });
 

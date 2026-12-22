@@ -132,6 +132,6 @@ export interface ResourceEvaluation {
   notApplicable: ComplianceDoc[];
   status: ComplianceStatus;
   mandatoryTotal: number;
-  /** Obligatorios cargados (presentado o aprobado). */
+  /** Obligatorios al día: aprobados y vigentes. */
   mandatoryOk: number;
 }

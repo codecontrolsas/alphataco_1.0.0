@@ -1,5 +1,6 @@
 import { document_applies } from '@/generated/prisma/enums';
 import { z } from 'zod';
+import { DOCUMENT_CATEGORIES } from '../../shared/lib/document-categories';
 
 /** Schema del formulario del modal de tipos de documento (validación de cliente; el servidor valida con `document-type.schema.ts`). */
 export const documentTypeFormSchema = z.object({
@@ -15,6 +16,8 @@ export const documentTypeFormSchema = z.object({
   available_for_pre_file: z.boolean(),
   multiresource: z.boolean(),
   has_policy_number: z.boolean(),
+  /** Bloque del legajo. Vacío = se sugiere por el nombre. */
+  category: z.enum(DOCUMENT_CATEGORIES).nullable(),
   description: z.string().optional(),
 });
 

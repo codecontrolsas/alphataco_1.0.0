@@ -2,7 +2,7 @@
 title: Ficha del empleado
 summary: El legajo completo de cada empleado: datos personales, de contacto y laborales, documentación, diagramas, indumentaria, y cómo darlo de baja o reactivarlo.
 keywords: ficha, legajo, empleado, alta, editar, baja, reactivar, documentación, afectación, contratistas, aptitudes, indumentaria, puesto
-updated: 2026-10-08
+updated: 2026-12-22
 ---
 
 La ficha del empleado es su legajo digital. Reúne en un solo lugar sus datos, la documentación que se le exige, sus diagramas de trabajo y las entregas de indumentaria. Desde acá se da de alta a un empleado nuevo, se corrigen sus datos y se lo da de baja o se lo reactiva.
@@ -121,7 +121,18 @@ Al final se recalcula su estado de documentación (**Completo**, **Incompleto**�
 
 ## Documentación
 
-Muestra los documentos que se le exigen al empleado, en dos solapas: **Documentos Permanentes** y **Documentos Mensuales**.
+Muestra los documentos que se le exigen al empleado, en tres vistas: **Por bloques**, **Permanentes** y **Mensuales**.
+
+**Por bloques** es la vista con la que abre. Un anillo muestra qué porcentaje de los documentos obligatorios está al día, y debajo los documentos aparecen agrupados: **Identidad y alta**, **Seguros**, **Habilitaciones técnicas**, **Previsional e impositivo**, **Seguridad, higiene y salud** y **Otros**. Cada bloque dice cuántos tiene al día.
+
+- **Al día** es aprobado y vigente. Un documento **En revisión** todavía no cuenta (solo pasa si la empresa usa el <GuideLink to="control-documental-por-cliente">control documental por cliente</GuideLink>).
+- Los botones de estado (**Faltantes**, **Vencidos**, **En revisión**…) filtran la lista. También podés buscar por nombre.
+- De los documentos mensuales se cuenta el período actual. Los anteriores están en la vista **Mensuales**.
+- Los opcionales y los que **ya no aplican** quedan abajo, en **Otros documentos**, y no cuentan para el porcentaje.
+
+El mismo anillo y el mismo conteo se ven en el encabezado de la ficha. El bloque de cada documento se elige en <GuideLink to="tipos-de-documento">Tipos de documento</GuideLink>.
+
+**Permanentes** y **Mensuales** muestran la tabla completa:
 
 | Columna               | Qué muestra                                                                                                                                            |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -133,7 +144,7 @@ Muestra los documentos que se le exigen al empleado, en dos solapas: **Documento
 | **Subido el**         | Fecha de carga.                                                                                                                                        |
 | **Motivo de rechazo** | Si fue rechazado, por qué.                                                                                                                             |
 
-En **Documentos Mensuales** se suman **Afectado a** y **Período**.
+En **Mensuales** se suman **Afectado a** y **Período**.
 
 - En las filas **Pendiente**, el botón **Subir documento** abre el formulario de carga de ese documento.
 - En las demás, **Ver documento** abre el detalle del documento, donde se lo puede revisar, aprobar, rechazar o reemplazar (ver <GuideLink to="detalle-de-documento">Detalle de documento</GuideLink>).

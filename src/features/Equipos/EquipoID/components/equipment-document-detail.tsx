@@ -2,6 +2,8 @@ import { MonthlyEquipmentDocumentsList } from '@/features/Documentacion/Document
 import { MonthlyEquipmentDocumentsSkeleton } from '@/features/Documentacion/DocumentosEquipos/Mensuales/fallback/MonthlyEquipmentDocumentsSkeleton';
 import { EquipmentPermanentDocumentsList } from '@/features/Documentacion/DocumentosEquipos/Permanentes/EquipmentPermanentDocumentsList';
 import { EquipmentPermanentDocumentsSkeleton } from '@/features/Documentacion/DocumentosEquipos/Permanentes/fallback/EquipmentPermanentDocumentsSkeleton';
+import { DocumentDossier } from '@/features/Documentacion/shared/components/dossier/DocumentDossier';
+import { DocumentDossierSkeleton } from '@/features/Documentacion/shared/components/dossier/DocumentDossierSkeleton';
 import { getUserPermissionsMapServer } from '@/features/Permissions/actions/permissions.server';
 import { ViewManagerServer } from '@/features/TabsManager/ViewManagerServer';
 import { Suspense } from 'react';
@@ -12,7 +14,7 @@ interface EquipmentDocumentDetailProps {
 }
 
 /**
- * Documentación del equipo dentro de su ficha: permanentes o mensuales (`?subtab=`), sin perder la
+ * Documentación del equipo dentro de su ficha: por bloques, permanentes o mensuales (`?subtab=`), sin perder la
  * ficha ni la sección (`action`, `id`, `type`, `tab`) al cambiar de vista.
  */
 export async function EquipmentDocumentDetail({ equipmentId, searchParams }: EquipmentDocumentDetailProps) {
@@ -22,11 +24,25 @@ export async function EquipmentDocumentDetail({ equipmentId, searchParams }: Equ
     <ViewManagerServer
       paramName="subtab"
       searchParams={searchParams}
-      defaultView="permanentes"
+      defaultView="bloques"
       permissions={permissions}
       preserveParams={['action', 'id', 'type', 'tab']}
       ariaLabel="Tipo de documentación"
       views={[
+        {
+          value: 'bloques',
+          label: 'Por bloques',
+          description: 'Qué tan completo está el legajo',
+          visibleWhenAny: [
+            { moduleSlug: 'documentacion', tabSlug: 'docs-equipos-permanentes' },
+            { moduleSlug: 'documentacion', tabSlug: 'docs-equipos-mensuales' },
+          ],
+          content: (
+            <Suspense fallback={<DocumentDossierSkeleton />}>
+              <DocumentDossier kind="Equipos" resourceId={equipmentId} />
+            </Suspense>
+          ),
+        },
         {
           value: 'permanentes',
           label: 'Permanentes',

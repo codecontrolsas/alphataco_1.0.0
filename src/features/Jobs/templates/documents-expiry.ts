@@ -76,6 +76,7 @@ function urlEmployeeDetailDocs(employeeId: string, documentTypeId: string): stri
     action: 'view',
     employee_id: employeeId,
     tab: 'documents',
+    subtab: 'permanentes',
     [`${RECORD_TABLE_IDS.employeePermanent}__${COL_DT_EMP}`]: documentTypeId,
   });
   return `${appUrl()}/dashboard/employee/action?${params.toString()}`;
@@ -86,6 +87,7 @@ function urlEquipmentDetailDocs(vehicleId: string, documentTypeId: string): stri
     action: 'view',
     id: vehicleId,
     tab: 'documents',
+    subtab: 'permanentes',
     [`${RECORD_TABLE_IDS.equipmentPermanent}__${COL_DT_EQ}`]: documentTypeId,
   });
   return `${appUrl()}/dashboard/equipment/action?${params.toString()}`;

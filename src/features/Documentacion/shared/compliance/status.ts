@@ -1,16 +1,18 @@
 import type { ComplianceStatus, StatusTypeValue } from './types';
 
 /**
- * Agregado de un recurso. Prioridad: algún faltante o rechazado → INCOMPLETO; si no, algún
+ * Agregado de un recurso. Prioridad: algún faltante, rechazado o en revisión → INCOMPLETO; si no, algún
  * vencido → VENCIDO; si no COMPLETO. Sin obligatorios → SIN_REQUISITOS.
  */
 export function aggregateStatus(counts: {
   mandatoryTotal: number;
   missingOrRejected: number;
+  /** Cargados que algún cliente todavía no aprobó (solo con control documental): todavía no alcanza. */
+  inReview: number;
   expired: number;
 }): ComplianceStatus {
   if (counts.mandatoryTotal === 0) return 'SIN_REQUISITOS';
-  if (counts.missingOrRejected > 0) return 'INCOMPLETO';
+  if (counts.missingOrRejected + counts.inReview > 0) return 'INCOMPLETO';
   if (counts.expired > 0) return 'VENCIDO';
   return 'COMPLETO';
 }
