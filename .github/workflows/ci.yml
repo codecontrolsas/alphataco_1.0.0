@@ -4,7 +4,8 @@ on:
     branches: [dev, main]
     # `closed` no corre nada: solo entra en el grupo de concurrencia del PR y asi cancela el run que estaba en curso
     # (cerrar un PR sin mergear no tiene que seguir gastando runner).
-    types: [opened, synchronize, reopened, closed]
+    # `labeled`: la etiqueta `urgente` relanza la corrida para que tome el primer runner que se libere.
+    types: [opened, synchronize, reopened, closed, labeled]
   push:
     branches: [dev, main]
 # Un push nuevo cancela el run anterior de la misma rama/PR: no tiene sentido terminarlo. EXCEPTO en main: ahi cada
@@ -20,18 +21,25 @@ permissions:
   contents: read
   # dorny/paths-filter lee los archivos del PR por API.
   pull-requests: read
+  # El job `changes` busca si este mismo codigo ya paso el CI.
+  actions: read
 
-# Runners: `CI_RUNNER` = builds y e2e (necesitan mas memoria); `CI_RUNNER_LIVIANO` = el resto, en cualquier VPS del pool.
+# Runners: `CI_RUNNER` = builds y e2e (necesitan mas memoria); `CI_RUNNER_LIVIANO` = el resto, en cualquier VPS del pool;
+# `CI_RUNNER_RAPIDO` = trabajos de segundos, que no hacen cola detras de un build.
+# Urgente (etiqueta `urgente` en el PR o `[urgente]` en el mensaje del merge): `vps-urgente*`, el primer runner que se libera
+# lo toma antes que la cola.
 jobs:
   # Que corre y que no, segun los archivos que toca el cambio.
   changes:
     # Al cerrar el PR no se corre nada (ver `types` arriba); todo lo demas cuelga de este job y queda salteado.
     if: github.event.action != 'closed'
     # Cuesta segundos: va al mismo runner que el resto para no gastar minutos de GitHub.
-    runs-on: ${{ vars.CI_RUNNER_LIVIANO || vars.CI_RUNNER }}
+    runs-on: ${{ vars.CI_RUNNER_RAPIDO || vars.CI_RUNNER_LIVIANO || vars.CI_RUNNER }}
     outputs:
       code: ${{ steps.code.outputs.code }}
       rls: ${{ steps.rls.outputs.rls }}
+      probado: ${{ steps.probado.outputs.probado }}
+      rls_probado: ${{ steps.probado.outputs.rls_probado }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       # `every`: un archivo cuenta solo si cumple TODOS los patrones, asi las negaciones excluyen de verdad. Es el mismo
@@ -68,12 +76,35 @@ jobs:
               - '.github/**'
               - 'e2e/**'
               - 'playwright.config.ts'
+      # El merge de un PR deja el mismo contenido que ya se probo en el PR: no se repite. Se compara el hash del contenido
+      # del repo con el de las ultimas corridas aprobadas. Ante cualquier duda (la API no responde, no hay coincidencia)
+      # se corre todo. El e2e bajo RLS se saltea solo si tambien paso en esa corrida: en un PR puede no haber corrido.
+      - name: Ver si este codigo ya paso el CI
+        id: probado
+        env:
+          TOKEN: ${{ github.token }}
+          API: ${{ github.api_url }}/repos/${{ github.repository }}/actions
+        run: |
+          arbol=$(git rev-parse 'HEAD^{tree}'); probado=false; rls_probado=false
+          pedir() { curl -fsS --retry 2 -H "Authorization: Bearer $TOKEN" -H 'Accept: application/vnd.github+json' "$API/$1"; }
+          ids=$(pedir 'workflows/ci.yml/runs?status=success&event=pull_request&per_page=50' \
+            | jq -r --arg a "$arbol" '.workflow_runs[] | select(.head_commit.tree_id == $a) | .id') || ids=''
+          for id in $ids; do
+            jobs=$(pedir "runs/$id/jobs?per_page=50" | jq -r '.jobs[] | select(.conclusion == "success") | .name') || continue
+            # Una corrida sin e2e (solo documentacion, o ella misma salteada) no prueba nada.
+            grep -qx 'e2e / e2e' <<< "$jobs" || continue
+            probado=true
+            if grep -qx 'e2e-rls / e2e' <<< "$jobs"; then rls_probado=true; fi
+            echo "mismo contenido que la corrida $id" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          echo "probado=$probado" >> "$GITHUB_OUTPUT"
+          echo "rls_probado=$rls_probado" >> "$GITHUB_OUTPUT"
 
   # Chequeo minimo cuando el cambio es solo documentacion: no quedaron marcadores de conflicto en lo que se toco.
   docs-check:
     needs: changes
     if: needs.changes.outputs.code != 'true'
-    runs-on: ${{ vars.CI_RUNNER_LIVIANO || vars.CI_RUNNER }}
+    runs-on: ${{ vars.CI_RUNNER_RAPIDO || vars.CI_RUNNER_LIVIANO || vars.CI_RUNNER }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -94,10 +125,10 @@ jobs:
     needs: changes
     # En main el job `verify` de deploy.yml ya corre exactamente esto (npm ci + check-types + vitest) sobre el mismo
     # commit: no se repite. En PR y en dev si.
-    if: needs.changes.outputs.code == 'true' && !(github.event_name == 'push' && github.ref == 'refs/heads/main')
+    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.probado != 'true' && !(github.event_name == 'push' && github.ref == 'refs/heads/main')
     # Variable de repo `CI_RUNNER`; vacia = runner de GitHub. Con un label `blacksmith-*` corre en Blacksmith
     # (requiere instalar su GitHub App en la organizacion: sin ella el job queda en cola para siempre).
-    runs-on: ${{ vars.CI_RUNNER_LIVIANO || vars.CI_RUNNER }}
+    runs-on: ${{ (contains(github.event.pull_request.labels.*.name, 'urgente') || contains(github.event.head_commit.message, '[urgente]')) && 'vps-urgente' || vars.CI_RUNNER_LIVIANO || vars.CI_RUNNER }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -133,8 +164,8 @@ jobs:
   db-tests:
     # Sin `needs: types-and-lint`: no dependen entre si y en serie sumaban sus tiempos.
     needs: changes
-    if: needs.changes.outputs.code == 'true'
-    runs-on: ${{ vars.CI_RUNNER_LIVIANO || vars.CI_RUNNER }}
+    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.probado != 'true'
+    runs-on: ${{ (contains(github.event.pull_request.labels.*.name, 'urgente') || contains(github.event.head_commit.message, '[urgente]')) && 'vps-urgente' || vars.CI_RUNNER_LIVIANO || vars.CI_RUNNER }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -190,10 +221,10 @@ jobs:
   # de artefactos de la organizacion no puede dejar el CI en rojo.
   e2e:
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.probado != 'true'
     uses: ./.github/workflows/_e2e.yml
     with:
-      runs_on: ${{ vars.CI_RUNNER }}
+      runs_on: ${{ (contains(github.event.pull_request.labels.*.name, 'urgente') || contains(github.event.head_commit.message, '[urgente]')) && 'vps-urgente-grande' || vars.CI_RUNNER }}
       prebuilt_image: true
 
   # Mismo e2e con la app conectada como `alphataco_app` (sin BYPASSRLS). Obligatorio: entra en `CI gate`; corre en paralelo
@@ -201,10 +232,10 @@ jobs:
   # Corre en main (push y PR a main) o cuando el cambio toca lo que puede afectarlo (ver filtro `rls`).
   e2e-rls:
     needs: changes
-    if: needs.changes.outputs.code == 'true' && (github.ref == 'refs/heads/main' || github.base_ref == 'main' || needs.changes.outputs.rls == 'true')
+    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.rls_probado != 'true' && (github.ref == 'refs/heads/main' || github.base_ref == 'main' || needs.changes.outputs.rls == 'true')
     uses: ./.github/workflows/_e2e.yml
     with:
-      runs_on: ${{ vars.CI_RUNNER }}
+      runs_on: ${{ (contains(github.event.pull_request.labels.*.name, 'urgente') || contains(github.event.head_commit.message, '[urgente]')) && 'vps-urgente-grande' || vars.CI_RUNNER }}
       rls: true
       prebuilt_image: true
 
@@ -216,7 +247,7 @@ jobs:
     if: ${{ !cancelled() && github.event.action != 'closed' }}
     needs: [changes, docs-check, types-and-lint, db-tests, e2e, e2e-rls]
     # Cuesta segundos: va al mismo runner que el resto para no gastar minutos de GitHub.
-    runs-on: ${{ vars.CI_RUNNER_LIVIANO || vars.CI_RUNNER }}
+    runs-on: ${{ vars.CI_RUNNER_RAPIDO || vars.CI_RUNNER_LIVIANO || vars.CI_RUNNER }}
     timeout-minutes: 5
     steps:
       - name: Resultado
