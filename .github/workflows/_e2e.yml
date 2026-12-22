@@ -181,9 +181,12 @@ jobs:
             exit 1
           fi
 
-      - name: Logs de la app si falla
+      - name: Logs de la app y pantalla si falla
         if: failure()
-        run: docker compose --env-file .env.docker logs app --tail 200 || true
+        run: |
+          docker compose --env-file .env.docker logs app --tail 200 || true
+          # Lo que mostraba la pantalla al fallar: queda en el log aunque no se pueda subir el reporte (cuota de artefactos).
+          find test-results -name error-context.md -exec sh -c 'echo "::group::$1"; head -c 15000 "$1"; echo; echo "::endgroup::"' _ {} \; || true
 
       - name: Subir el reporte
         if: ${{ !cancelled() }}

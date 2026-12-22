@@ -21,13 +21,14 @@ permissions:
   # dorny/paths-filter lee los archivos del PR por API.
   pull-requests: read
 
+# Runners: `CI_RUNNER` = builds y e2e (necesitan mas memoria); `CI_RUNNER_LIVIANO` = el resto, en cualquier VPS del pool.
 jobs:
   # Que corre y que no, segun los archivos que toca el cambio.
   changes:
     # Al cerrar el PR no se corre nada (ver `types` arriba); todo lo demas cuelga de este job y queda salteado.
     if: github.event.action != 'closed'
     # Cuesta segundos: va al mismo runner que el resto para no gastar minutos de GitHub.
-    runs-on: ${{ vars.CI_RUNNER }}
+    runs-on: ${{ vars.CI_RUNNER_LIVIANO || vars.CI_RUNNER }}
     outputs:
       code: ${{ steps.code.outputs.code }}
       rls: ${{ steps.rls.outputs.rls }}
@@ -72,7 +73,7 @@ jobs:
   docs-check:
     needs: changes
     if: needs.changes.outputs.code != 'true'
-    runs-on: ${{ vars.CI_RUNNER }}
+    runs-on: ${{ vars.CI_RUNNER_LIVIANO || vars.CI_RUNNER }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -96,7 +97,7 @@ jobs:
     if: needs.changes.outputs.code == 'true' && !(github.event_name == 'push' && github.ref == 'refs/heads/main')
     # Variable de repo `CI_RUNNER`; vacia = runner de GitHub. Con un label `blacksmith-*` corre en Blacksmith
     # (requiere instalar su GitHub App en la organizacion: sin ella el job queda en cola para siempre).
-    runs-on: ${{ vars.CI_RUNNER }}
+    runs-on: ${{ vars.CI_RUNNER_LIVIANO || vars.CI_RUNNER }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -133,7 +134,7 @@ jobs:
     # Sin `needs: types-and-lint`: no dependen entre si y en serie sumaban sus tiempos.
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    runs-on: ${{ vars.CI_RUNNER }}
+    runs-on: ${{ vars.CI_RUNNER_LIVIANO || vars.CI_RUNNER }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -210,10 +211,12 @@ jobs:
   # Un unico check que resume los obligatorios (los jobs salteados por filtros de rutas cuentan como ok).
   ci-gate:
     name: CI gate
-    if: always() && github.event.action != 'closed'
+    # `!cancelled()` y no `always()`: si un push nuevo cancela la corrida, el gate no corre. Antes quedaba en rojo aunque
+    # no hubiera fallado nada, y ademas ocupaba la cola y demoraba la corrida nueva.
+    if: ${{ !cancelled() && github.event.action != 'closed' }}
     needs: [changes, docs-check, types-and-lint, db-tests, e2e, e2e-rls]
     # Cuesta segundos: va al mismo runner que el resto para no gastar minutos de GitHub.
-    runs-on: ${{ vars.CI_RUNNER }}
+    runs-on: ${{ vars.CI_RUNNER_LIVIANO || vars.CI_RUNNER }}
     timeout-minutes: 5
     steps:
       - name: Resultado
