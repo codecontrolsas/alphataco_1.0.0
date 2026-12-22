@@ -99,7 +99,7 @@ export function VehicleReadView({
       {isTabVisible('documentacion', 'documentos-de-equipos') && (
         <Suspense fallback={null}>
           <ModuleGate module="documentacion">
-            <ResourceCustomerFit kind="Equipos" resourceId={vehicle.id} />
+            <ResourceCustomerFit kind="Equipos" resourceId={vehicle.id} framed />
           </ModuleGate>
         </Suspense>
       )}
