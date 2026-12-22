@@ -253,7 +253,8 @@ export function getDocTypeColumns(
     enableHiding: false,
     cell: ({ row }) => (
       <div className="flex items-center justify-end">
-        <DropdownMenu>
+        {/* `modal={false}`: el menú abre un diálogo; con el menú modal, la página no responde a clics al cerrarlo. */}
+        <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
             <Button type="button" variant="ghost" size="icon-sm" aria-label={`Más acciones para ${row.original.name}`}>
               <MoreHorizontal className="size-4" />
