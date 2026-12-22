@@ -93,14 +93,15 @@ export function evaluateResource(
 
   const mandatory = requirements.filter((r) => r.required);
   const mandatoryTotal = mandatory.length;
-  const mandatoryOk = mandatory.filter((r) => r.state === 'presentado' || r.state === 'aprobado').length;
+  const mandatoryOk = mandatory.filter((r) => r.state === 'aprobado').length;
+  const inReview = mandatory.filter((r) => r.state === 'presentado').length;
   const missingOrRejected = mandatory.filter((r) => r.state === 'faltante' || r.state === 'rechazado').length;
   const expired = mandatory.filter((r) => r.state === 'vencido').length;
 
   return {
     requirements,
     notApplicable,
-    status: aggregateStatus({ mandatoryTotal, missingOrRejected, expired }),
+    status: aggregateStatus({ mandatoryTotal, missingOrRejected, inReview, expired }),
     mandatoryTotal,
     mandatoryOk,
   };

@@ -9,6 +9,7 @@ import { getSessionUserId } from '@/shared/lib/session';
 import { getActiveCompanyId } from '@/shared/lib/tenant';
 import type { z } from 'zod';
 import { refreshDocumentStatus } from '../../shared/compliance/server/document-status.server';
+import { suggestDocumentCategory } from '../../shared/lib/document-categories';
 import { assertDocTypeIdPermission, assertDocTypePermission } from '../lib/document-type-permissions';
 import { findScopedDocumentType } from '../lib/document-type-scope';
 import {
@@ -66,6 +67,7 @@ export async function createDocumentType(input: CreateDocumentTypeInput) {
           private: data.private ?? false,
           down_document: data.down_document ?? false,
           available_for_pre_file: data.available_for_pre_file ?? false,
+          category: data.category ?? suggestDocumentCategory(data.name),
           description: data.description ?? null,
           conditions: (data.conditions ?? []) as Prisma.InputJsonValue[],
         },
@@ -124,6 +126,7 @@ export async function updateDocumentType(id: string, input: UpdateDocumentTypeIn
     if (data.is_it_montlhy !== undefined) updatePayload.is_it_montlhy = data.is_it_montlhy;
     if (data.private !== undefined) updatePayload.private = data.private;
     if (data.down_document !== undefined) updatePayload.down_document = data.down_document;
+    if (data.category !== undefined) updatePayload.category = data.category;
     if (data.available_for_pre_file !== undefined) updatePayload.available_for_pre_file = data.available_for_pre_file;
     if (data.description !== undefined) updatePayload.description = data.description;
     if (data.conditions !== undefined) updatePayload.conditions = data.conditions as Prisma.InputJsonValue[];

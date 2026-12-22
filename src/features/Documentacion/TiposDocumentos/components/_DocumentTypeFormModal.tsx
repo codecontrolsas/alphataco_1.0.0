@@ -17,13 +17,19 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { document_applies } from '@/generated/prisma/enums';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 
+import {
+  DOCUMENT_CATEGORIES,
+  DOCUMENT_CATEGORY_LABELS,
+  suggestDocumentCategory,
+  toDocumentCategory,
+} from '../../shared/lib/document-categories';
 import { createDocumentType, updateDocumentType } from '../actions/mutations.server';
 import { countMatchingResources, getDocumentTypeForEdit, type DocumentTypeListItem } from '../actions/queries.server';
 import { createEmptyConditionsState, type ConditionsState } from '../config/documentConditions';
@@ -105,6 +111,7 @@ export function _DocumentTypeFormModal({
       private: false,
       down_document: false,
       available_for_pre_file: false,
+      category: null,
       multiresource: false,
       has_policy_number: false,
       description: '',
@@ -141,6 +148,7 @@ export function _DocumentTypeFormModal({
       private: editData.private ?? false,
       down_document: editData.down_document ?? false,
       available_for_pre_file: editData.available_for_pre_file ?? false,
+      category: toDocumentCategory(editData.category),
       multiresource: editData.multiresource,
       has_policy_number: editData.has_policy_number ?? false,
       description: editData.description ?? '',
@@ -244,6 +252,7 @@ export function _DocumentTypeFormModal({
       private: false,
       down_document: false,
       available_for_pre_file: false,
+      category: null,
       multiresource: false,
       has_policy_number: false,
       description: '',
@@ -352,6 +361,8 @@ export function _DocumentTypeFormModal({
         down_document: values.down_document,
         // Solo tiene sentido en documentos de personas (el candidato es de un postulante)
         available_for_pre_file: values.applies === 'Persona' ? values.available_for_pre_file : false,
+        // Los documentos de la empresa no tienen legajo por bloques.
+        category: values.applies === 'Empresa' ? undefined : values.category ?? suggestDocumentCategory(values.name),
         description: values.description || undefined,
         conditions: conditionsPayload as Parameters<typeof createDocumentType>[0]['conditions'],
       };
@@ -501,6 +512,38 @@ export function _DocumentTypeFormModal({
                           ))}
                       </div>
                     </div>
+
+                    {/* Bloque del legajo: dónde se ve en la ficha del empleado o del equipo */}
+                    {applies !== 'Empresa' && (
+                      <FormField
+                        control={form.control}
+                        name="category"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Bloque del legajo</FormLabel>
+                            <Select
+                              value={field.value ?? suggestDocumentCategory(form.watch('name'))}
+                              onValueChange={field.onChange}
+                            >
+                              <FormControl>
+                                <SelectTrigger className="w-full">
+                                  <SelectValue />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {DOCUMENT_CATEGORIES.map((category) => (
+                                  <SelectItem key={category} value={category}>
+                                    {DOCUMENT_CATEGORY_LABELS[category]}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormDescription>En qué grupo se muestra en la ficha.</FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    )}
 
                     {/* Descripción */}
                     <FormField

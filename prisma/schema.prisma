@@ -1114,6 +1114,8 @@ model document_types {
   equipment_type          String?                   @db.VarChar(20)
   /// Habilita el tipo para el checklist de documentos de un pre legajo (postulante en proceso de ingreso)
   available_for_pre_file  Boolean                   @default(false)
+  /// Bloque del legajo (ticket 968): identity | insurance | technical | social_security | safety | other
+  category                String                    @default("other")
   company                 company?                  @relation(fields: [company_id], references: [id], onDelete: Cascade)
   documents_company       documents_company[]
   documents_employees     documents_employees[]

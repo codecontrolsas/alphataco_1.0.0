@@ -1,39 +1,31 @@
 import { Badge } from '@/components/ui/badge';
 import type { DocumentSummary } from '../compliance/summary';
-import {
-  DOCUMENT_STATUS_UI,
-  TONE_TO_BADGE,
-  documentStatusFromSummary,
-  isDocumentStatusKey,
-} from '../lib/document-status-ui';
+import { resolveDocumentStatus, summaryBreakdown } from '../lib/document-status-summary';
+import { DOCUMENT_STATUS_UI, TONE_TO_BADGE } from '../lib/document-status-ui';
+import { ComplianceRing } from './dossier/ComplianceRing';
 
 interface DocumentStatusChipProps {
-  /** Estado guardado del recurso (`status`). Si no es documental, se deriva de `summary`. */
+  /** Estado guardado del recurso (`status`). */
   status: string | null | undefined;
-  /** Conteo de documentos; sin él (sin permiso o cargando) solo se muestra el estado. */
+  /** Conteo de documentos; sin él (sin permiso o cargando) solo se muestra el estado guardado. */
   summary?: DocumentSummary | null;
+  /** El usuario no ve todos los documentos: el estado es el guardado y el conteo se aclara. */
+  partial?: boolean;
 }
 
 /**
- * Estado documental del recurso en la cabecera de su ficha: chip con tono del sistema y, si hay
- * conteo, "N de M vigentes" más el resto por estado. Los números cierran: vigentes + vencidos +
- * faltantes + rechazados + en revisión = M ("vencen pronto" es parte de los vigentes y va entre paréntesis).
- * Devuelve un fragmento para entrar en la fila de insignias de la cabecera.
+ * Estado documental del recurso en la cabecera de su ficha: chip con tono del sistema y, si hay conteo,
+ * anillo y "N de M obligatorios al día" más el resto por estado. Los números cierran: al día + vencidos +
+ * faltantes + rechazados + en revisión = M ("vencen pronto" es parte de los que están al día y va entre
+ * paréntesis). Devuelve un fragmento para entrar en la fila de insignias de la cabecera.
  */
-export function DocumentStatusChip({ status, summary }: DocumentStatusChipProps) {
-  const key = isDocumentStatusKey(status) ? status : summary ? documentStatusFromSummary(summary) : null;
+export function DocumentStatusChip({ status, summary, partial = false }: DocumentStatusChipProps) {
+  const key = resolveDocumentStatus(status, summary, partial);
   if (!key) return null;
 
   const ui = DOCUMENT_STATUS_UI[key];
   const Icon = ui.icon;
-  const rest = summary
-    ? [
-        summary.overdue > 0 && `${summary.overdue} ${summary.overdue === 1 ? 'vencido' : 'vencidos'}`,
-        summary.missing > 0 && `${summary.missing} ${summary.missing === 1 ? 'faltante' : 'faltantes'}`,
-        summary.rejected > 0 && `${summary.rejected} ${summary.rejected === 1 ? 'rechazado' : 'rechazados'}`,
-        summary.inReview > 0 && `${summary.inReview} en revisión`,
-      ].filter(Boolean)
-    : [];
+  const rest = summary ? summaryBreakdown(summary) : [];
 
   return (
     <>
@@ -42,18 +34,22 @@ export function DocumentStatusChip({ status, summary }: DocumentStatusChipProps)
         {ui.label}
       </Badge>
       {summary && summary.applicable > 0 && (
-        <span className="text-muted-foreground text-sm">
-          <span className="text-foreground font-mono font-semibold tabular-nums">
-            {summary.valid} de {summary.applicable}
-          </span>{' '}
-          vigentes
-          {summary.expiringSoon > 0 && (
-            <span>
-              {' '}
-              ({summary.expiringSoon} {summary.expiringSoon === 1 ? 'vence' : 'vencen'} pronto)
-            </span>
-          )}
-          {rest.length > 0 && <span> · {rest.join(' · ')}</span>}
+        <span className="flex items-center gap-2">
+          <ComplianceRing valid={summary.valid} applicable={summary.applicable} tone={ui.tone} />
+          <span className="text-muted-foreground text-sm">
+            <span className="text-foreground font-mono font-semibold tabular-nums">
+              {summary.valid} de {summary.applicable}
+            </span>{' '}
+            obligatorios al día
+            {summary.expiringSoon > 0 && (
+              <span>
+                {' '}
+                ({summary.expiringSoon} {summary.expiringSoon === 1 ? 'vence' : 'vencen'} pronto)
+              </span>
+            )}
+            {rest.length > 0 && <span> · {rest.join(' · ')}</span>}
+            {partial && <span> · de los que podés ver</span>}
+          </span>
         </span>
       )}
     </>

@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { loadEquipmentPermanentRows } from '@/features/Documentacion/DocumentosEquipos/lib/permanent-list.server';
+import { loadResourceDossier } from '@/features/Documentacion/shared/compliance/server/dossier.server';
 import { countDocumentRows } from '@/features/Documentacion/shared/compliance/summary';
 import { toDiagramPosition } from '@/features/Mantenimiento/Gomeria/shared/iso/diagram-position';
 import { getStatusLabel } from '@/features/Mantenimiento/lib/status-presentation';
@@ -52,8 +52,8 @@ async function safely<T>(name: string, task: Promise<T>): Promise<T | null> {
 }
 
 async function loadDocuments(equipmentId: string): Promise<TwinDocuments> {
-  // Misma regla de conteo que la cabecera de la ficha (`countDocumentRows`).
-  return countDocumentRows(await loadEquipmentPermanentRows(equipmentId));
+  // Misma regla de conteo que la cabecera de la ficha (`loadResourceDossier`).
+  return countDocumentRows((await loadResourceDossier('Equipos', equipmentId)).rows);
 }
 
 async function loadDeviations(equipmentId: string, now: Date): Promise<TwinDeviations> {

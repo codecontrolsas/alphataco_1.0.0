@@ -1,5 +1,6 @@
 'use server';
 
+import type { ComplianceType } from '@/features/Documentacion/shared/compliance/types';
 import type { Prisma } from '@/generated/prisma/client';
 import { document_applies } from '@/generated/prisma/enums';
 import { Logger } from '@/lib/logger';
@@ -15,7 +16,6 @@ import type { ExportResult } from '@/shared/lib/export-result';
 import { prisma } from '@/shared/lib/prisma';
 import { clampedPageParams } from '@/shared/lib/table-pagination';
 import { getActiveCompanyId } from '@/shared/lib/tenant';
-import type { ComplianceType } from '@/features/Documentacion/shared/compliance/types';
 import { parseDocumentConditions, typeAppliesTo } from '../../shared/compliance/applicability';
 import { loadComplianceDataset } from '../../shared/compliance/server/dataset.server';
 import {
@@ -86,6 +86,7 @@ const DOC_TYPE_SELECT = {
   private: true,
   down_document: true,
   available_for_pre_file: true,
+  category: true,
   equipment_type: true,
   created_at: true,
 } as const;

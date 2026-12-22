@@ -37,8 +37,8 @@ describe('evaluateResource: documento relevante y estado derivado', () => {
     expect(evalOne({}, [{ storedState: 'pendiente' }]).req.state).toBe('presentado');
   });
 
-  it('presentado y aprobado completan', () => {
-    expect(evalOne({}, [{ storedState: 'presentado' }]).result.status).toBe('COMPLETO');
+  it('aprobado completa; presentado (en revisión) no alcanza', () => {
+    expect(evalOne({}, [{ storedState: 'presentado' }]).result.status).toBe('INCOMPLETO');
     const { req, result } = evalOne({}, [{ storedState: 'aprobado' }]);
     expect(req.state).toBe('aprobado');
     expect(result.status).toBe('COMPLETO');
@@ -75,7 +75,7 @@ describe('evaluateResource: documento relevante y estado derivado', () => {
 
   it('vencido: el día del vencimiento todavía vale, al siguiente vence', () => {
     const hoy = evalOne({ hasExpiry: true }, [{ validityDay: '2026-10-14' }]);
-    expect(hoy.req.state).toBe('presentado');
+    expect(hoy.req.state).toBe('aprobado');
     expect(hoy.req.expiringSoon).toBe(true);
     const ayer = evalOne({ hasExpiry: true }, [{ validityDay: '2026-10-13' }]);
     expect(ayer.req.state).toBe('vencido');
@@ -84,14 +84,14 @@ describe('evaluateResource: documento relevante y estado derivado', () => {
   });
 
   it('sin hasExpiry la fecha se ignora; stored vencido siempre vence', () => {
-    expect(evalOne({ hasExpiry: false }, [{ validityDay: '2020-01-01' }]).req.state).toBe('presentado');
+    expect(evalOne({ hasExpiry: false }, [{ validityDay: '2020-01-01' }]).req.state).toBe('aprobado');
     expect(evalOne({ hasExpiry: false }, [{ storedState: 'vencido' }]).req.state).toBe('vencido');
   });
 
   it('por vencer: 30 días sí, 31 no (es una marca, no un estado)', () => {
     const d30 = evalOne({ hasExpiry: true }, [{ validityDay: '2026-11-13' }]);
     expect(d30.req.expiringSoon).toBe(true);
-    expect(d30.req.state).toBe('presentado');
+    expect(d30.req.state).toBe('aprobado');
     expect(d30.req.daysToExpiry).toBe(30);
     const d31 = evalOne({ hasExpiry: true }, [{ validityDay: '2026-11-14' }]);
     expect(d31.req.expiringSoon).toBe(false);
@@ -107,8 +107,8 @@ describe('evaluateResource: documento relevante y estado derivado', () => {
 
 describe('evaluateResource: mensuales', () => {
   it('cuenta el período corriente; con normalización MM/YYYY', () => {
-    expect(evalOne({ monthly: true }, [{ period: '2026-10' }]).req.state).toBe('presentado');
-    expect(evalOne({ monthly: true }, [{ period: '10/2026' }]).req.state).toBe('presentado');
+    expect(evalOne({ monthly: true }, [{ period: '2026-10' }]).req.state).toBe('aprobado');
+    expect(evalOne({ monthly: true }, [{ period: '10/2026' }]).req.state).toBe('aprobado');
   });
 
   it('un período anterior no cubre el corriente', () => {
@@ -200,10 +200,13 @@ describe('evaluateResource: obligatoriedad y agregado', () => {
 
 describe('status', () => {
   it('aggregateStatus y toStatusType', () => {
-    expect(aggregateStatus({ mandatoryTotal: 0, missingOrRejected: 0, expired: 0 })).toBe('SIN_REQUISITOS');
-    expect(aggregateStatus({ mandatoryTotal: 2, missingOrRejected: 1, expired: 1 })).toBe('INCOMPLETO');
-    expect(aggregateStatus({ mandatoryTotal: 2, missingOrRejected: 0, expired: 1 })).toBe('VENCIDO');
-    expect(aggregateStatus({ mandatoryTotal: 2, missingOrRejected: 0, expired: 0 })).toBe('COMPLETO');
+    expect(aggregateStatus({ mandatoryTotal: 0, missingOrRejected: 0, inReview: 0, expired: 0 })).toBe(
+      'SIN_REQUISITOS'
+    );
+    expect(aggregateStatus({ mandatoryTotal: 2, missingOrRejected: 1, inReview: 0, expired: 1 })).toBe('INCOMPLETO');
+    expect(aggregateStatus({ mandatoryTotal: 2, missingOrRejected: 0, inReview: 0, expired: 1 })).toBe('VENCIDO');
+    expect(aggregateStatus({ mandatoryTotal: 2, missingOrRejected: 0, inReview: 0, expired: 0 })).toBe('COMPLETO');
+    expect(aggregateStatus({ mandatoryTotal: 2, missingOrRejected: 0, inReview: 1, expired: 0 })).toBe('INCOMPLETO');
     expect(toStatusType('COMPLETO')).toBe('Completo');
     expect(toStatusType('SIN_REQUISITOS')).toBe('Completo');
     expect(toStatusType('VENCIDO')).toBe('Completo con doc vencida');
@@ -221,6 +224,6 @@ describe('hora argentina en la evaluación', () => {
       today,
       period,
     });
-    expect(r.requirements[0].state).toBe('presentado');
+    expect(r.requirements[0].state).toBe('aprobado');
   });
 });

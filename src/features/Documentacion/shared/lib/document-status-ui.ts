@@ -5,7 +5,7 @@ import type { DocumentSummary } from '../compliance/summary';
 /**
  * Presentación del estado documental de un empleado o equipo (`employees.status` / `vehicles.status`).
  * Las claves son los identificadores del enum de Prisma. La gravedad sigue la prioridad de
- * `aggregateStatus`: faltantes o rechazados (danger) > vencidos (warn) > completo (ok).
+ * `aggregateStatus`: faltantes, rechazados o en revisión (danger) > vencidos (warn) > completo (ok).
  * `Avalado` / `No_avalado` (solo empleados) no son documentales y no pasan por acá.
  */
 export const DOCUMENT_STATUS_UI = {
@@ -22,10 +22,10 @@ export function isDocumentStatusKey(value: string | null | undefined): value is 
   return value != null && Object.hasOwn(DOCUMENT_STATUS_UI, value);
 }
 
-/** Si el estado guardado no está, se deriva de las filas con la misma prioridad que el motor. */
+/** Estado derivado del conteo, con la misma prioridad que el motor. */
 export function documentStatusFromSummary(summary: DocumentSummary): DocumentStatusKey | null {
   if (summary.applicable === 0) return null;
-  if (summary.missing + summary.rejected > 0) return 'Incompleto';
+  if (summary.missing + summary.rejected + summary.inReview > 0) return 'Incompleto';
   if (summary.overdue > 0) return 'Completo_con_doc_vencida';
   return 'Completo';
 }
