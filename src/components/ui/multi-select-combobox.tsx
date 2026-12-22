@@ -96,8 +96,10 @@ export function MultiSelectCombobox({
 
   const handleSelectAll = () => {
     // If all selectable options are already selected, deselect all
-    // Otherwise, select all options that aren't disabled
-    const allSelected = selectableValues.every((value) => selectedValues.includes(value));
+    // Otherwise, select all options that aren't disabled.
+    // Ojo: con 0 seleccionables, [].every() es true y "Todos" quedaba como no-op (o borraba la selección).
+    const allSelected =
+      selectableValues.length > 0 && selectableValues.every((value) => selectedValues.includes(value));
 
     if (allSelected) {
       // Deselect all
@@ -169,7 +171,7 @@ export function MultiSelectCombobox({
               emptyMessage
             )}
           </CommandEmpty>
-          {showSelectAll && (
+          {showSelectAll && selectableOptions.length > 0 && (
             <CommandItem onSelect={handleSelectAll} className="border-b rounded-none">
               {selectableOptions.every((option) => selectedValues.includes(option.value)) ? (
                 <CheckSquare className="mr-2 h-4 w-4 text-primary" />

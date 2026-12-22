@@ -265,6 +265,18 @@ async function updateDocumentRow(
   if (count === 0) throw new Error('El documento ya no existe');
 }
 
+/** Anota el archivo que se archivó. Los documentos de empresa no lo guardan: sus versiones se buscan por carpeta. */
+async function addPreviousPath(
+  tx: Prisma.TransactionClient,
+  kind: DocumentResourceKind,
+  id: string,
+  path: string
+): Promise<void> {
+  const data = { previous_paths: { push: path } };
+  if (kind === 'employee') await tx.documents_employees.updateMany({ where: { id }, data });
+  else if (kind === 'vehicle') await tx.documents_equipment.updateMany({ where: { id }, data });
+}
+
 async function updateDocumentRowUnchecked(
   tx: Prisma.TransactionClient,
   kind: DocumentResourceKind,
@@ -438,6 +450,7 @@ export async function renewDocumentFile(formData: FormData): Promise<DocumentFil
           created_at: new Date(),
           state: 'presentado',
         });
+        await addPreviousPath(tx, parsed.kind, parsed.id, currentPath);
         await refreshAffectedStatus(tx, parsed.kind, affected, companyId);
       });
     } catch (error) {

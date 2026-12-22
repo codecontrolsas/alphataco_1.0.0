@@ -531,6 +531,7 @@ export async function getDocumentDetail(
         downDocument: type.down_document === true,
         isPrivate: type.private === true,
         multiresource: type.multiresource,
+        replacedByTypeIds: [],
         scope: { special: type.special, conditions: type.conditions },
       })
     : null;

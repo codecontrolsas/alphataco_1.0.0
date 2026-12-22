@@ -1116,6 +1116,8 @@ model document_types {
   available_for_pre_file  Boolean                   @default(false)
   /// Bloque del legajo (ticket 968): identity | insurance | technical | social_security | safety | other
   category                String                    @default("other")
+  /// Tipos que reemplazan a este (ticket 962): si alguno está cargado y vigente, este no se pide
+  replaced_by_type_ids    String[]                  @default([]) @db.Uuid
   company                 company?                  @relation(fields: [company_id], references: [id], onDelete: Cascade)
   documents_company       documents_company[]
   documents_employees     documents_employees[]
@@ -1180,6 +1182,8 @@ model documents_employees {
   document_path            String?
   period                   String?
   archived_at              DateTime?                  @db.Timestamptz(6)
+  /// Archivos anteriores (rutas en `document-files-expired`), del más viejo al más nuevo (ticket 961)
+  previous_paths           String[]                   @default([])
   employees                employees?                 @relation(fields: [applies], references: [id], onDelete: Cascade)
   document_types           document_types?            @relation(fields: [id_document_types], references: [id], onDelete: Cascade)
   profile                  profile?                   @relation(fields: [user_id], references: [id], onDelete: Cascade)
@@ -1374,6 +1378,8 @@ model documents_equipment {
   period                   String?
   policy_number            String?
   archived_at              DateTime?                  @db.Timestamptz(6)
+  /// Archivos anteriores (rutas en `document-files-expired`), del más viejo al más nuevo (ticket 961)
+  previous_paths           String[]                   @default([])
   vehicles                 vehicles?                  @relation(fields: [applies], references: [id], onDelete: Cascade)
   document_types           document_types?            @relation(fields: [id_document_types], references: [id], onDelete: Cascade)
   profile                  profile?                   @relation(fields: [user_id], references: [id], onDelete: Cascade)

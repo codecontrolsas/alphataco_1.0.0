@@ -52,6 +52,7 @@ export async function createDocumentType(input: CreateDocumentTypeInput) {
   logger.debug('Creando tipo de documento', { data: { name: data.name, applies: data.applies } });
 
   try {
+    await assertValidReplacements(data.replaced_by_type_ids, data.applies, companyId);
     const created = await withActor(actor, async (tx) => {
       const row = await tx.document_types.create({
         data: {
@@ -68,6 +69,7 @@ export async function createDocumentType(input: CreateDocumentTypeInput) {
           down_document: data.down_document ?? false,
           available_for_pre_file: data.available_for_pre_file ?? false,
           category: data.category ?? suggestDocumentCategory(data.name),
+          replaced_by_type_ids: data.replaced_by_type_ids ?? [],
           description: data.description ?? null,
           conditions: (data.conditions ?? []) as Prisma.InputJsonValue[],
         },
@@ -108,12 +110,18 @@ export async function updateDocumentType(id: string, input: UpdateDocumentTypeIn
 
     // Build update payload explicitly so Prisma can type-check it
     const updatePayload: Prisma.document_typesUpdateInput = {};
+    if (data.replaced_by_type_ids !== undefined) {
+      await assertValidReplacements(data.replaced_by_type_ids, data.applies ?? current.applies, companyId, id);
+      updatePayload.replaced_by_type_ids = data.replaced_by_type_ids;
+    }
     if (data.name !== undefined) updatePayload.name = data.name;
     if (data.applies !== undefined) {
       if (data.applies !== current.applies) {
         // Las filas de documentos viven en una tabla por alcance: con archivos cargados quedarían en la tabla equivocada.
         await assertNoUploadedDocuments(id, current.applies);
         await assertDocTypePermission(data.applies, 'update');
+        // Un reemplazo es del mismo alcance: los elegidos antes dejan de servir.
+        if (data.replaced_by_type_ids === undefined) updatePayload.replaced_by_type_ids = [];
       }
       updatePayload.applies = data.applies;
     }
@@ -152,6 +160,19 @@ export async function updateDocumentType(id: string, input: UpdateDocumentTypeIn
     logger.error('Error al actualizar tipo de documento', { data: { error, id } });
     throw error;
   }
+}
+
+/** Los reemplazos tienen que ser otros tipos de la misma empresa y del mismo alcance (empleados, equipos o empresa). */
+async function assertValidReplacements(
+  ids: readonly string[] | undefined,
+  applies: document_applies,
+  companyId: string,
+  ownId?: string
+): Promise<void> {
+  if (!ids?.length) return;
+  if (ownId && ids.includes(ownId)) throw new Error('Un documento no puede reemplazarse a sí mismo');
+  const found = await prisma.document_types.count({ where: { id: { in: [...ids] }, applies, company_id: companyId } });
+  if (found !== ids.length) throw new Error('Alguno de los documentos de reemplazo no es válido');
 }
 
 /**
@@ -282,6 +303,11 @@ export async function hardDeleteDocumentType(docTypeId: string) {
 
       // El borrado cascadea (ON DELETE CASCADE) las filas del tipo: no hay filas vacías que limpiar a mano.
       await tx.document_types.delete({ where: { id: docTypeId } });
+      // El arreglo de reemplazos no tiene FK: se saca el tipo borrado de los que lo tenían elegido.
+      await tx.$executeRaw`
+        UPDATE document_types
+        SET replaced_by_type_ids = array_remove(replaced_by_type_ids, ${docTypeId}::uuid)
+        WHERE company_id = ${companyId}::uuid AND ${docTypeId}::uuid = ANY(replaced_by_type_ids)`;
 
       await refreshCompanyStatus(tx, docType.applies, companyId);
 

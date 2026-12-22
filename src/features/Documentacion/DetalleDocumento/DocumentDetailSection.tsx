@@ -7,12 +7,13 @@ import { DocumentRecordHeader } from '@/features/Documentacion/DetalleDocumento/
 import { DocumentTypeCard } from '@/features/Documentacion/DetalleDocumento/components/DocumentTypeCard';
 import { EmployeeInfoCard } from '@/features/Documentacion/DetalleDocumento/components/EmployeeInfoCard';
 import { EquipmentInfoCard } from '@/features/Documentacion/DetalleDocumento/components/EquipmentInfoCard';
+import { PreviousVersionsList } from '@/features/Documentacion/DetalleDocumento/components/PreviousVersionsList';
 import { resourceLabel } from '@/features/Documentacion/DetalleDocumento/lib/document-detail';
 import { MISSING_ROW_PREFIX } from '@/features/Documentacion/shared/compliance/server/document-entries.server';
 import { checkPermissionServer, getUserPermissionsMapServer } from '@/features/Permissions/actions/permissions.server';
 import { RecordSectionsServer, type RecordSectionDefinition } from '@/features/TabsManager/RecordSectionsServer';
 import BackButton from '@/shared/components/common/BackButton';
-import { Archive, Building2, FileSearch, FileText, Handshake, Truck, User } from 'lucide-react';
+import { Archive, Building2, FileSearch, FileText, Handshake, History, Replace, Truck, User } from 'lucide-react';
 
 interface DocumentDetailSectionProps {
   documentId: string;
@@ -94,6 +95,13 @@ export async function DocumentDetailSection({ documentId, searchParams }: Docume
       label: 'Archivo',
       icon: <FileSearch className="size-4" />,
       content: <DocumentPreview fileUrl={fileUrl} />,
+    },
+    {
+      value: 'Anteriores',
+      aliases: ['Historial', 'Versiones anteriores'],
+      label: 'Anteriores',
+      icon: <History className="size-4" />,
+      content: <PreviousVersionsList documentId={documentId} resource={resourceParam} />,
     },
     {
       value: 'Documento',
@@ -180,6 +188,15 @@ export async function DocumentDetailSection({ documentId, searchParams }: Docume
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <DocumentRecordHeader detail={detail} documentId={documentId} canUpdate={canUpdate} />
+      {!isArchived && detail.derived.replacedBy && (
+        <div className="flex items-start gap-2 rounded-xl border bg-card px-5 py-3 text-sm text-card-foreground">
+          <Replace className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <span>
+            Hoy no se pide: lo reemplaza <strong>{detail.derived.replacedBy}</strong>, que está vigente. Si ese documento
+            vence, este se vuelve a pedir.
+          </span>
+        </div>
+      )}
       {isArchived && (
         <div className="flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
           <Archive className="mt-0.5 size-4 shrink-0" />

@@ -11,7 +11,8 @@
  *   no dejar basura hasta la migración que las borra);
  * - no tiene nada → `toCreate` (fila nueva).
  */
-import { normalizePeriod as normalizeComplianceDate, parseValidity } from '../compliance/dates';
+import { normalizePeriod as normalizeComplianceDate } from '../compliance/dates';
+import { isCurrentDocumentRow } from './document-currency';
 
 export interface ExistingDocumentRow {
   id: string;
@@ -57,16 +58,9 @@ function hasFile(row: ExistingDocumentRow): boolean {
   return typeof row.document_path === 'string' && row.document_path.trim() !== '';
 }
 
-function isExpired(row: ExistingDocumentRow, options: PlanWritesOptions): boolean {
-  if (row.state === 'vencido') return true;
-  if (!options.hasExpiry) return false;
-  const day = parseValidity(row.validity);
-  // El día del vencimiento todavía vale.
-  return day !== null && day < options.today;
-}
-
 function isCurrent(row: ExistingDocumentRow, options: PlanWritesOptions): boolean {
-  return hasFile(row) && row.state !== 'rechazado' && !isExpired(row, options);
+  // Misma regla que la renovación en lote y el listado de renovables (lib/document-currency).
+  return hasFile(row) && isCurrentDocumentRow(row, options.hasExpiry, options.today);
 }
 
 export function planDocumentWrites(

@@ -15,6 +15,7 @@ export function makeType(overrides: Partial<ComplianceType> = {}): ComplianceTyp
     downDocument: false,
     isPrivate: false,
     multiresource: false,
+    replacedByTypeIds: [],
     scope: { special: false, conditions: [] },
     ...overrides,
   };

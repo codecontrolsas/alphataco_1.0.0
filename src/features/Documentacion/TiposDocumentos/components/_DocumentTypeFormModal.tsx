@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Building2, Loader2, Power, Truck, User, Users } from 'lucide-react';
+import { Building2, Loader2, Power, Replace, Truck, User, Users } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -22,6 +22,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { document_applies } from '@/generated/prisma/enums';
+import { _MultiSelectField } from '@/shared/components/common/_MultiSelectField';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 
 import {
@@ -31,7 +32,12 @@ import {
   toDocumentCategory,
 } from '../../shared/lib/document-categories';
 import { createDocumentType, updateDocumentType } from '../actions/mutations.server';
-import { countMatchingResources, getDocumentTypeForEdit, type DocumentTypeListItem } from '../actions/queries.server';
+import {
+  countMatchingResources,
+  getDocumentTypeForEdit,
+  searchReplacementTypes,
+  type DocumentTypeListItem,
+} from '../actions/queries.server';
 import { createEmptyConditionsState, type ConditionsState } from '../config/documentConditions';
 import { EQUIPMENT_TYPE_OPTIONS, type EquipmentType } from '../config/equipmentTypes';
 import {
@@ -114,6 +120,7 @@ export function _DocumentTypeFormModal({
       category: null,
       multiresource: false,
       has_policy_number: false,
+      replaced_by_type_ids: [],
       description: '',
     },
   });
@@ -130,6 +137,11 @@ export function _DocumentTypeFormModal({
     enabled: open && isEditing && !!documentType?.id,
     staleTime: 0,
   });
+
+  const replacementNames = useMemo(
+    () => new Map((editData?.replacements ?? []).map((type) => [type.id, type.name])),
+    [editData?.replacements]
+  );
 
   // Hidratar form y condiciones cuando llegan datos de edición
   // (useEffect válido: sincronización con datos externos de React Query)
@@ -151,6 +163,7 @@ export function _DocumentTypeFormModal({
       category: toDocumentCategory(editData.category),
       multiresource: editData.multiresource,
       has_policy_number: editData.has_policy_number ?? false,
+      replaced_by_type_ids: editData.replaced_by_type_ids,
       description: editData.description ?? '',
     });
 
@@ -210,8 +223,11 @@ export function _DocumentTypeFormModal({
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: Parameters<typeof updateDocumentType>[1] }) =>
       updateDocumentType(id, data),
-    onSuccess: () => {
+    onSuccess: (_updated, { id }) => {
       toast.success('Tipo de documento actualizado');
+      // El formulario se hidrata una sola vez al abrir: con la copia anterior en caché, reabrir el tipo mostraba los
+      // valores viejos y guardar de nuevo los restauraba.
+      queryClient.removeQueries({ queryKey: ['document-type-edit', id] });
       queryClient.invalidateQueries({ queryKey: ['doc-types'] });
       handleClose();
     },
@@ -255,6 +271,7 @@ export function _DocumentTypeFormModal({
       category: null,
       multiresource: false,
       has_policy_number: false,
+      replaced_by_type_ids: [],
       description: '',
     });
     setIsSpecial(false);
@@ -266,6 +283,8 @@ export function _DocumentTypeFormModal({
   const handleAppliesChange = useCallback(
     (value: document_applies) => {
       form.setValue('applies', value);
+      // Un reemplazo tiene que ser del mismo alcance
+      form.setValue('replaced_by_type_ids', []);
       // Reset multiresource si cambia a Empresa
       if (value === 'Empresa') {
         form.setValue('multiresource', false);
@@ -363,6 +382,7 @@ export function _DocumentTypeFormModal({
         available_for_pre_file: values.applies === 'Persona' ? values.available_for_pre_file : false,
         // Los documentos de la empresa no tienen legajo por bloques.
         category: values.applies === 'Empresa' ? undefined : values.category ?? suggestDocumentCategory(values.name),
+        replaced_by_type_ids: values.replaced_by_type_ids,
         description: values.description || undefined,
         conditions: conditionsPayload as Parameters<typeof createDocumentType>[0]['conditions'],
       };
@@ -544,6 +564,33 @@ export function _DocumentTypeFormModal({
                         )}
                       />
                     )}
+                    {/* Documentos que lo reemplazan (ticket 962) */}
+                    <FormField
+                      control={form.control}
+                      name="replaced_by_type_ids"
+                      render={({ field }) => (
+                        <FormItem>
+                          <_MultiSelectField
+                            // Se remonta al cambiar de tipo o de alcance: el campo guarda los nombres ya elegidos.
+                            key={`${documentType?.id ?? 'nuevo'}-${applies}`}
+                            label="Se reemplaza con"
+                            icon={Replace}
+                            placeholder="Buscar tipo de documento..."
+                            searchFn={(query) => searchReplacementTypes(applies, query, documentType?.id)}
+                            queryKey={['doc-type-replacements', applies, documentType?.id ?? '']}
+                            selected={field.value}
+                            onChange={field.onChange}
+                            disabled={isPending}
+                            initialOptionsMap={replacementNames}
+                          />
+                          <FormDescription>
+                            Si alguno de estos documentos está cargado y vigente, este no se pide ni deja incompleto al
+                            recurso.
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
 
                     {/* Descripción */}
                     <FormField

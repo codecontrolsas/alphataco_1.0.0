@@ -53,6 +53,7 @@ function toCompanyDocumentRow(entry: DocumentEntry, profiles: ReadonlyMap<string
     /** Vence dentro de los próximos 30 días. */
     expiringSoon: entry.expiringSoon,
     notApplicable: entry.notApplicable,
+    replacedBy: entry.replacedBy,
   };
 }
 

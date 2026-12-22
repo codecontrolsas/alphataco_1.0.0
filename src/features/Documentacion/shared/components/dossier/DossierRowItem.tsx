@@ -31,7 +31,7 @@ export function DossierRowItem({ kind, resourceId, row }: DossierRowItemProps) {
   const tabs = TABS[kind];
   const listTab = row.monthly ? tabs.monthly : tabs.permanent;
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-5 py-3 @2xl:grid-cols-[minmax(0,1fr)_6.5rem_9.25rem_8.5rem]">
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-5 py-3 @2xl:grid-cols-[minmax(0,1fr)_7.25rem_8.75rem_8.5rem]">
       <DocumentNameCell
         name={row.name}
         // En los bloques todo es obligatorio: el rótulo solo aporta en "Otros documentos".
@@ -41,9 +41,10 @@ export function DossierRowItem({ kind, resourceId, row }: DossierRowItemProps) {
         state={row.state}
         requestedBy={row.requestedBy}
         archived={row.notApplicable}
+        replacedBy={row.replacedBy}
       />
       <div className="justify-self-end @2xl:justify-self-start">
-        <DocumentStatePill state={row.state} archived={row.notApplicable} />
+        <DocumentStatePill state={row.state} archived={row.notApplicable} replaced={Boolean(row.replacedBy)} />
       </div>
       <div className="text-sm">
         <DocumentExpiryCell

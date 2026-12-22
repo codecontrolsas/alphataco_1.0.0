@@ -1,26 +1,19 @@
 'use client';
 
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogFooter,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
-import InfoComponent from '@/shared/components/common/InfoComponent';
+import { StateBlock } from '@/shared/components/common/StateBlock';
 import { useQuery } from '@tanstack/react-query';
+import { Files } from 'lucide-react';
 import { useState } from 'react';
 import { getMultiDocumentUploadData } from '../actions/multi-upload-data.server';
-import UploadDocumentMultiEmployee from './UploadDocumentMultiEmployee';
-import UploadDocumentMultiEquipment from './UploadDocumentMultiEquipment';
+import UploadDocumentMultiForm from './UploadDocumentMultiForm';
 
 /**
- * Diálogo de carga multirrecurso. Sus datos (empleados o equipos, tipos, empresa) se piden al abrirlo y
+ * Panel de carga multirrecurso. Sus datos (empleados o equipos, tipos, empresa) se piden al abrirlo y
  * se vuelven a pedir cada vez (sin caché): nunca ofrece un recurso o un tipo desactualizado, y la lista
- * de documentos no paga esa carga si nadie abre el diálogo.
+ * de documentos no paga esa carga si nadie abre el panel.
  */
 function NewDocumentMulti({ onlyEmployees, onlyEquipment }: { onlyEmployees?: boolean; onlyEquipment?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -36,55 +29,49 @@ function NewDocumentMulti({ onlyEmployees, onlyEquipment }: { onlyEmployees?: bo
   });
 
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger asChild>
-        <Button variant="brand">Documento Multirecurso</Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent className="max-h-[90dvh] w-full overflow-y-auto">
-        <AlertDialogTitle>
-          {showEquipment ? 'Documento multirrecurso de equipos' : 'Documento multirrecurso del personal'}
-        </AlertDialogTitle>
-        <InfoComponent
-          iconSize="lg"
-          size="sm"
-          message={
-            'Desde aqui solo podras subir documentos faltantes, si deseas reemplazar o eliminar un documento, dirigete al documento en cuestion y realiza la accion deseada.'
-          }
-        />
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
+        <Button type="button" variant="brand">
+          <Files className="size-4" />
+          Documento para varios
+        </Button>
+      </SheetTrigger>
+      <SheetContent className="w-full gap-0 p-0 sm:max-w-xl">
+        <SheetHeader className="border-b px-6 py-4 pr-12">
+          <SheetTitle>Un documento para varios {showEquipment ? 'equipos' : 'empleados'}</SheetTitle>
+          <SheetDescription>El mismo archivo queda guardado en el legajo de cada uno.</SheetDescription>
+        </SheetHeader>
         {isLoading && (
-          <div className="space-y-3" role="status" aria-label="Cargando datos del formulario">
+          <div className="space-y-4 p-6" role="status" aria-label="Cargando datos del formulario">
+            <Skeleton className="h-16 w-full" />
             <Skeleton className="h-10 w-full" />
             <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-24 w-full" />
           </div>
         )}
         {isError && (
-          <div className="space-y-2 text-sm" role="alert">
-            <p>No se pudieron cargar los datos del formulario.</p>
-            <Button type="button" variant="outline" onClick={() => refetch()}>
-              Reintentar
-            </Button>
-          </div>
+          <StateBlock
+            variant="error"
+            title="No se pudieron cargar los datos"
+            description="Revisá la conexión y probá de nuevo."
+            action={
+              <Button type="button" variant="outline" onClick={() => refetch()}>
+                Reintentar
+              </Button>
+            }
+          />
         )}
-        {data &&
-          (showEquipment ? (
-            <UploadDocumentMultiEquipment
-              currentCompany={data.currentCompany}
-              allDocumentTypes={data.equipmentDocumentTypes}
-              equipments={data.equipments}
-            />
-          ) : (
-            <UploadDocumentMultiEmployee
-              employees={data.employees}
-              allDocumentTypes={data.employeeDocumentTypes}
-              currentCompany={data.currentCompany}
-            />
-          ))}
-        <AlertDialogFooter className="hidden">
-          <AlertDialogCancel id="close-create-document-modal">Cerrar</AlertDialogCancel>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+        {data && (
+          <UploadDocumentMultiForm
+            resource={showEquipment ? 'equipo' : 'empleado'}
+            options={showEquipment ? data.equipments : data.employees}
+            allDocumentTypes={showEquipment ? data.equipmentDocumentTypes : data.employeeDocumentTypes}
+            currentCompany={data.currentCompany}
+            onClose={() => setOpen(false)}
+          />
+        )}
+      </SheetContent>
+    </Sheet>
   );
 }
 

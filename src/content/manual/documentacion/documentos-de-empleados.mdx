@@ -13,7 +13,7 @@ Los documentos **no se crean a mano uno por uno**: cuando un tipo de documento e
 
 ## Qué ves en la pantalla
 
-Arriba está el botón **Documento Multirecurso** (para cargar un mismo documento a varios empleados a la vez) y, debajo, dos subpestañas:
+Arriba está el botón **Documento para varios** (para cargar un mismo documento a varios empleados a la vez) y, debajo, dos subpestañas:
 
 - **Documentos Permanentes**: documentos que se presentan una vez y valen hasta su vencimiento (o no vencen): DNI, carnet, apto médico, etc.
 - **Documentos Mensuales**: documentos que se presentan **por período** (mes y año): recibos, formularios de cargas sociales, etc. Cada período es un documento distinto.
@@ -114,21 +114,25 @@ Si el documento ya estaba presentado para ese período, el sistema avisa **El do
 ## Cómo cargar un documento a varios empleados (multirecurso)
 
 <Steps>
-  <Step title="Abrí la carga multirecurso">Hacé clic en **Documento Multirecurso**.</Step>
+  <Step title="Abrí la carga multirecurso">Hacé clic en **Documento para varios**.</Step>
   <Step title="Elegí el tipo">En **Tipo de documento** aparecen solo los tipos marcados como multirecurso.</Step>
   <Step title="Elegí los empleados">
     En **Empleados** seleccioná a quiénes aplica (la opción **Todos** los marca a todos). Cada empleado se identifica
     por nombre y CUIL.
   </Step>
   <Step title="Completá vencimiento o período y el archivo">
-    Según el tipo, cargá la **Fecha de validez** o el **Período**, y elegí el **Documento**.
+    Según el tipo, cargá la **Vencimiento** o el **Período**, y elegí el **Archivo**.
   </Step>
   <Step title="Enviá">
-    Hacé clic en **Enviar**. El aviso **Documento cargado (N recursos)** confirma a cuántos empleados se vinculó.
+    Hacé clic en **Cargar**. El aviso **Documento cargado en N empleados** confirma a cuántos se les cargó.
   </Step>
 </Steps>
 
-Esta carga solo completa documentos **faltantes**. Para reemplazar o eliminar uno ya cargado, andá al documento puntual.
+### Renovar un documento a varios empleados a la vez
+
+En el mismo formulario elegí **Renovar** y el tipo: quedan seleccionados todos los que ya lo tienen, y podés destildar los que no quieras incluir. Si alguno lo tiene vigente, elegís si se renueva o si mantiene el actual. Cargá la nueva fecha y el archivo, y hacé clic en **Renovar**. El archivo anterior queda en **Anteriores**, dentro del detalle del documento.
+
+Para eliminar uno ya cargado, andá al documento puntual.
 
 ## Reemplazar, renovar y eliminar
 
@@ -177,7 +181,7 @@ Un tipo de documento puede estar marcado como **privado** (por ejemplo, document
 | ----------------------------------- | ---------------------------------------------------------------------------------- |
 | Ver la pestaña                      | **Ver** en Documentos de Empleados                                                 |
 | Ver cada subpestaña                 | **Ver** en Permanentes o Mensuales                                                 |
-| **Documento Multirecurso**          | **Crear** en Documentos de Empleados                                               |
+| **Documento para varios**          | **Crear** en Documentos de Empleados                                               |
 | **Subir documento** en un pendiente | **Editar** en Permanentes o Mensuales (o **Subir privados** si el tipo es privado) |
 | Ver documentos privados             | **Ver privados** en Documentos de Empleados                                        |
 | **Ver documento**                   | **Ver** en la subpestaña y en Detalle de Documento                                 |

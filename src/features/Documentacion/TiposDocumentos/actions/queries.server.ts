@@ -91,8 +91,8 @@ const DOC_TYPE_SELECT = {
   created_at: true,
 } as const;
 
-/** Select para edición: DOC_TYPE_SELECT + `conditions` (JSON pesado, sólo acá). */
-const DOC_TYPE_EDIT_SELECT = { ...DOC_TYPE_SELECT, conditions: true } as const;
+/** Select para edición: DOC_TYPE_SELECT + `conditions` (JSON pesado) y los reemplazos, sólo acá. */
+const DOC_TYPE_EDIT_SELECT = { ...DOC_TYPE_SELECT, conditions: true, replaced_by_type_ids: true } as const;
 
 // ============================================================================
 // INTERNAL HELPERS
@@ -283,11 +283,51 @@ export async function getDocumentTypeForEdit(id: string) {
   try {
     const companyId = await getActiveCompanyId();
     await assertDocTypeIdPermission(id, companyId, 'view');
-    return await findScopedDocumentType(prisma, id, companyId, DOC_TYPE_EDIT_SELECT);
+    const docType = await findScopedDocumentType(prisma, id, companyId, DOC_TYPE_EDIT_SELECT);
+    const canViewPrivate = await hasDocTypePermission(docType.applies, 'view_private');
+    const replacements = docType.replaced_by_type_ids.length
+      ? await prisma.document_types.findMany({
+          where: { id: { in: docType.replaced_by_type_ids }, company_id: companyId },
+          select: { id: true, name: true, private: true },
+        })
+      : [];
+    return {
+      ...docType,
+      /** Nombres de los reemplazos elegidos; el de un tipo privado no viaja sin permiso. */
+      replacements: replacements.map((r) => ({
+        id: r.id,
+        name: r.private && !canViewPrivate ? 'Documento privado' : r.name,
+      })),
+    };
   } catch (error) {
     logger.error('Error al obtener tipo de documento para editar', {
       data: { error, id },
     });
+    throw error;
+  }
+}
+
+/** Tipos activos del mismo alcance que se pueden elegir como reemplazo de otro (`excludeId`: el que se edita). */
+export async function searchReplacementTypes(applies: document_applies, query: string, excludeId?: string) {
+  try {
+    const companyId = await getActiveCompanyId();
+    await assertDocTypePermission(applies, 'view');
+    const canViewPrivate = await hasDocTypePermission(applies, 'view_private');
+    return await prisma.document_types.findMany({
+      where: {
+        company_id: companyId,
+        applies,
+        is_active: true,
+        name: { contains: query.trim(), mode: 'insensitive' },
+        ...(excludeId ? { id: { not: excludeId } } : {}),
+        ...(canViewPrivate ? {} : { NOT: { private: true } }),
+      },
+      select: { id: true, name: true },
+      orderBy: { name: 'asc' },
+      take: 20,
+    });
+  } catch (error) {
+    logger.error('Error al buscar documentos de reemplazo', { data: { error, applies } });
     throw error;
   }
 }
@@ -355,6 +395,7 @@ async function loadDraftApplicability(
     downDocument: false,
     isPrivate: false,
     multiresource: false,
+    replacedByTypeIds: [],
     scope: { special: true, conditions: conditionsJson },
   };
   const dataset = await loadComplianceDataset(prisma, {

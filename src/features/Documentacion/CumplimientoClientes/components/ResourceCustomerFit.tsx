@@ -1,5 +1,6 @@
 import { getReviewAccess } from '@/features/Documentacion/ControlDocumental/lib/review-access.server';
 import { Logger } from '@/lib/logger';
+import { cn } from '@/lib/utils';
 import { getActiveCompanyId } from '@/shared/lib/tenant';
 import { getVisibleFitKinds, loadResourceCustomerFits } from '../lib/customer-compliance.server';
 import type { FitResourceKind } from '../lib/customer-fit';
@@ -12,7 +13,16 @@ const logger = new Logger('features/Documentacion/CumplimientoClientes/ResourceC
  * no para otro). Sin permiso de documentación, sin afectaciones o si falla el cálculo, no muestra nada: es información
  * extra de la cabecera, no debe romperla.
  */
-export async function ResourceCustomerFit({ kind, resourceId }: { kind: FitResourceKind; resourceId: string }) {
+export async function ResourceCustomerFit({
+  kind,
+  resourceId,
+  framed = false,
+}: {
+  kind: FitResourceKind;
+  resourceId: string;
+  /** Con tarjeta propia, para cuando no va dentro de la cabecera. */
+  framed?: boolean;
+}) {
   const kinds = await getVisibleFitKinds();
   if (!kinds.includes(kind)) return null;
   try {
@@ -22,7 +32,12 @@ export async function ResourceCustomerFit({ kind, resourceId }: { kind: FitResou
     ]);
     if (fits.length === 0) return null;
     return (
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1 text-sm">
+      <div
+        className={cn(
+          'flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm',
+          framed ? 'bg-card rounded-xl border px-5 py-3' : 'pt-1'
+        )}
+      >
         <span className="text-muted-foreground">Por cliente:</span>
         {fits.map((f) => (
           <span key={f.customerId} className="inline-flex max-w-full flex-wrap items-center gap-1.5">

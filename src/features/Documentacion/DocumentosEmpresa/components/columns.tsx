@@ -58,6 +58,7 @@ function ActionsCell({ doc, isMonthly }: { doc: CompanyDocListItem; isMonthly: b
       documentId={doc.id}
       documentName={doc.document_types?.name}
       state={doc.state}
+      archived={doc.notApplicable}
       resource="Empresa"
       viewTab={isMonthly ? 'docs-empresa-mensuales' : 'docs-empresa-permanentes'}
     />
@@ -92,6 +93,7 @@ export function getCompanyDocsColumns(isMonthly: boolean): ColumnDef<CompanyDocL
           name={row.original.document_types?.name}
           mandatory={row.original.document_types?.mandatory}
           period={isMonthly ? row.original.period : null}
+          replacedBy={row.original.replacedBy}
         />
       ),
       enableSorting: true,
@@ -107,7 +109,9 @@ export function getCompanyDocsColumns(isMonthly: boolean): ColumnDef<CompanyDocL
       id: 'state',
       accessorKey: 'state',
       ...titled('Estado'),
-      cell: ({ row }) => <DocumentStatePill state={row.original.state} />,
+      cell: ({ row }) => (
+        <DocumentStatePill state={row.original.state} replaced={Boolean(row.original.replacedBy)} />
+      ),
       enableSorting: true,
       filterFn: (row, id, value: string[]) => {
         const val = row.getValue(id) as string | null;
@@ -125,6 +129,7 @@ export function getCompanyDocsColumns(isMonthly: boolean): ColumnDef<CompanyDocL
         <DocumentExpiryCell
           validity={row.original.document_types?.explired ? parseCompanyValidity(row.original.validity) : null}
           state={row.original.state}
+          archived={Boolean(row.original.replacedBy)}
           missing={row.original.isMissing}
         />
       ),
