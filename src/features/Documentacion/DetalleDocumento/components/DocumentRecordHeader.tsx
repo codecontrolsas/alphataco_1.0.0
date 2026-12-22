@@ -88,7 +88,7 @@ export function DocumentRecordHeader({
                       : `Vence en ${expiringSoonDays} ${expiringSoonDays === 1 ? 'día' : 'días'}`}
                   </Badge>
                 )}
-                {state && document.deny_reason && (
+                {state === 'rechazado' && document.deny_reason && (
                   <Badge variant={denyReasonBadgeVariant(state)} className="capitalize">
                     {document.deny_reason}
                   </Badge>
