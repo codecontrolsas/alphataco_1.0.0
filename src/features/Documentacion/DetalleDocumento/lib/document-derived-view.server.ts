@@ -23,6 +23,8 @@ export interface DocumentDerivedView {
   expiringSoon: boolean;
   /** Días hasta el vencimiento (negativo si venció); `null` si el tipo no vence o no hay fecha. */
   daysToExpiry: number | null;
+  /** La empresa usa el control documental por cliente. */
+  hasControl: boolean;
 }
 
 /**
@@ -42,7 +44,8 @@ export async function getDocumentDerivedView(
   const doc = (dataset.docsByResource.get(resourceId) ?? []).find((d) => d.id === documentId);
   if (!doc) return null;
   const type = dataset.types.find((t) => t.id === doc.typeId);
-  if (!type) return { state: 'presentado', notApplicable: true, expiringSoon: false, daysToExpiry: null };
+  if (!type)
+    return { state: 'aprobado', notApplicable: true, expiringSoon: false, daysToExpiry: null, hasControl: false };
 
   const today = arToday();
   const state = deriveState(type, doc, today);
@@ -54,5 +57,11 @@ export async function getDocumentDerivedView(
     daysToExpiry >= 0 &&
     daysToExpiry <= EXPIRING_SOON_DAYS;
 
-  return { state, notApplicable: !typeAppliesTo(type, resource), expiringSoon, daysToExpiry };
+  return {
+    state,
+    notApplicable: !typeAppliesTo(type, resource),
+    expiringSoon,
+    daysToExpiry,
+    hasControl: dataset.control !== null,
+  };
 }

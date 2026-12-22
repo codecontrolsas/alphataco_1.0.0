@@ -17,7 +17,7 @@ import { z } from 'zod';
 import { simulateCustomerAssignment, type SimulationOutput } from '../../actions/customer-compliance';
 import type { PlannerOptions } from '../../lib/customer-compliance.server';
 import type { FitResourceKind } from '../../lib/customer-fit';
-import { conditionText, formatIsoDay, issueText } from '../../utils/issue-text';
+import { conditionText, formatIsoDay, issueText, reviewText } from '../../utils/issue-text';
 import { FitStatusBadge } from '../FitStatusBadge';
 
 const logger = new Logger('AssignmentPlannerClient');
@@ -243,6 +243,7 @@ function PlannerResults({ output }: { output: SimulationOutput }) {
   const counts = {
     ok: results.filter((r) => r.fit.s === 'ok' && r.unavailability.length === 0).length,
     risk: results.filter((r) => r.fit.s === 'expiring' || (r.fit.s === 'ok' && r.unavailability.length > 0)).length,
+    review: results.filter((r) => r.fit.s === 'review').length,
     blocked: results.filter((r) => r.fit.s === 'blocked').length,
   };
 
@@ -253,7 +254,8 @@ function PlannerResults({ output }: { output: SimulationOutput }) {
           Resultado para {customerName} del {formatIsoDay(window.from)} al {formatIsoDay(window.to)}
         </h3>
         <p role="status" className="text-muted-foreground text-sm tabular-nums">
-          {counts.ok} listos · {counts.risk} con riesgo · {counts.blocked} no cumplen
+          {counts.ok} listos · {counts.risk} con riesgo
+          {counts.review > 0 && ` · ${counts.review} en revisión`} · {counts.blocked} no cumplen
         </p>
       </div>
 
@@ -279,12 +281,21 @@ function PlannerResults({ output }: { output: SimulationOutput }) {
                 <FitStatusBadge status={r.fit.s} hasWindow={window.to > window.from} />
               </div>
 
-              {(r.fit.o || r.fit.b.length > 0 || r.fit.e.length > 0 || r.unavailability.length > 0) && (
+              {(r.fit.o ||
+                r.fit.b.length > 0 ||
+                (r.fit.r?.length ?? 0) > 0 ||
+                r.fit.e.length > 0 ||
+                r.unavailability.length > 0) && (
                 <ul className="space-y-0.5 text-sm">
                   {r.fit.o && <li className="text-danger-subtle-foreground">{conditionText(r.fit.o)}</li>}
                   {r.fit.b.map((i) => (
                     <li key={`b-${i.t}`} className="text-danger-subtle-foreground">
                       {issueText(i, typeNames, 'blocking')}
+                    </li>
+                  ))}
+                  {r.fit.r?.map((i) => (
+                    <li key={`r-${i.t}`} className="text-info-subtle-foreground">
+                      {reviewText(i, typeNames)}
                     </li>
                   ))}
                   {r.fit.e.map((i) => (

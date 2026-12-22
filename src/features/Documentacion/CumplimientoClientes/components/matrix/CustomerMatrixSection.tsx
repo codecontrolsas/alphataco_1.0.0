@@ -1,4 +1,5 @@
 import { Card, CardContent } from '@/components/ui/card';
+import { getReviewAccess } from '@/features/Documentacion/ControlDocumental/lib/review-access.server';
 import { StateBlock } from '@/shared/components/common/StateBlock';
 import { getActiveCompanyId } from '@/shared/lib/tenant';
 import { getVisibleFitKinds, loadCustomerMatrix } from '../../lib/customer-compliance.server';
@@ -16,11 +17,16 @@ export async function CustomerMatrixSection({ initialCustomerId }: { initialCust
     );
   }
 
-  const matrix = await loadCustomerMatrix(companyId, kinds);
+  const [matrix, access] = await Promise.all([loadCustomerMatrix(companyId, kinds), getReviewAccess(kinds[0])]);
   return (
     <Card>
       <CardContent>
-        <CustomerMatrixClient matrix={matrix} kinds={kinds} initialCustomerId={initialCustomerId} />
+        <CustomerMatrixClient
+          matrix={matrix}
+          kinds={kinds}
+          initialCustomerId={initialCustomerId}
+          canOpenReview={matrix.hasControl && access.canView}
+        />
       </CardContent>
     </Card>
   );

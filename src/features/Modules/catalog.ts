@@ -22,6 +22,7 @@ export const MODULE_KEYS = [
   'equipos',
   'documentacion',
   'clientes',
+  'control_documental',
   'operaciones',
   'certificacion',
   'facturacion',
@@ -394,6 +395,20 @@ export const MODULE_CATALOG: Readonly<Record<ModuleKey, ModuleDef>> = {
       'price_update_rules',
       'price_update_runs',
     ],
+  },
+  control_documental: {
+    key: 'control_documental',
+    name: 'Control documental por cliente',
+    description:
+      'Presentar, aprobar o rechazar cada documento por cliente. La empresa lo enciende en Configuración; sin él, lo vigente vale como aprobado.',
+    requires: ['documentacion', 'clientes'],
+    softDeps: [],
+    tabs: ['documentacion:revision-por-cliente', 'configuracion:documentos:control-documental'],
+    routes: [],
+    jobs: [],
+    buckets: [],
+    tables: ['document_control_settings', 'document_customer_reviews'],
+    onEnable: 'reconcile-documents',
   },
   operaciones: {
     key: 'operaciones',

@@ -26,17 +26,21 @@ export function useDocumentListFacets(singleFacet: SingleFacetAction, resourceId
       columnId: string,
       enumValues: string[],
       labels: Record<string, string>,
-      icons?: Record<string, LucideIcon | undefined>
+      icons?: Record<string, LucideIcon | undefined>,
+      hideWhenEmpty?: string
     ) =>
       async (params: DataTableSearchParams): Promise<FacetResult> => {
         const { counts } = await singleFacet(columnId, params, resourceId);
         return {
           options: [
-            ...enumValues.map((value) => ({
-              value,
-              label: labels[value] ?? value,
-              ...(icons?.[value] ? { icon: icons[value] } : {}),
-            })),
+            // Un estado optativo (p. ej. «En revisión», que solo existe con el control documental) no se ofrece en cero.
+            ...enumValues
+              .filter((value) => value !== hideWhenEmpty || (counts.get(value) ?? 0) > 0)
+              .map((value) => ({
+                value,
+                label: labels[value] ?? value,
+                ...(icons?.[value] ? { icon: icons[value] } : {}),
+              })),
             ...(counts.has(NULL_FILTER_VALUE)
               ? [{ value: NULL_FILTER_VALUE, label: 'Sin estado', icon: CircleOff }]
               : []),
@@ -50,7 +54,13 @@ export function useDocumentListFacets(singleFacet: SingleFacetAction, resourceId
   /** Estado del documento, con los mismos labels e íconos que la pill de la tabla. */
   const makeStateFetchFacet = useCallback(
     () =>
-      makeEnumFetchFacet('state', Object.keys(documentListStateLabels), documentListStateLabels, documentStateIcons),
+      makeEnumFetchFacet(
+        'state',
+        Object.keys(documentListStateLabels),
+        documentListStateLabels,
+        documentStateIcons,
+        'presentado'
+      ),
     [makeEnumFetchFacet]
   );
 

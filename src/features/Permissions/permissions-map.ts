@@ -478,6 +478,14 @@ export const PERMISSIONS = {
             parent: 'documentos',
             allowedActions: ['view', 'update', 'create', 'view_private'],
           },
+          // Del módulo `control_documental`: con el módulo apagado no se ve (ticket 967).
+          'control-documental': {
+            slug: 'control-documental',
+            name: 'Control documental',
+            tabId: '60000000-0000-0000-0000-000000000967',
+            parent: 'documentos',
+            allowedActions: ['view', 'update'],
+          },
         },
       },
     },
@@ -907,6 +915,15 @@ export const PERMISSIONS = {
             allowedActions: ['view', 'update'],
           },
         },
+      },
+      // Decisión de cada cliente sobre un documento (ticket 967). Del módulo `control_documental`.
+      'revision-por-cliente': {
+        slug: 'revision-por-cliente',
+        name: 'Revisión por cliente',
+        tabId: '50000000-0000-0000-0000-000000000967',
+        parent: null,
+        allowedActions: ['view', 'approve'],
+        subtabs: {},
       },
       'detalle-de-documento': {
         slug: 'detalle-de-documento',

@@ -17,7 +17,7 @@ interface DocumentStatusChipProps {
 /**
  * Estado documental del recurso en la cabecera de su ficha: chip con tono del sistema y, si hay
  * conteo, "N de M vigentes" más el resto por estado. Los números cierran: vigentes + vencidos +
- * pendientes + rechazados + presentados = M ("vencen pronto" es parte de los vigentes y va entre paréntesis).
+ * faltantes + rechazados + en revisión = M ("vencen pronto" es parte de los vigentes y va entre paréntesis).
  * Devuelve un fragmento para entrar en la fila de insignias de la cabecera.
  */
 export function DocumentStatusChip({ status, summary }: DocumentStatusChipProps) {
@@ -29,9 +29,9 @@ export function DocumentStatusChip({ status, summary }: DocumentStatusChipProps)
   const rest = summary
     ? [
         summary.overdue > 0 && `${summary.overdue} ${summary.overdue === 1 ? 'vencido' : 'vencidos'}`,
-        summary.missing > 0 && `${summary.missing} ${summary.missing === 1 ? 'pendiente' : 'pendientes'}`,
+        summary.missing > 0 && `${summary.missing} ${summary.missing === 1 ? 'faltante' : 'faltantes'}`,
         summary.rejected > 0 && `${summary.rejected} ${summary.rejected === 1 ? 'rechazado' : 'rechazados'}`,
-        summary.inReview > 0 && `${summary.inReview} ${summary.inReview === 1 ? 'presentado' : 'presentados'}`,
+        summary.inReview > 0 && `${summary.inReview} en revisión`,
       ].filter(Boolean)
     : [];
 

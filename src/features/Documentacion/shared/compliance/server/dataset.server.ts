@@ -9,6 +9,7 @@ import {
 } from '../../../TiposDocumentos/config/documentConditions';
 import { resolveTypeScope } from '../applicability';
 import { arCurrentPeriod, arToday, parseValidity } from '../dates';
+import { customersForType, generalDenyReason, generalStoredState, type DocumentControl } from '../document-control';
 import { evaluateResource } from '../evaluation';
 import type {
   ComplianceApplies,
@@ -18,6 +19,7 @@ import type {
   ComplianceType,
   ResourceEvaluation,
 } from '../types';
+import { loadDocumentControl } from './document-control.server';
 
 const logger = new Logger('features/Documentacion/compliance');
 
@@ -55,6 +57,8 @@ export interface ComplianceDataset {
   docsByResource: Map<string, ComplianceDoc[]>;
   /** Datos de presentación por id de documento; vacío salvo que se pida `includeDocExtras`. */
   docExtras: Map<string, ComplianceDocExtra>;
+  /** Control documental por cliente; `null` si está apagado (o la carga no incluye documentos). */
+  control: DocumentControl | null;
 }
 
 export interface LoadComplianceOptions {
@@ -359,6 +363,7 @@ async function loadDocs(db: ComplianceDb, options: LoadComplianceOptions): Promi
           id: row.id,
           typeId: row.id_document_types,
           storedState: row.state,
+          uploadState: row.state,
           validityDay,
           period: row.period,
           path: row.document_path,
@@ -420,6 +425,33 @@ async function loadDocs(db: ComplianceDb, options: LoadComplianceOptions): Promi
 }
 
 /**
+ * Aplica el control documental a los documentos cargados: su estado general (y el motivo, si algún cliente lo rechazó).
+ * Los documentos de empresa no se presentan por cliente: vigentes valen como aprobados.
+ */
+function applyControl(
+  docs: LoadedDocs,
+  types: readonly ComplianceType[],
+  resources: readonly ComplianceResource[],
+  control: DocumentControl | null
+): void {
+  const typeById = new Map(types.map((t) => [t.id, t]));
+  const resourceById = new Map(resources.map((r) => [r.id, r]));
+  for (const [resourceId, list] of docs.byResource) {
+    const resource = resourceById.get(resourceId);
+    for (const doc of list) {
+      const type = typeById.get(doc.typeId);
+      const state = generalStoredState(doc, type, resource, control);
+      doc.storedState = state;
+      const extra = docs.extras.get(doc.id);
+      if (control && extra && type && resource && state === 'rechazado') {
+        extra.denyReason =
+          generalDenyReason(doc, customersForType(type, resource, control), control) ?? extra.denyReason;
+      }
+    }
+  }
+}
+
+/**
  * Carga todo lo que el motor puro necesita para evaluar los recursos de una empresa:
  * tipos del perímetro (globales o propios, activos e inactivos), recursos con las columnas que
  * las condiciones registradas pueden consultar, pivotes M:M y documentos con archivo.
@@ -432,15 +464,15 @@ export async function loadComplianceDataset(
 ): Promise<ComplianceDataset> {
   const { companyId, kind } = options;
   if (options.resourceIds && options.resourceIds.length === 0) {
-    return { types: [], resources: [], docsByResource: new Map(), docExtras: new Map() };
+    return { types: [], resources: [], docsByResource: new Map(), docExtras: new Map(), control: null };
   }
 
-  const [types, resources, docs] = await Promise.all([
+  const withDocs = options.includeDocs !== false;
+  const [types, resources, docs, control] = await Promise.all([
     loadTypes(db, companyId, kind),
     loadResources(db, options),
-    options.includeDocs === false
-      ? Promise.resolve<LoadedDocs>({ byResource: new Map(), extras: new Map() })
-      : loadDocs(db, options),
+    withDocs ? loadDocs(db, options) : Promise.resolve<LoadedDocs>({ byResource: new Map(), extras: new Map() }),
+    withDocs && kind !== 'Empresa' ? loadDocumentControl(db, companyId, kind, options.resourceIds) : null,
   ]);
 
   // La empresa no tiene pivotes: `relevantPivots` ya devuelve vacío para ella.
@@ -459,7 +491,10 @@ export async function loadComplianceDataset(
     }
   }
 
-  return { types, resources, docsByResource: docs.byResource, docExtras: docs.extras };
+  // Después de las pivotes: a qué clientes les corresponde un tipo depende de las condiciones del recurso.
+  applyControl(docs, types, resources, control);
+
+  return { types, resources, docsByResource: docs.byResource, docExtras: docs.extras, control };
 }
 
 /** Evalúa todos los recursos del dataset con la fecha y el período corrientes en hora argentina. */

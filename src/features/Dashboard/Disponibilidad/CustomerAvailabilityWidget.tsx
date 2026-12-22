@@ -35,7 +35,16 @@ function Num({ value, tone, label }: { value: number; tone: 'ok' | 'warn' | 'dan
   );
 }
 
-function CountsCells({ counts, people }: { counts: AvailabilityCounts | null; people: boolean }) {
+function CountsCells({
+  counts,
+  people,
+  showReview,
+}: {
+  counts: AvailabilityCounts | null;
+  people: boolean;
+  /** Con control documental: columna «En revisión». */
+  showReview: boolean;
+}) {
   if (!counts) return null;
   return (
     <>
@@ -45,6 +54,11 @@ function CountsCells({ counts, people }: { counts: AvailabilityCounts | null; pe
       <td className="px-2 py-2 text-right">
         <Num value={counts.expiring} tone="warn" label="por vencer" />
       </td>
+      {showReview && (
+        <td className="px-2 py-2 text-right">
+          <Num value={counts.review} tone="warn" label="en revisión" />
+        </td>
+      )}
       <td className="px-2 py-2 text-right">
         <Num value={counts.blocked} tone="danger" label="no cumplen" />
       </td>
@@ -109,7 +123,9 @@ export async function CustomerAvailabilityWidget() {
   return (
     <div className="space-y-3">
       <p className="text-muted-foreground text-sm">
-        «Por vencer»: cumple hoy, pero algo vence en los próximos 30 días. Tocá un cliente para ver el detalle.
+        «Por vencer»: cumple hoy, pero algo vence en los próximos 30 días.{' '}
+        {data.hasControl && '«En revisión»: está todo cargado, falta que el cliente lo apruebe. '}
+        Tocá un cliente para ver el detalle.
       </p>
       <div className="overflow-x-auto">
         <table className="w-full min-w-max text-sm">
@@ -120,12 +136,20 @@ export async function CustomerAvailabilityWidget() {
                 Cliente
               </th>
               {showPeople && (
-                <th scope="colgroup" colSpan={4} className="border-b px-2 py-1 text-center font-medium">
+                <th
+                  scope="colgroup"
+                  colSpan={data.hasControl ? 5 : 4}
+                  className="border-b px-2 py-1 text-center font-medium"
+                >
                   Personas
                 </th>
               )}
               {showEquipment && (
-                <th scope="colgroup" colSpan={3} className="border-b px-2 py-1 text-center font-medium">
+                <th
+                  scope="colgroup"
+                  colSpan={data.hasControl ? 4 : 3}
+                  className="border-b px-2 py-1 text-center font-medium"
+                >
                   Equipos
                 </th>
               )}
@@ -142,11 +166,18 @@ export async function CustomerAvailabilityWidget() {
                   <th scope="col" className="px-2 py-1 text-right font-medium">
                     Por vencer
                   </th>
+                  {data.hasControl && (
+                    <th scope="col" className="px-2 py-1 text-right font-medium">
+                      En revisión
+                    </th>
+                  )}
                   <th scope="col" className="px-2 py-1 text-right font-medium">
                     No cumplen
                   </th>
                   <th scope="col" className="px-2 py-1 text-right font-medium">
-                    Franco o licencia hoy
+                    Franco o
+                    <br />
+                    licencia hoy
                   </th>
                 </>
               )}
@@ -158,8 +189,15 @@ export async function CustomerAvailabilityWidget() {
                   <th scope="col" className="px-2 py-1 text-right font-medium">
                     Por vencer
                   </th>
+                  {data.hasControl && (
+                    <th scope="col" className="px-2 py-1 text-right font-medium">
+                      En revisión
+                    </th>
+                  )}
                   <th scope="col" className="px-2 py-1 text-right font-medium">
-                    No cumplen o no operativos
+                    No cumplen o
+                    <br />
+                    no operativos
                   </th>
                 </>
               )}
@@ -176,8 +214,10 @@ export async function CustomerAvailabilityWidget() {
                     {customer.name}
                   </Link>
                 </th>
-                {showPeople && <CountsCells counts={customer.people} people />}
-                {showEquipment && <CountsCells counts={customer.equipment} people={false} />}
+                {showPeople && <CountsCells counts={customer.people} people showReview={data.hasControl} />}
+                {showEquipment && (
+                  <CountsCells counts={customer.equipment} people={false} showReview={data.hasControl} />
+                )}
                 <td className="px-2 py-2 text-right">
                   <Link
                     href={plannerHref(customer.id)}

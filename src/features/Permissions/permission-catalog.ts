@@ -314,6 +314,14 @@ export const ACTION_OVERRIDES: Partial<Record<PermissionOverrideKey, ActionOverr
   'configuracion:tipos-docs-equipos:view_private': { description: 'Ver tipos de documento privados' },
   'configuracion:tipos-docs-empresa:view_private': { description: 'Ver tipos de documento privados' },
 
+  // Control documental por cliente
+  'configuracion:control-documental:update': { description: 'Encender o apagar el control documental de la empresa' },
+  'documentacion:revision-por-cliente:view': { description: 'Ver en qué estado está cada documento para cada cliente' },
+  'documentacion:revision-por-cliente:approve': {
+    name: 'Revisar',
+    description: 'Marcar como presentado, aprobar o rechazar documentos para cada cliente',
+  },
+
   // Operaciones
   'operaciones:detalle-parte-diario:assign_resources': { description: 'Asignar personal y equipos al parte' },
 

@@ -84,7 +84,13 @@ export type StoredDocumentState = string;
 export interface ComplianceDoc {
   id: string;
   typeId: string;
+  /**
+   * Estado con el que evalúa el motor. El cargador lo deriva del control documental (`document-control.ts`): sin control,
+   * lo cargado es `aprobado`; con control, sale de lo que decidió cada cliente.
+   */
   storedState: StoredDocumentState | null;
+  /** Estado crudo de la fila en la base, antes del control documental. */
+  uploadState: StoredDocumentState | null;
   /** Vencimiento `YYYY-MM-DD` (ya en hora argentina), o `null`. */
   validityDay: string | null;
   /** Período crudo (`YYYY-MM` o `MM/YYYY`), o `null`. */
