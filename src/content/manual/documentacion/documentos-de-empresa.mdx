@@ -2,7 +2,7 @@
 title: Documentos de empresa
 summary: La documentación de la propia empresa (habilitaciones, constancias, seguros, presentaciones mensuales): qué está pendiente, cómo se sube y cómo se mantiene al día.
 keywords: documentos, empresa, habilitación, constancia, afip, arca, seguro, art, permanentes, mensuales, pendiente, subir, vencimiento, período, privados
-updated: 2026-10-07
+updated: 2026-12-22
 ---
 
 La pestaña **Documentos de Empresa** reúne los documentos que la empresa tiene que tener al día sobre sí misma: constancias, habilitaciones, pólizas, presentaciones mensuales y todo lo que piden los clientes o los organismos. A diferencia de los documentos de empleados y equipos, cada documento existe **una sola vez** (es de la empresa activa).
@@ -15,15 +15,15 @@ Los documentos obligatorios aparecen solos: cuando se configura un tipo de docum
 
 Dos subpestañas: **Documentos Permanentes** y **Documentos Mensuales** (estos últimos se presentan por período).
 
-| Columna | Qué muestra |
-|---|---|
-| **Nombre del documento** | El tipo de documento. |
-| **Estado** | **Pendiente**, **Presentado**, **Aprobado**, **Rechazado** o **Vencido**. |
-| **Mandatorio** | Si el tipo es obligatorio. |
-| **Subido por** | Quién lo cargó; **Pendiente** si todavía no se subió. |
-| **Fecha de carga** | Cuándo se subió. |
-| **Vencimiento** | La fecha de vencimiento; **No vence** si el tipo no vence y **Pendiente** si falta cargarlo. |
-| **Período** | (Solo mensuales) el mes al que corresponde. |
+| Columna                  | Qué muestra                                                                                  |
+| ------------------------ | -------------------------------------------------------------------------------------------- |
+| **Nombre del documento** | El tipo de documento.                                                                        |
+| **Estado**               | **Faltante**, **En revisión**, **Aprobado**, **Rechazado** o **Vencido**.                    |
+| **Mandatorio**           | Si el tipo es obligatorio.                                                                   |
+| **Subido por**           | Quién lo cargó; **Pendiente** si todavía no se subió.                                        |
+| **Fecha de carga**       | Cuándo se subió.                                                                             |
+| **Vencimiento**          | La fecha de vencimiento; **No vence** si el tipo no vence y **Pendiente** si falta cargarlo. |
+| **Período**              | (Solo mensuales) el mes al que corresponde.                                                  |
 
 En la última columna aparece **Subir** si el documento todavía no se cargó, o **Ver** para abrir el <GuideLink to="detalle-de-documento">detalle del documento</GuideLink>.
 
@@ -34,18 +34,16 @@ En la última columna aparece **Subir** si el documento todavía no se cargó, o
 ## Cómo subir un documento de la empresa
 
 <Steps>
-<Step title="Abrí la carga">
-En la fila del documento pendiente, hacé clic en **Subir**. Se abre **Subir documento** con el tipo ya elegido.
-</Step>
-<Step title="Elegí el archivo">
-En **Archivo** seleccioná el documento.
-</Step>
-<Step title="Completá vencimiento o período">
-Si el tipo vence, la **Fecha de vencimiento** es obligatoria. Si es mensual, elegí el **Periodo**.
-</Step>
-<Step title="Confirmá">
-Hacé clic en **Subir**. Vas a ver **Documento subido con exito** y la fila pasa a **Presentado**.
-</Step>
+  <Step title="Abrí la carga">
+    En la fila del documento pendiente, hacé clic en **Subir**. Se abre **Subir documento** con el tipo ya elegido.
+  </Step>
+  <Step title="Elegí el archivo">En **Archivo** seleccioná el documento.</Step>
+  <Step title="Completá vencimiento o período">
+    Si el tipo vence, la **Fecha de vencimiento** es obligatoria. Si es mensual, elegí el **Periodo**.
+  </Step>
+  <Step title="Confirmá">
+    Hacé clic en **Subir**. Vas a ver **Documento subido con exito** y la fila pasa a **Aprobado**.
+  </Step>
 </Steps>
 
 Si el documento ya tenía archivo, el sistema avisa **Este documento ya se encuentra subido**: para cambiarlo, entrá con **Ver** y usá **Renovar** o **Reemplazar** en la pestaña **Actualizar**.
@@ -64,16 +62,17 @@ Si un tipo de documento de empresa está marcado como privado, solo lo ven quien
 
 ## Permisos
 
-| Acción | Permiso |
-|---|---|
-| Ver la pestaña | **Ver** en Documentos de Empresa |
-| Ver cada subpestaña | **Ver** en Permanentes o Mensuales |
-| Ver documentos privados | **Ver privados** en Documentos de Empresa |
-| Abrir el detalle (**Ver**) | **Ver** en Detalle de Documento |
-| Renovar, reemplazar o eliminar | **Editar** en Detalle de Documento |
+| Acción                         | Permiso                                   |
+| ------------------------------ | ----------------------------------------- |
+| Ver la pestaña                 | **Ver** en Documentos de Empresa          |
+| Ver cada subpestaña            | **Ver** en Permanentes o Mensuales        |
+| Ver documentos privados        | **Ver privados** en Documentos de Empresa |
+| Abrir el detalle (**Ver**)     | **Ver** en Detalle de Documento           |
+| Renovar, reemplazar o eliminar | **Editar** en Detalle de Documento        |
 
 ## Problemas frecuentes
 
 <Callout type="warning" title="Falta un documento que la empresa debería tener">
-Solo aparecen como pendientes los tipos de documento **obligatorios** para la empresa. Si el que necesitás no está, revisá su configuración en <GuideLink to="tipos-de-documento">Tipos de documento</GuideLink>.
+  Solo aparecen como pendientes los tipos de documento **obligatorios** para la empresa. Si el que necesitás no está,
+  revisá su configuración en <GuideLink to="tipos-de-documento">Tipos de documento</GuideLink>.
 </Callout>

@@ -18,6 +18,8 @@ import { FitCellDetail } from '../FitCellDetail';
 
 const logger = new Logger('CustomerMatrixClient');
 
+const BY_TYPE_COLUMNS = ['missing', 'rejected', 'expired', 'review', 'expiring'] as const;
+
 const PAGE_SIZE = 50;
 const ALL = 'all';
 
@@ -29,6 +31,7 @@ const KIND_LABEL: Record<FitResourceKind, { tab: string; noun: string; column: s
 const STATUS_FILTERS: { value: CustomerFitStatus | typeof ALL; label: string }[] = [
   { value: ALL, label: 'Todos los estados' },
   { value: 'blocked', label: 'No cumple' },
+  { value: 'review', label: 'En revisión' },
   { value: 'expiring', label: 'Por vencer' },
   { value: 'ok', label: 'Cumple' },
 ];
@@ -37,13 +40,15 @@ interface Props {
   matrix: CustomerMatrix;
   kinds: FitResourceKind[];
   initialCustomerId: string | null;
+  /** Con control documental y permiso: tocar una celda abre la revisión de ese recurso para ese cliente. */
+  canOpenReview: boolean;
 }
 
 /**
  * Matriz recursos × clientes: una fila por persona o equipo afectado a algún cliente y una columna por cliente. Filtra
  * en memoria (los datos ya vienen calculados del servidor) y exporta lo filtrado a Excel.
  */
-export function CustomerMatrixClient({ matrix, kinds, initialCustomerId }: Props) {
+export function CustomerMatrixClient({ matrix, kinds, initialCustomerId, canOpenReview }: Props) {
   const searchId = useId();
   const [kind, setKind] = useState<FitResourceKind>(kinds[0]);
   const [search, setSearch] = useState('');
@@ -85,14 +90,21 @@ export function CustomerMatrixClient({ matrix, kinds, initialCustomerId }: Props
     () => filtered.filter((r) => cellsOf(r).some((c) => c.s === 'blocked')).length,
     [filtered, cellsOf]
   );
+  const reviewCount = useMemo(
+    () => filtered.filter((r) => cellsOf(r).some((c) => c.s === 'review')).length,
+    [filtered, cellsOf]
+  );
   const shown = filtered.slice(0, visibleCount);
 
   // Con un cliente elegido: cuántos recursos tienen cada documento faltante, rechazado, vencido o por vencer.
   const byType = useMemo(() => {
     if (customerId === ALL) return [];
-    const counts = new Map<string, { missing: number; rejected: number; expired: number; expiring: number }>();
-    const bump = (typeId: string, key: 'missing' | 'rejected' | 'expired' | 'expiring') => {
-      const entry = counts.get(typeId) ?? { missing: 0, rejected: 0, expired: 0, expiring: 0 };
+    const counts = new Map<
+      string,
+      { missing: number; rejected: number; expired: number; review: number; expiring: number }
+    >();
+    const bump = (typeId: string, key: 'missing' | 'rejected' | 'expired' | 'review' | 'expiring') => {
+      const entry = counts.get(typeId) ?? { missing: 0, rejected: 0, expired: 0, review: 0, expiring: 0 };
       entry[key] += 1;
       counts.set(typeId, entry);
     };
@@ -101,6 +113,7 @@ export function CustomerMatrixClient({ matrix, kinds, initialCustomerId }: Props
       if (!cell) continue;
       for (const issue of cell.b)
         bump(issue.t, issue.s === 'faltante' ? 'missing' : issue.s === 'rechazado' ? 'rejected' : 'expired');
+      for (const issue of cell.r ?? []) bump(issue.t, 'review');
       for (const issue of cell.e) bump(issue.t, 'expiring');
     }
     return [...counts.entries()]
@@ -225,7 +238,7 @@ export function CustomerMatrixClient({ matrix, kinds, initialCustomerId }: Props
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {STATUS_FILTERS.map((s) => (
+              {STATUS_FILTERS.filter((s) => s.value !== 'review' || matrix.hasControl).map((s) => (
                 <SelectItem key={s.value} value={s.value}>
                   {s.label}
                 </SelectItem>
@@ -242,6 +255,7 @@ export function CustomerMatrixClient({ matrix, kinds, initialCustomerId }: Props
       <p role="status" className="text-muted-foreground text-sm tabular-nums">
         {filtered.length} {labels.noun} · {blockedCount} no cumplen{' '}
         {customerId === ALL ? 'para algún cliente' : 'para este cliente'}
+        {matrix.hasControl ? ` · ${reviewCount} en revisión` : ''}
         {unassignedCount > 0 ? ` · ${unassignedCount} sin afectar a ningún cliente (no se listan)` : ''}
       </p>
 
@@ -250,10 +264,10 @@ export function CustomerMatrixClient({ matrix, kinds, initialCustomerId }: Props
           <summary className="cursor-pointer px-3 py-2 text-sm font-medium">
             Por tipo de documento: qué falta para {matrix.customers.find((c) => c.id === customerId)?.name}
           </summary>
-          <div className="overflow-x-auto border-t">
+          <div className="relative overflow-x-auto border-t">
             <table className="w-full text-sm">
               <caption className="sr-only">
-                Recursos con cada documento faltante, rechazado, vencido o por vencer
+                Recursos con cada documento faltante, rechazado, vencido, en revisión o por vencer
               </caption>
               <thead className="text-muted-foreground text-xs">
                 <tr>
@@ -269,6 +283,11 @@ export function CustomerMatrixClient({ matrix, kinds, initialCustomerId }: Props
                   <th scope="col" className="px-3 py-2 text-right font-medium">
                     Vencido
                   </th>
+                  {matrix.hasControl && (
+                    <th scope="col" className="px-3 py-2 text-right font-medium">
+                      En revisión
+                    </th>
+                  )}
                   <th scope="col" className="px-3 py-2 text-right font-medium">
                     Por vencer
                   </th>
@@ -280,7 +299,7 @@ export function CustomerMatrixClient({ matrix, kinds, initialCustomerId }: Props
                     <th scope="row" className="px-3 py-2 text-left font-normal">
                       {t.name}
                     </th>
-                    {(['missing', 'rejected', 'expired', 'expiring'] as const).map((k) => (
+                    {BY_TYPE_COLUMNS.filter((k) => k !== 'review' || matrix.hasControl).map((k) => (
                       <td
                         key={k}
                         className={cn(
@@ -312,7 +331,7 @@ export function CustomerMatrixClient({ matrix, kinds, initialCustomerId }: Props
           }
         />
       ) : (
-        <div className="overflow-x-auto rounded-md border">
+        <div className="relative overflow-x-auto rounded-md border">
           <table className="w-full min-w-max text-sm">
             <caption className="sr-only">
               Cumplimiento de la documentación de {labels.noun} por cliente al {formatIsoDay(matrix.today)}
@@ -332,7 +351,10 @@ export function CustomerMatrixClient({ matrix, kinds, initialCustomerId }: Props
             <tbody>
               {shown.map((row) => (
                 <tr key={row.id} className="border-t">
-                  <th scope="row" className="bg-background sticky left-0 z-10 max-w-72 px-3 py-2 text-left font-normal">
+                  <th
+                    scope="row"
+                    className="bg-background sticky left-0 z-10 max-w-40 px-3 sm:max-w-72 py-2 text-left font-normal"
+                  >
                     <span className="block truncate font-medium">{row.label}</span>
                     {row.role && <span className="text-muted-foreground block truncate text-xs">{row.role}</span>}
                   </th>
@@ -341,7 +363,14 @@ export function CustomerMatrixClient({ matrix, kinds, initialCustomerId }: Props
                     return (
                       <td key={c.id} className="px-3 py-2">
                         {cell ? (
-                          <FitCellDetail cell={cell} typeNames={matrix.typeNames} label={`${row.label} · ${c.name}`} />
+                          <FitCellDetail
+                            cell={cell}
+                            typeNames={matrix.typeNames}
+                            label={`${row.label} · ${c.name}`}
+                            review={
+                              canOpenReview ? { kind: row.kind, resourceId: row.id, customerId: c.id } : undefined
+                            }
+                          />
                         ) : (
                           <span className="text-muted-foreground" title="No está afectado a este cliente">
                             <span aria-hidden="true">—</span>

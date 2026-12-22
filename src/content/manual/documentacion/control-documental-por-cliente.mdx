@@ -1,0 +1,76 @@
+---
+title: Control documental por cliente
+summary: Cómo encender el control documental, presentar, aprobar o rechazar un documento para cada cliente, y cómo saber quién está habilitado.
+keywords: control documental, cliente, aprobar, rechazar, presentar, revisión, habilitado, estudio auditor, matriz, motivo, sin presentar, en revisión
+updated: 2026-12-22
+---
+
+Hay dos formas de trabajar con la documentación, y la empresa elige una:
+
+|                                        | Sin control documental                    | Con control documental                                 |
+| -------------------------------------- | ----------------------------------------- | ------------------------------------------------------ |
+| **Al subir un documento**              | Si está vigente, queda **Aprobado** solo. | Hay que presentarlo y aprobarlo para cada cliente.     |
+| **Una persona o un equipo cumple si…** | Tiene todo cargado y sin vencer.          | El cliente aprobó todo lo que pide, y está sin vencer. |
+| **Avisos de vencimiento**              | Sí.                                       | Sí.                                                    |
+
+El control documental es una función del plan. Si no ves la pestaña **Control documental** en **Configuración → Tipos de documento**, tu empresa no lo tiene habilitado o te falta el permiso.
+
+<OpenScreen />
+
+## Cómo encenderlo o apagarlo
+
+<Steps>
+  <Step title="Abrí la configuración">
+    En **Configuración → Tipos de documento**, entrá a **Control documental** y tocá el interruptor.
+  </Step>
+  <Step title="Elegí qué pasa con lo que ya está cargado">
+    **Darlos por aprobados** deja aprobado lo cargado para cada cliente al que está afectado cada recurso: solo lo que
+    subas o renueves desde ahora pasa por revisión. **Dejar todo pendiente** parte de cero: nadie figura habilitado
+    hasta que apruebes sus documentos.
+  </Step>
+  <Step title="Confirmá">Tocá **Encender**.</Step>
+</Steps>
+
+Al **apagarlo**, todo lo cargado y vigente vuelve a contar como aprobado para todos los clientes, incluso lo que alguno había rechazado. Las revisiones no se borran: vuelven si lo encendés de nuevo y elegís darlos por aprobados.
+
+## Los estados de un documento para un cliente
+
+| Estado            | Qué significa                                                           |
+| ----------------- | ----------------------------------------------------------------------- |
+| **Sin presentar** | Está cargado, pero todavía no se le mandó al cliente.                   |
+| **Presentado**    | Se le mandó al cliente o a su estudio auditor y se espera la respuesta. |
+| **Aprobado**      | El cliente lo aceptó.                                                   |
+| **Rechazado**     | El cliente no lo aceptó. Se ve el motivo, quién lo cargó y cuándo.      |
+
+El mismo documento puede estar aprobado para un cliente y rechazado para otro. En las listas y en la ficha se muestra el estado más urgente: **Rechazado** si alguno lo rechazó, **En revisión** si falta que alguno lo apruebe, y **Aprobado** cuando lo aprobaron todos.
+
+<Callout type="info" title="Al renovar o reemplazar el archivo se vuelve a revisar">
+  La decisión vale para el archivo que se miró. Si se carga uno nuevo, queda **Sin presentar** para todos los clientes.
+</Callout>
+
+## Cómo presentar, aprobar o rechazar
+
+Se puede hacer desde tres lugares:
+
+- **Documentación → Cumplimiento → Matriz por cliente**: tocá el estado de una persona o un equipo para un cliente. Se abren todos los documentos que ese cliente le pide.
+- **La ficha del empleado o del equipo**: tocá el estado de cada cliente en **Por cliente**.
+- **La ficha de un documento**, sección **Clientes**: ese documento frente a cada cliente.
+
+Elegí uno o varios y tocá **Presentar**, **Rechazar** (pide el motivo) o **Aprobar**. Un documento vencido no se puede aprobar: hay que renovarlo primero.
+
+## Cómo se conecta con el resto del sistema
+
+- **Matriz por cliente**, **Simular asignación** y el tablero **Disponibilidad por cliente** muestran **En revisión** cuando está todo cargado y falta que el cliente apruebe.
+- **Partes diarios**: al cargar una línea, avisa si alguien no está habilitado para ese cliente. No impide guardarla.
+- **Estado de documentación**: un rechazo de cualquier cliente deja al recurso con la documentación incompleta.
+- **Auditoría**: cada aprobación y cada rechazo quedan registrados con el cliente y el motivo.
+
+Los documentos de la **empresa** no se revisan por cliente.
+
+## Permisos
+
+| Acción                        | Permiso necesario                                              |
+| ----------------------------- | -------------------------------------------------------------- |
+| Ver y cambiar el interruptor  | **Ver** y **Editar** en **Control documental** (Configuración) |
+| Ver el estado por cliente     | **Ver** en **Revisión por cliente** (Documentación)            |
+| Presentar, aprobar y rechazar | **Revisar** en **Revisión por cliente** (Documentación)        |

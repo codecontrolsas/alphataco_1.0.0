@@ -673,6 +673,7 @@ model company {
   withholding_regimes          withholding_regimes[]
   purchase_expense_categories  purchase_expense_categories[]
 
+  document_control_settings document_control_settings?
   @@unique([owner_id], map: "company_one_default_per_owner", where: raw("(by_defect IS TRUE)"))
   @@schema("public")
 }
@@ -889,6 +890,7 @@ model customers {
 
   purchase_requests purchase_requests[]
 
+  document_customer_reviews document_customer_reviews[]
   @@unique([company_id, cuit], map: "customers_company_id_cuit_key")
   @@schema("public")
 }
@@ -1183,6 +1185,7 @@ model documents_employees {
   hse_certificates         hse_training_certificates[]
 
   company_id String @default(dbgenerated("app_current_company_id()")) @db.Uuid
+  customer_reviews document_customer_reviews[]
   @@index([applies, id_document_types], map: "idx_documents_employees_applies_type")
   @@index([id_document_types], map: "idx_documents_employees_type")
   @@schema("public")
@@ -1192,6 +1195,45 @@ model documents_employees {
 /// Auditoria de documentos de personal y equipos (ticket 842). La llenan los triggers `document_audit_*` (carga,
 /// reemplazo, aprobacion, rechazo, baja) y, con sus propios eventos, la carga con IA y la carga por link externo.
 /// Sin FK a propósito: el historial sobrevive al documento, al recurso y al tipo.
+model document_control_settings {
+  company_id  String    @id @default(dbgenerated("app_current_company_id()")) @db.Uuid
+  enabled     Boolean   @default(false)
+  counts_from DateTime? @db.Timestamptz(6)
+  changed_by  String?   @db.Uuid
+  changed_at  DateTime  @default(now()) @db.Timestamptz(6)
+  company     company   @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@schema("public")
+}
+
+/// Decisión de un cliente sobre UNA carga de un documento (ticket 967). Sin fila = sin presentar.
+model document_customer_reviews {
+  id                    String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id            String               @default(dbgenerated("app_current_company_id()")) @db.Uuid
+  employee_document_id  String?              @db.Uuid
+  equipment_document_id String?              @db.Uuid
+  customer_id           String               @db.Uuid
+  document_uploaded_at  DateTime             @db.Timestamptz(6)
+  state                 String
+  presented_to          String?
+  presented_at          DateTime?            @db.Timestamptz(6)
+  presented_by          String?              @db.Uuid
+  resolved_at           DateTime?            @db.Timestamptz(6)
+  resolved_by           String?              @db.Uuid
+  reason                String?
+  origin                String               @default("review")
+  updated_at            DateTime             @default(now()) @db.Timestamptz(6)
+  employee_document     documents_employees? @relation(fields: [employee_document_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  equipment_document    documents_equipment? @relation(fields: [equipment_document_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  customer              customers            @relation(fields: [customer_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([employee_document_id, customer_id, document_uploaded_at], map: "document_customer_reviews_employee_key")
+  @@unique([equipment_document_id, customer_id, document_uploaded_at], map: "document_customer_reviews_equipment_key")
+  @@index([company_id], map: "idx_document_customer_reviews_company")
+  @@index([customer_id], map: "idx_document_customer_reviews_customer")
+  @@schema("public")
+}
+
 model document_audit_events {
   id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   company_id       String   @default(dbgenerated("app_current_company_id()")) @db.Uuid
@@ -1336,6 +1378,7 @@ model documents_equipment {
   documents_equipment_logs documents_equipment_logs[]
 
   company_id String @default(dbgenerated("app_current_company_id()")) @db.Uuid
+  customer_reviews document_customer_reviews[]
   @@index([applies, id_document_types], map: "idx_documents_equipment_applies_type")
   @@index([id_document_types], map: "idx_documents_equipment_type")
   @@schema("public")

@@ -1,4 +1,5 @@
 import { Card } from '@/components/ui/card';
+import { DocumentCustomersSection } from '@/features/Documentacion/ControlDocumental/components/DocumentCustomersSection';
 import { getDocumentDetail } from '@/features/Documentacion/DetalleDocumento/actions/document-detail.server';
 import { CompanyInfoCard } from '@/features/Documentacion/DetalleDocumento/components/CompanyInfoCard';
 import { DocumentPreview } from '@/features/Documentacion/DetalleDocumento/components/DocumentPreview';
@@ -11,7 +12,7 @@ import { MISSING_ROW_PREFIX } from '@/features/Documentacion/shared/compliance/s
 import { checkPermissionServer, getUserPermissionsMapServer } from '@/features/Permissions/actions/permissions.server';
 import { RecordSectionsServer, type RecordSectionDefinition } from '@/features/TabsManager/RecordSectionsServer';
 import BackButton from '@/shared/components/common/BackButton';
-import { Archive, Building2, FileSearch, FileText, Truck, User } from 'lucide-react';
+import { Archive, Building2, FileSearch, FileText, Handshake, Truck, User } from 'lucide-react';
 
 interface DocumentDetailSectionProps {
   documentId: string;
@@ -111,6 +112,25 @@ export async function DocumentDetailSection({ documentId, searchParams }: Docume
       ),
     },
   ];
+
+  // Con el control documental encendido: en qué estado está para cada cliente.
+  if (detail.derived.hasControl && detail.resource !== 'company' && detail.document.applies) {
+    sections.push({
+      value: 'Clientes',
+      label: 'Clientes',
+      icon: <Handshake className="size-4" />,
+      moduleSlug: 'documentacion',
+      tabSlug: 'revision-por-cliente',
+      content: (
+        <DocumentCustomersSection
+          kind={detail.resource === 'employee' ? 'Persona' : 'Equipos'}
+          resourceId={detail.document.applies.id}
+          documentId={documentId}
+          expired={detail.derived.state === 'vencido'}
+        />
+      ),
+    });
+  }
 
   if (detail.resource === 'employee' && detail.document.applies) {
     sections.push({

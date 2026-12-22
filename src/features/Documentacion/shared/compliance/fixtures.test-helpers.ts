@@ -39,6 +39,7 @@ export function makeDoc(overrides: Partial<ComplianceDoc> = {}): ComplianceDoc {
     id: `d${seq}`,
     typeId: 't1',
     storedState: 'presentado',
+    uploadState: 'presentado',
     validityDay: null,
     period: null,
     path: `files/${seq}.pdf`,

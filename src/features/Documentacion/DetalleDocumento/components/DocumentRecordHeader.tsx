@@ -13,6 +13,7 @@ import ReplaceDocument from '@/features/Documentacion/shared/components/ReplaceD
 import UpdateDocuments from '@/features/Documentacion/shared/components/UpdateDocuments';
 import BackButton from '@/shared/components/common/BackButton';
 import { RecordHeader } from '@/shared/components/common/RecordHeader';
+import { documentStateLabels } from '@/shared/utils/mappers';
 import { Archive, Building2, Truck, User } from 'lucide-react';
 
 /** Recurso al que pertenece el documento, para la línea de identidad (legajo / dominio / empresa). */
@@ -78,9 +79,7 @@ export function DocumentRecordHeader({
             ) : (
               <>
                 {state && (
-                  <Badge variant={documentStateBadgeVariant(state)} className="capitalize">
-                    {state}
-                  </Badge>
+                  <Badge variant={documentStateBadgeVariant(state)}>{documentStateLabels[state] ?? state}</Badge>
                 )}
                 {expiringSoonDays !== null && (
                   <Badge variant="outline">

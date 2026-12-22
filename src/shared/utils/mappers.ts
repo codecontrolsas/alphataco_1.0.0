@@ -209,7 +209,8 @@ export const typeOfMaintenanceLabels: Record<string, string> = {
  * Keys: valores del enum Prisma (presentado, rechazado, aprobado, vencido, pendiente)
  */
 export const documentStateLabels: Record<string, string> = {
-  presentado: 'Presentado',
+  // Solo existe con el control documental encendido: cargado, a la espera de que algún cliente lo apruebe.
+  presentado: 'En revisión',
   rechazado: 'Rechazado',
   aprobado: 'Aprobado',
   vencido: 'Vencido',

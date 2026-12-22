@@ -201,7 +201,8 @@ function fitFor(ctx: KindContext, resourceId: string, customerId: string, window
     customerId,
     ctx.dataset.types,
     ctx.dataset.docsByResource.get(resourceId) ?? [],
-    window
+    window,
+    ctx.dataset.control
   );
 }
 
@@ -292,7 +293,8 @@ export async function loadCustomerMatrix(companyId: string, kinds: readonly FitR
     }
   }
 
-  return { today: window.from, customers, typeNames, rows, unassigned };
+  const hasControl = data.some((d) => d.dataset.control !== null);
+  return { today: window.from, customers, typeNames, rows, unassigned, hasControl };
 }
 
 export type CustomerMatrix = Awaited<ReturnType<typeof loadCustomerMatrix>>;
@@ -311,6 +313,8 @@ async function loadKindsSerially<T>(kinds: readonly FitResourceKind[], load: (ki
 export interface AvailabilityCounts {
   ok: number;
   expiring: number;
+  /** Con control documental: cargado, a la espera de que el cliente apruebe. */
+  review: number;
   blocked: number;
   /** Personas aptas que hoy tienen franco, licencia u otra novedad que no trabaja. */
   offToday: number;
@@ -323,7 +327,7 @@ export interface CustomerAvailability {
   equipment: AvailabilityCounts | null;
 }
 
-const emptyCounts = (): AvailabilityCounts => ({ ok: 0, expiring: 0, blocked: 0, offToday: 0 });
+const emptyCounts = (): AvailabilityCounts => ({ ok: 0, expiring: 0, review: 0, blocked: 0, offToday: 0 });
 
 /** Por cliente: cuántas personas y equipos afectados cumplen hoy, vencen pronto o no cumplen (misma regla que la matriz). */
 export async function loadCustomerAvailability(companyId: string, kinds: readonly FitResourceKind[]) {
@@ -358,16 +362,17 @@ export async function loadCustomerAvailability(companyId: string, kinds: readonl
         if (!fit) continue;
         const status = toCell(fit, info.condition).s;
         counts[status] += 1;
-        if (d.kind === 'Persona' && status !== 'blocked' && d.offDays.has(resourceId)) counts.offToday += 1;
+        if (d.kind === 'Persona' && (status === 'ok' || status === 'expiring') && d.offDays.has(resourceId))
+          counts.offToday += 1;
       }
     }
   }
 
   const list = [...byCustomer.values()].filter((c) => {
-    const total = (x: AvailabilityCounts | null) => (x ? x.ok + x.expiring + x.blocked : 0);
+    const total = (x: AvailabilityCounts | null) => (x ? x.ok + x.expiring + x.review + x.blocked : 0);
     return total(c.people) + total(c.equipment) > 0;
   });
-  return { today: window.from, customers: list };
+  return { today: window.from, customers: list, hasControl: data.some((d) => d.dataset.control !== null) };
 }
 
 // ============================================
@@ -578,13 +583,16 @@ export async function loadRowResourceWarnings(
       const ctx = await loadKindContext(db, kind, companyId, ids);
       for (const info of ctx.info) {
         const fit = fitFor(ctx, info.id, input.customerId, window);
-        if (!fit || fit.status !== 'blocked') continue;
+        if (!fit || (fit.status !== 'blocked' && fit.status !== 'review')) continue;
         warnings.push({
           id: info.id,
           kind,
           label: info.label,
           status: fit.status,
-          issues: fit.blocking.map((i) => `${typeNames[i.typeId] ?? 'Documento'} (${STATE_TEXT[i.state] ?? i.state})`),
+          issues: [
+            ...fit.blocking.map((i) => `${typeNames[i.typeId] ?? 'Documento'} (${STATE_TEXT[i.state] ?? i.state})`),
+            ...fit.review.map((i) => `${typeNames[i.typeId] ?? 'Documento'} (sin aprobar)`),
+          ],
         });
       }
     }
@@ -605,7 +613,8 @@ export async function loadResourceCustomerFits(companyId: string, kind: FitResou
     data: await loadKindData(db, kind, companyId, { ids: [resourceId] }),
   }));
   const info = data.info.find((i) => i.id === resourceId);
-  if (!info) return { typeNames, fits: [] };
+  const hasControl = data.dataset.control !== null;
+  if (!info) return { typeNames, fits: [], hasControl };
   const nameById = new Map(customers.map((c) => [c.id, c.name]));
   const fits = (data.assignments.get(resourceId) ?? []).flatMap((customerId) => {
     const name = nameById.get(customerId);
@@ -613,5 +622,5 @@ export async function loadResourceCustomerFits(companyId: string, kind: FitResou
     return name && fit ? [{ customerId, name, cell: toCell(fit, info.condition) }] : [];
   });
   fits.sort((a, b) => FIT_STATUS_RANK[a.cell.s] - FIT_STATUS_RANK[b.cell.s] || a.name.localeCompare(b.name, 'es'));
-  return { typeNames, fits };
+  return { typeNames, fits, hasControl };
 }

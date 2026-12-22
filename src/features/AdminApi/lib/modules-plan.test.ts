@@ -221,7 +221,11 @@ describe('plan de módulos: empresa contra instancia', () => {
     expect(plan.applicable).toBe(false);
     expect(plan.blocked).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ code: 'HAS_DEPENDENTS', companyId: A, dependents: ['documentacion'] }),
+        expect.objectContaining({
+          code: 'HAS_DEPENDENTS',
+          companyId: A,
+          dependents: ['control_documental', 'documentacion'],
+        }),
       ])
     );
     const withCascade = computeModulePlan(

@@ -28,7 +28,7 @@ type ExpiringDocRow = Pick<
 >;
 
 export const stateLabels: Record<string, string> = {
-  presentado: 'Presentado',
+  presentado: 'En revisión',
   rechazado: 'Rechazado',
   aprobado: 'Aprobado',
   vencido: 'Vencido',

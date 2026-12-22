@@ -2,7 +2,7 @@
 title: Documentos, alertas y estado del recurso
 summary: Cómo el sistema decide qué documentos se le piden a cada empleado y equipo, cómo se cargan, cómo se calcula su estado y dónde se ven los vencimientos.
 keywords: documento, alerta, pendiente, vencimiento, tipo de documento, obligatorio, condicional, mensual, multirrecurso, ya no aplica, estado, completo, incompleto
-updated: 2026-10-07
+updated: 2026-12-22
 ---
 
 La documentación es el corazón del sistema: de ella depende si un empleado o un equipo está en regla. El circuito siempre es el mismo: un **tipo de documento** define qué se pide y a quién; el sistema crea una **alerta pendiente** para cada recurso que lo debe presentar; alguien **sube el archivo**; y con eso se recalcula el **estado** del recurso. Los vencimientos se siguen desde el **Dashboard** y por **mail semanal**.
@@ -66,7 +66,7 @@ Los tipos de **Empresa** funcionan distinto: crearlos no genera pendientes; se c
 
 Los pendientes se ven en <GuideLink to="documentos-de-empleados">Documentos de Empleados</GuideLink>, <GuideLink to="documentos-de-equipos">Documentos de Equipos</GuideLink> y en la pestaña de documentación de la ficha de cada recurso. Una fila **Pendiente** tiene el botón **Subir documento**; las demás, **Ver documento**, que lleva al <GuideLink to="detalle-de-documento">detalle</GuideLink>.
 
-- **Subir documento** pide el archivo, la **Fecha de vencimiento** si el tipo vence y el **Periodo** si es mensual. Al enviarlo, el documento queda **Presentado**.
+- **Subir documento** pide el archivo, la **Fecha de vencimiento** si el tipo vence y el **Periodo** si es mensual. Al enviarlo, el documento queda **Aprobado** o, con el <GuideLink to="control-documental-por-cliente">control documental</GuideLink> encendido, **En revisión**.
 - Un documento ya presentado **no se vuelve a subir** ("El documento ya ha sido subido anteriormente"): se actualiza desde la pestaña **Actualizar** del detalle.
 
 | Acción del detalle | Qué hace                                                                                                                   | ¿Se recupera el anterior?       |
@@ -92,14 +92,16 @@ Con **Documento Multirecurso** (en Documentos de Empleados o de Equipos) se sube
 ### Estados de un documento
 
 <States title="Estados de un documento">
-  <State name="Pendiente" tone="danger" next="Presentado">
+  <State name="Pendiente" tone="danger" next="Aprobado">
     Se exige y todavía no tiene archivo.
   </State>
-  <State name="Presentado" tone="info">
-    Tiene archivo cargado. Es el estado en el que queda toda carga, renovación o reemplazo.
+  <State name="En revisión" tone="info">
+    Solo con el <GuideLink to="control-documental-por-cliente">control documental</GuideLink> encendido: tiene archivo y
+    falta que lo apruebe algún cliente.
   </State>
   <State name="Aprobado" tone="success">
-    Estado de revisión aprobada.
+    Tiene archivo y está vigente. Con el <GuideLink to="control-documental-por-cliente">control documental</GuideLink>,
+    además lo aprobaron todos los clientes que lo piden.
   </State>
   <State name="Rechazado" tone="danger">
     Estado de revisión rechazada, con su motivo.
@@ -119,7 +121,7 @@ Cada empleado y cada equipo tiene un estado de documentación, visible en la col
 | Estado                       | Cuándo                                                                     |
 | ---------------------------- | -------------------------------------------------------------------------- |
 | **Completo con doc vencida** | Alguno de sus documentos está en estado **Vencido**.                       |
-| **Completo**                 | Todos sus documentos están **Presentado**.                                 |
+| **Completo**                 | Todos sus documentos están cargados y vigentes.                            |
 | **Incompleto**               | Cualquier otro caso: hay algún **Pendiente** o **Rechazado**, por ejemplo. |
 
 Se recalcula solo cada vez que se sube, renueva, reemplaza o elimina un documento, cada vez que se edita el recurso y cada vez que se activa, desactiva o elimina un tipo.

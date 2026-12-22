@@ -25,8 +25,8 @@ import {
   searchVariants,
   summarize,
   toListItem,
-  type ExpiryBucket,
   type EngineState,
+  type ExpiryBucket,
   type MobileDocumentRow,
 } from './rows';
 
@@ -74,6 +74,7 @@ interface EngineRowBase {
   isMissing: boolean;
   expiringSoon: boolean;
   notApplicable: boolean;
+  deny_reason?: string | null;
   document_types: {
     id: string;
     name: string;
@@ -100,6 +101,7 @@ function baseRow(row: EngineRowBase, validity: Date | string | null, monthly: bo
     status: documentStatus(row.state, row.expiringSoon),
     validity: parseValidity(validity),
     period: row.period,
+    denyReason: row.deny_reason ?? null,
   };
 }
 
@@ -153,7 +155,14 @@ export async function loadMobileDocumentRows(
         .filter((row) => !row.notApplicable)
         .map((row) => ({
           ...baseRow(row, row.validity, monthly),
-          resource: { kind: 'company', id: companyId, name: companyName, fileNumber: null, domain: null, internNumber: null },
+          resource: {
+            kind: 'company',
+            id: companyId,
+            name: companyName,
+            fileNumber: null,
+            domain: null,
+            internNumber: null,
+          },
           search: searchVariants(companyName, row.document_types.name),
         }));
     })(),
@@ -269,7 +278,7 @@ export async function listDocumentsByExpiry(
       }
       byBucket.set(bucket, [...(byBucket.get(bucket) ?? []), row]);
     }
-    const keys = (query.bucket ? [query.bucket] : (Object.keys(EXPIRY_BUCKET_LABELS) as ExpiryBucket[]));
+    const keys = query.bucket ? [query.bucket] : (Object.keys(EXPIRY_BUCKET_LABELS) as ExpiryBucket[]);
     return {
       groups: keys.map((key) => ({
         key,
@@ -456,7 +465,11 @@ async function profileNames(ids: (string | null)[]): Promise<Map<string, string>
     where: { id: { in: unique } },
     select: { id: true, fullname: true, email: true },
   });
-  return new Map(profiles.flatMap((profile) => (profile.fullname || profile.email ? [[profile.id, (profile.fullname || profile.email)!] as const] : [])));
+  return new Map(
+    profiles.flatMap((profile) =>
+      profile.fullname || profile.email ? [[profile.id, (profile.fullname || profile.email)!] as const] : []
+    )
+  );
 }
 
 /** Historial de movimientos del documento (empleados y equipos; la empresa no registra movimientos). */
@@ -502,6 +515,9 @@ export async function getDocumentDetail(
       profileNames([ref.user_id]),
     ])
   );
+  // La revisión sale del estado del motor (aplica el control documental), no del que quedó guardado al subir el archivo.
+  const reviewCode = row.state === 'vencido' ? 'aprobado' : row.state;
+  const denyReason = row.denyReason ?? ref.deny_reason ?? null;
   const sameType = classRows.filter((item) => item.type.id === row.type.id);
   const requirement = type
     ? describeTypeRequirement({
@@ -528,15 +544,15 @@ export async function getDocumentDetail(
     validity: row.validity,
     period: row.period,
     uploadedAt: argentinaDate(ref.created_at),
-    denyReason: ref.deny_reason ?? null,
+    denyReason,
     policyNumber: ref.policyNumber ?? null,
     hasFile: Boolean(ref.document_path),
     uploadedBy: ref.user_id ? names.get(ref.user_id) ?? null : null,
     review: {
-      code: ref.state ?? 'pendiente',
-      label: DOCUMENT_STATE_LABELS[ref.state ?? 'pendiente'] ?? ref.state ?? 'pendiente',
-      tone: DOCUMENT_STATE_TONE[ref.state ?? 'pendiente'] ?? ('neutral' as const),
-      reason: ref.state === 'rechazado' ? ref.deny_reason ?? null : null,
+      code: reviewCode,
+      label: DOCUMENT_STATE_LABELS[reviewCode] ?? reviewCode,
+      tone: DOCUMENT_STATE_TONE[reviewCode] ?? ('neutral' as const),
+      reason: reviewCode === 'rechazado' ? denyReason : null,
     },
     appliesTo: {
       total: sameType.length,

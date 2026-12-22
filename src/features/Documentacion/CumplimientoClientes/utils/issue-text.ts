@@ -18,13 +18,19 @@ export function issueText(
   const name = typeNames[issue.t] ?? 'Documento';
   if (kind === 'expiring') return `${name}: vence el ${formatIsoDay(issue.v)}`;
   if (issue.s === 'faltante') return `${name}: falta cargar`;
-  if (issue.s === 'rechazado') return `${name}: rechazado`;
+  if (issue.s === 'rechazado') return issue.n ? `${name}: rechazado. ${issue.n}` : `${name}: rechazado`;
   return issue.v ? `${name}: vencido el ${formatIsoDay(issue.v)}` : `${name}: vencido`;
+}
+
+/** "ART: sin presentar" o "ART: presentado, esperando respuesta". */
+export function reviewText(issue: NonNullable<FitCell['r']>[number], typeNames: Record<string, string>): string {
+  return `${typeNames[issue.t] ?? 'Documento'}: ${issue.p ? 'presentado, esperando respuesta' : 'sin presentar'}`;
 }
 
 /** Texto plano de una celda para el Excel. */
 export function cellText(cell: FitCell, typeNames: Record<string, string>): string {
   if (cell.s === 'ok') return 'Cumple';
+  if (cell.s === 'review') return `En revisión — ${cellIssues(cell, typeNames).join('; ')}`;
   if (cell.s === 'expiring') return `Por vencer — ${cell.e.map((i) => issueText(i, typeNames, 'expiring')).join('; ')}`;
   return `No cumple — ${cellIssues(cell, typeNames).join('; ')}`;
 }
@@ -34,6 +40,7 @@ export function cellIssues(cell: FitCell, typeNames: Record<string, string>): st
   return [
     ...(cell.o ? [conditionText(cell.o)] : []),
     ...cell.b.map((i) => issueText(i, typeNames, 'blocking')),
+    ...(cell.r ?? []).map((i) => reviewText(i, typeNames)),
     ...cell.e.map((i) => issueText(i, typeNames, 'expiring')),
   ];
 }

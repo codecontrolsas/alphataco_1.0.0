@@ -8,6 +8,9 @@ import type { DataTableSearchParams } from '@/shared/components/common/DataTable
 import HseSettingsTabContent from '@/features/Hse/Settings/SettingsTabContent';
 import { HseSettingsSkeleton } from '@/features/Hse/Settings/fallback/HseSettingsSkeleton';
 
+import { DocumentControlSettings } from '@/features/Documentacion/ControlDocumental/components/DocumentControlSettings';
+import { DocumentControlSkeleton } from '@/features/Documentacion/ControlDocumental/components/DocumentControlSkeleton';
+
 import { EmpresaList } from './EmpresaList/EmpresaList';
 import { EquiposList } from './EquiposList/EquiposList';
 import { PersonasList } from './PersonasList/PersonasList';
@@ -101,6 +104,22 @@ export default async function TiposDocumentosTabContent({
     });
   }
 
+  // Solo con el módulo `control_documental` habilitado en el plan: sin él la pestaña no existe en los permisos.
+  if (!showOnlyPersonas && !showOnlyEquipos && !showOnlyEmpresa) {
+    allTabs.push({
+      value: 'Control',
+      label: 'Control documental',
+      description: 'Si los documentos se aprueban por cliente o alcanza con que estén vigentes',
+      moduleSlug: 'configuracion' as const,
+      tabSlug: 'control-documental' as const,
+      content: (
+        <Suspense fallback={<DocumentControlSkeleton />}>
+          <DocumentControlSettings />
+        </Suspense>
+      ),
+    });
+  }
+
   const defaultTab = showOnlyPersonas
     ? 'Personas'
     : showOnlyEquipos
@@ -120,7 +139,8 @@ export default async function TiposDocumentosTabContent({
       permissions={permissions}
       actions={
         // La pestaña HSE trae su propio «Nuevo tipo»: el botón de abajo crea tipos de personal, equipos y empresa.
-        searchParams.subtab === 'HSE' ? undefined : (
+        // Control documental no crea tipos.
+        searchParams.subtab === 'HSE' || searchParams.subtab === 'Control' ? undefined : (
           <PermissionGuardServer module="configuracion" tab="documentos" action="create">
             <_CreateDocumentTypeButton />
           </PermissionGuardServer>

@@ -1,3 +1,4 @@
+import { getReviewAccess } from '@/features/Documentacion/ControlDocumental/lib/review-access.server';
 import { Logger } from '@/lib/logger';
 import { getActiveCompanyId } from '@/shared/lib/tenant';
 import { getVisibleFitKinds, loadResourceCustomerFits } from '../lib/customer-compliance.server';
@@ -15,7 +16,10 @@ export async function ResourceCustomerFit({ kind, resourceId }: { kind: FitResou
   const kinds = await getVisibleFitKinds();
   if (!kinds.includes(kind)) return null;
   try {
-    const { typeNames, fits } = await loadResourceCustomerFits(await getActiveCompanyId(), kind, resourceId);
+    const [{ typeNames, fits, hasControl }, access] = await Promise.all([
+      getActiveCompanyId().then((companyId) => loadResourceCustomerFits(companyId, kind, resourceId)),
+      getReviewAccess(kind),
+    ]);
     if (fits.length === 0) return null;
     return (
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1 text-sm">
@@ -23,7 +27,12 @@ export async function ResourceCustomerFit({ kind, resourceId }: { kind: FitResou
         {fits.map((f) => (
           <span key={f.customerId} className="inline-flex max-w-full flex-wrap items-center gap-1.5">
             <span className="max-w-48 truncate">{f.name}</span>
-            <FitCellDetail cell={f.cell} typeNames={typeNames} label={f.name} />
+            <FitCellDetail
+              cell={f.cell}
+              typeNames={typeNames}
+              label={f.name}
+              review={hasControl && access.canView ? { kind, resourceId, customerId: f.customerId } : undefined}
+            />
           </span>
         ))}
       </div>

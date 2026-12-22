@@ -1,7 +1,7 @@
 import { documentStateLabels } from '@/shared/utils/mappers';
+import moment from 'moment';
 import { z } from 'zod';
 import type { DocumentListQuery, DocumentResource } from '../contracts/documents';
-import moment from 'moment';
 import { InvalidCursorError, decodeCursor, encodeCursor, type Tone } from '../lib/labels';
 
 /**
@@ -37,7 +37,7 @@ export const DOCUMENT_STATUS_LABELS: Record<MobileDocumentStatus, string> = {
  * - `rejected`: el documento más nuevo está rechazado (la web lo cuenta junto con los faltantes).
  * - `expired`: vencido (fecha pasada o marcado vencido).
  * - `expiring`: aprobado o presentado que vence dentro de 30 días (hora argentina, mismo umbral que la web).
- * - `valid`: aprobado o presentado (presentado = cargado, esperando revisión; la web lo cuenta como cumplido).
+ * - `valid`: aprobado o presentado (presentado = en revisión, solo con control documental; la web lo cuenta como cargado).
  */
 export function documentStatus(state: EngineState, expiringSoon: boolean): MobileDocumentStatus {
   switch (state) {
@@ -73,17 +73,15 @@ export interface MobileDocumentRow {
   status: MobileDocumentStatus;
   validity: string | null;
   period: string | null;
+  /** Motivo del rechazo vigente (con control documental, qué cliente lo rechazó). */
+  denyReason?: string | null;
   /** Textos donde busca `q` (ya normalizados). */
   search: string[];
 }
 
 /** Minúsculas y sin tildes. */
 export function normalizeText(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .trim();
+  return value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }
 
 /** Variantes de búsqueda de un texto: tal cual y sin espacios, puntos ni guiones (patentes "AB 123 CD", "AB-123-CD"). */
@@ -109,7 +107,13 @@ export function matchesSearch(row: Pick<MobileDocumentRow, 'search'>, q: string 
   });
 }
 
-const STATUS_RANK: Record<MobileDocumentStatus, number> = { missing: 0, rejected: 1, expired: 2, expiring: 3, valid: 4 };
+const STATUS_RANK: Record<MobileDocumentStatus, number> = {
+  missing: 0,
+  rejected: 1,
+  expired: 2,
+  expiring: 3,
+  valid: 4,
+};
 const SEP = '\u0000';
 
 /**
@@ -141,7 +145,9 @@ export function filterRows(rows: MobileDocumentRow[], query: Pick<DocumentListQu
 /** Página por cursor sobre la clave de orden: sin duplicados ni saltos aunque haya empates en los demás campos. */
 export function pageRows(rows: MobileDocumentRow[], query: Pick<DocumentListQuery, 'cursor' | 'limit'>) {
   const cursor = decodeCursor(query.cursor, cursorSchema);
-  const keyed = rows.map((row) => ({ row, key: sortKey(row) })).sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  const keyed = rows
+    .map((row) => ({ row, key: sortKey(row) }))
+    .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
   const start = cursor ? keyed.findIndex((item) => item.key > cursor.k) : 0;
   const rest = start < 0 ? [] : keyed.slice(start);
   const page = rest.slice(0, query.limit);
@@ -203,18 +209,29 @@ export function expiryBucket(row: Pick<MobileDocumentRow, 'status' | 'validity'>
   return row.validity <= monthEnd ? 'thisMonth' : 'later';
 }
 
-const bucketCursorSchema = z.object({ b: z.enum(['overdue', 'thisWeek', 'thisMonth', 'later']), k: z.string().min(1).max(900) });
+const bucketCursorSchema = z.object({
+  b: z.enum(['overdue', 'thisWeek', 'thisMonth', 'later']),
+  k: z.string().min(1).max(900),
+});
 
 /** Orden dentro de una agrupación: el que vence antes primero; después tipo, recurso e id (desempate estable). */
 function bucketKey(row: MobileDocumentRow): string {
-  return [row.validity ?? '0000-00-00', normalizeText(row.type.name), normalizeText(row.resource.name), row.id].join(SEP);
+  return [row.validity ?? '0000-00-00', normalizeText(row.type.name), normalizeText(row.resource.name), row.id].join(
+    SEP
+  );
 }
 
 /** Página de UNA agrupación por cursor. Un cursor de otra agrupación es inválido. */
-export function pageBucket(rows: MobileDocumentRow[], bucket: ExpiryBucket, query: Pick<DocumentListQuery, 'cursor' | 'limit'>) {
+export function pageBucket(
+  rows: MobileDocumentRow[],
+  bucket: ExpiryBucket,
+  query: Pick<DocumentListQuery, 'cursor' | 'limit'>
+) {
   const cursor = decodeCursor(query.cursor, bucketCursorSchema);
   if (cursor && cursor.b !== bucket) throw new InvalidCursorError('El cursor es de otra agrupación');
-  const keyed = rows.map((row) => ({ row, key: bucketKey(row) })).sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  const keyed = rows
+    .map((row) => ({ row, key: bucketKey(row) }))
+    .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
   const start = cursor ? keyed.findIndex((item) => item.key > cursor.k) : 0;
   const rest = start < 0 ? [] : keyed.slice(start);
   const page = rest.slice(0, query.limit);
