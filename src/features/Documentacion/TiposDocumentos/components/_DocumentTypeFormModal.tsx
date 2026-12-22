@@ -475,7 +475,7 @@ export function _DocumentTypeFormModal({
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>Tipo de equipo</FormLabel>
-                            <Select value={field.value ?? ''} onValueChange={(v) => field.onChange(v || null)}>
+                            <Select value={field.value ?? ''} onValueChange={(v) => v && field.onChange(v)}>
                               <FormControl>
                                 <SelectTrigger>
                                   <SelectValue placeholder="Seleccionar tipo" />
@@ -543,7 +543,8 @@ export function _DocumentTypeFormModal({
                             <FormLabel>Bloque del legajo</FormLabel>
                             <Select
                               value={field.value ?? suggestDocumentCategory(form.watch('name'))}
-                              onValueChange={field.onChange}
+                              // Radix avisa con "" cuando el valor cambia antes de montar las opciones: no es una elección.
+                              onValueChange={(value) => value && field.onChange(value)}
                             >
                               <FormControl>
                                 <SelectTrigger className="w-full">
