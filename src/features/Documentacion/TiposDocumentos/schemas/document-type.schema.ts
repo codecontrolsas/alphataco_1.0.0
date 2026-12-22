@@ -12,6 +12,7 @@ import { EQUIPMENT_TYPE_VALUES } from '../config/equipmentTypes';
 const MAX_NAME_LENGTH = 200;
 const MAX_DESCRIPTION_LENGTH = 1000;
 const MAX_CONDITIONS = 50;
+const MAX_REPLACEMENTS = 20;
 
 const nameSchema = z
   .string({ required_error: 'El nombre es requerido', invalid_type_error: 'El nombre no es válido' })
@@ -59,6 +60,12 @@ const baseShape = {
   available_for_pre_file: z.boolean().optional(),
   /** Bloque del legajo (ticket 968). */
   category: z.enum(DOCUMENT_CATEGORIES).optional(),
+  /** Ticket 962: tipos que lo reemplazan cuando están cargados y vigentes */
+  replaced_by_type_ids: z
+    .array(z.string().uuid('El documento de reemplazo no es válido'))
+    .max(MAX_REPLACEMENTS, `Se pueden elegir hasta ${MAX_REPLACEMENTS} documentos de reemplazo`)
+    .transform((ids) => [...new Set(ids)])
+    .optional(),
 };
 
 export const createDocumentTypeSchema = z
@@ -84,6 +91,7 @@ export const updateDocumentTypeSchema = z
     down_document: baseShape.down_document,
     available_for_pre_file: baseShape.available_for_pre_file,
     category: baseShape.category,
+    replaced_by_type_ids: baseShape.replaced_by_type_ids,
     name: nameSchema.optional(),
     applies: appliesSchema.optional(),
     equipment_type: equipmentTypeSchema.optional(),

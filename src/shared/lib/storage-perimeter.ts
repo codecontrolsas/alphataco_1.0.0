@@ -59,6 +59,41 @@ async function documentCompany(path: string): Promise<string | null> {
   return employee?.employees?.company_id ?? equipment?.vehicles?.company_id ?? company?.applies ?? null;
 }
 
+/**
+ * Empresa de la versión anterior de un documento (ticket 961): la del documento que la anotó en `previous_paths` o, para
+ * las archivadas antes de esa columna, la del documento vigente que vive en la misma carpeta.
+ */
+async function previousVersionCompany(path: string): Promise<string | null> {
+  const [employee, vehicle] = await Promise.all([
+    prisma.documents_employees.findFirst({
+      where: { previous_paths: { has: path } },
+      select: { employees: { select: { company_id: true } } },
+    }),
+    prisma.documents_equipment.findFirst({
+      where: { previous_paths: { has: path } },
+      select: { vehicles: { select: { company_id: true } } },
+    }),
+  ]);
+  const stored = employee?.employees?.company_id ?? vehicle?.vehicles?.company_id;
+  if (stored) return stored;
+
+  const slash = path.lastIndexOf('/');
+  if (slash <= 0) return null;
+  const document_path = { startsWith: path.slice(0, slash + 1) };
+  const [employeeSibling, vehicleSibling, companySibling] = await Promise.all([
+    prisma.documents_employees.findFirst({
+      where: { document_path },
+      select: { employees: { select: { company_id: true } } },
+    }),
+    prisma.documents_equipment.findFirst({
+      where: { document_path },
+      select: { vehicles: { select: { company_id: true } } },
+    }),
+    prisma.documents_company.findFirst({ where: { document_path }, select: { applies: true } }),
+  ]);
+  return employeeSibling?.employees?.company_id ?? vehicleSibling?.vehicles?.company_id ?? companySibling?.applies ?? null;
+}
+
 /** Empresa de un remito: la del parte diario del que cuelga su línea. */
 async function remitDocumentCompany(path: string): Promise<string | null> {
   const document = await prisma.remito_documents.findFirst({
@@ -97,8 +132,7 @@ async function contractDocumentOwner(path: string): Promise<{ companyId: string;
  *
  * `path` ya tiene que venir validado con `isSafeStorageKey`.
  *
- * `document-files-expired` no está: es un archivo histórico que no se sirve por URL, sólo
- * se escribe al renovar un documento. El default es negar.
+ * El default es negar.
  */
 export type StorageObjectOwner = ({ kind: 'company'; companyId: string } | { kind: 'profile'; profileId: string }) & {
   /**
@@ -184,6 +218,8 @@ export async function resolveStorageObjectOwner(
     switch (bucket) {
       case 'document-files':
         return (await otherEquipmentCompany(path)) ?? (await documentCompany(path));
+      case 'document-files-expired':
+        return previousVersionCompany(path);
       case 'daily-reports':
         return remitDocumentCompany(path);
       default:

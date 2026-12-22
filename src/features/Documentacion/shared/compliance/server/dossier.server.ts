@@ -39,6 +39,7 @@ function toRow(entry: DocumentEntry): DossierRow {
     validity: entry.extra?.validityDate?.toISOString() ?? null,
     denyReason: entry.extra?.denyReason ?? null,
     requestedBy: entry.requestedBy,
+    replacedBy: entry.replacedBy,
   };
 }
 

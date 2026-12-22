@@ -18,6 +18,8 @@ export const documentTypeFormSchema = z.object({
   has_policy_number: z.boolean(),
   /** Bloque del legajo. Vacío = se sugiere por el nombre. */
   category: z.enum(DOCUMENT_CATEGORIES).nullable(),
+  // Ticket 962: tipos que lo reemplazan cuando están cargados y vigentes
+  replaced_by_type_ids: z.array(z.string()),
   description: z.string().optional(),
 });
 

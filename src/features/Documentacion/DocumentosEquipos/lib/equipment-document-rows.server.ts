@@ -89,6 +89,8 @@ function toEquipmentDocumentRow(entry: DocumentEntry, vehicle: VehicleDisplay) {
     expiringSoon: entry.expiringSoon,
     /** El tipo ya no aplica al equipo (sólo en la ficha del equipo). */
     notApplicable: entry.notApplicable,
+    /** Documento vigente que lo reemplaza, por el que hoy no se pide (sólo en la ficha). */
+    replacedBy: entry.replacedBy,
     /** Criterio por el que se pide el documento (sólo en la ficha del recurso). */
     requestedBy: entry.requestedBy,
   };

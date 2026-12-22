@@ -43,6 +43,11 @@ export interface DocumentEntry {
   expiringSoon: boolean;
   /** Documento cuyo tipo hoy no aplica al recurso. Sólo en listas embebidas en la ficha del recurso. */
   notApplicable: boolean;
+  /**
+   * Hoy no se pide porque otro documento vigente lo reemplaza: nombre de ese tipo. Sólo en listas embebidas en la ficha
+   * (y en la de empresa, que no tiene ficha) y siempre con `notApplicable`, para que ninguna lista ni conteo lo trate como exigido.
+   */
+  replacedBy: string | null;
   doc: ComplianceDoc | null;
   extra: ComplianceDocExtra | null;
   /** Criterio por el que se pide ("Puesto = Operador"). Sólo en listas embebidas en la ficha; resuelto sin consultas. */
@@ -72,6 +77,9 @@ export function periodSearchValues(period: string | null): string[] {
   const match = /^(\d{4})-(\d{2})/.exec(period);
   return match ? [period, `${match[2]}/${match[1]}`] : [period];
 }
+
+/** Texto cuando el usuario no puede ver el nombre del tipo que reemplaza (es privado). */
+export const REPLACED_BY_FALLBACK = 'otro documento vigente';
 
 export const MISSING_ROW_PREFIX = 'missing:';
 
@@ -143,7 +151,7 @@ async function loadEntries(params: LoadParams): Promise<LoadedDocumentEntries> {
     type: ComplianceType,
     state: DocumentRowState,
     doc: ComplianceDoc | null,
-    flags: { expiringSoon?: boolean; notApplicable?: boolean }
+    flags: { expiringSoon?: boolean; notApplicable?: boolean; replacedBy?: string }
   ) => {
     const isMissing = doc === null;
     const period = doc ? doc.period : monthly ? options.period : null;
@@ -158,6 +166,7 @@ async function loadEntries(params: LoadParams): Promise<LoadedDocumentEntries> {
       isMissing,
       expiringSoon: flags.expiringSoon ?? false,
       notApplicable: flags.notApplicable ?? false,
+      replacedBy: flags.replacedBy ?? null,
       doc,
       extra: doc ? dataset.docExtras.get(doc.id) ?? null : null,
       requestedBy: embedded ? describeRequirementReason(type, resource) : null,
@@ -189,6 +198,20 @@ async function loadEntries(params: LoadParams): Promise<LoadedDocumentEntries> {
         const type = typeById.get(doc.typeId);
         if (!visibleType(type) || !typeAppliesTo(type, resource)) continue;
         push(resource, type, rowState(deriveState(type, doc, options.today)), doc, {});
+      }
+    }
+
+    if (embedded || kind === 'Empresa') {
+      for (const { typeId, state, doc, by } of evaluation.replaced) {
+        const type = typeById.get(typeId);
+        // Sin archivo no hay nada que mostrar: el documento no se pide.
+        if (!doc || !visibleType(type)) continue;
+        const cover = typeById.get(by.typeId);
+        const replacedBy = cover && (canViewPrivate || !cover.isPrivate) ? nameById.get(cover.id) : undefined;
+        push(resource, type, rowState(state), doc, {
+          notApplicable: true,
+          replacedBy: replacedBy ?? REPLACED_BY_FALLBACK,
+        });
       }
     }
 

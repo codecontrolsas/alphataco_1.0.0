@@ -27,6 +27,7 @@ export interface DocumentColumnRow {
   id_document_types: string | null;
   state: string | null;
   notApplicable?: boolean;
+  replacedBy?: string | null;
   requestedBy?: string | null;
   deny_reason: string | null;
   isMissing?: boolean;
@@ -59,6 +60,7 @@ export function documentTypeColumn<T extends DocumentColumnRow>(id: string, with
         state={row.original.state}
         requestedBy={row.original.requestedBy}
         archived={row.original.notApplicable}
+        replacedBy={row.original.replacedBy}
       />
     ),
     filterFn: matchesNullableId<T>((row) => row.id_document_types),
@@ -71,7 +73,13 @@ export function documentStateColumn<T extends DocumentColumnRow>(): ColumnDef<T>
     id: 'state',
     accessorKey: 'state',
     ...titled('Estado'),
-    cell: ({ row }) => <DocumentStatePill state={row.original.state} archived={row.original.notApplicable} />,
+    cell: ({ row }) => (
+      <DocumentStatePill
+        state={row.original.state}
+        archived={row.original.notApplicable}
+        replaced={Boolean(row.original.replacedBy)}
+      />
+    ),
     filterFn: matchesNullableColumnValue,
     enableSorting: true,
   };

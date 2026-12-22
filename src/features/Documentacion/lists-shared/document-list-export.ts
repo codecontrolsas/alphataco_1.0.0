@@ -18,10 +18,14 @@ export function formatExportDay(value: unknown): string {
  * Formatters de export comunes a las 4 listas de documentos (los de las columnas propias de cada una se
  * suman en su tabla). `Ya no aplica` reemplaza al estado en las filas archivadas.
  */
-export function commonDocumentExportFormatters<Row extends { notApplicable?: boolean }>() {
+export function commonDocumentExportFormatters<Row extends { notApplicable?: boolean; replacedBy?: string | null }>() {
   return {
     state: (value: unknown, row: Row) =>
-      row.notApplicable ? 'Ya no aplica' : documentListStateLabels[value as string] ?? String(value ?? ''),
+      row.replacedBy
+        ? 'Reemplazado'
+        : row.notApplicable
+          ? 'Ya no aplica'
+          : documentListStateLabels[value as string] ?? String(value ?? ''),
     mandatory: formatExportBoolean,
     multiresource: formatExportBoolean,
     created_at: formatExportDay,

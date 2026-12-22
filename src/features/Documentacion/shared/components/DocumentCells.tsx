@@ -29,6 +29,7 @@ import {
   Eye,
   FileText,
   MoreHorizontal,
+  Replace,
   Upload,
   XCircle,
 } from 'lucide-react';
@@ -72,10 +73,21 @@ export function formatDocumentPeriod(period: string | null | undefined): string 
 export function DocumentStatePill({
   state,
   archived = false,
+  replaced = false,
 }: {
   state: string | null | undefined;
   archived?: boolean;
+  /** No se pide porque otro documento vigente lo reemplaza. */
+  replaced?: boolean;
 }) {
+  if (replaced) {
+    return (
+      <Badge variant="secondary">
+        <Replace />
+        Reemplazado
+      </Badge>
+    );
+  }
   if (archived) {
     return (
       <Badge variant="secondary">
@@ -107,6 +119,8 @@ interface DocumentNameCellProps {
   requestedBy?: string | null;
   /** "Ya no aplica": el criterio se muestra como el que lo exigía. */
   archived?: boolean;
+  /** Documento vigente que lo reemplaza. */
+  replacedBy?: string | null;
 }
 
 /** Nombre del documento en negrita y debajo: obligatoriedad, período, motivo de rechazo y por qué se pide. */
@@ -118,6 +132,7 @@ export function DocumentNameCell({
   state,
   requestedBy,
   archived = false,
+  replacedBy,
 }: DocumentNameCellProps) {
   const formattedPeriod = formatDocumentPeriod(period);
   const reason = state === 'rechazado' ? denyReason : null;
@@ -140,11 +155,15 @@ export function DocumentNameCell({
           )}
         </div>
       )}
-      {requestedBy && (
+      {replacedBy ? (
+        <div className="text-sm text-muted-foreground">
+          <span className="font-medium">No se pide, lo reemplaza:</span> {replacedBy}
+        </div>
+      ) : requestedBy ? (
         <div className="text-sm text-muted-foreground">
           <span className="font-medium">{archived ? 'Se pedía por:' : 'Se pide por:'}</span> {requestedBy}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

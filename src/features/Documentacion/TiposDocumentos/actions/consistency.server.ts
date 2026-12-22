@@ -123,10 +123,13 @@ export async function verifyDocumentTypeConsistency(documentTypeId: string): Pro
     if (!type) throw new Error('Tipo de documento no encontrado');
 
     const now = new Date();
-    const coverage = computeTypeCoverage(type, dataset.resources, dataset.docsByResource, {
-      today: arToday(now),
-      period: arCurrentPeriod(now),
-    });
+    const coverage = computeTypeCoverage(
+      type,
+      dataset.resources,
+      dataset.docsByResource,
+      { today: arToday(now), period: arCurrentPeriod(now) },
+      dataset.types.filter((t) => t.id !== type.id && type.replacedByTypeIds.includes(t.id))
+    );
 
     const stats: TypeDiagnosticStats = {
       totalResources: coverage.totalResources,

@@ -72,6 +72,15 @@ function toIssue(req: { typeId: string; state: DocumentState; doc: ComplianceDoc
   return { typeId: req.typeId, state: req.state, validityDay: req.doc?.validityDay ?? null };
 }
 
+/** Suma los problemas de tipos que todavía no están en la lista (un mismo reemplazo puede cubrir varios). */
+function addMissingTypes(issues: FitIssue[], extra: FitIssue[]): FitIssue[] {
+  const result = [...issues];
+  for (const issue of extra) {
+    if (!result.some((i) => i.typeId === issue.typeId)) result.push(issue);
+  }
+  return result;
+}
+
 /**
  * Evalúa al recurso para el cliente en la ventana. Se evalúa dos veces: al inicio (lo que hoy no se cumple bloquea) y
  * al fin (lo vigente al inicio que ya venció al fin "vence durante el período"). Si la ventana es de un día, "por
@@ -103,6 +112,14 @@ export function evaluateCustomerFit(
         }))
     : [];
 
+  // Lo que hoy cubre un reemplazo: si deja de estar cubierto, el que vence es el reemplazo.
+  const replacedAtStart = atStart.replaced.filter((r) => r.required);
+  const coverIssue = (r: (typeof replacedAtStart)[number]): FitIssue => ({
+    typeId: r.by.typeId,
+    state: 'aprobado',
+    validityDay: r.by.doc.validityDay,
+  });
+
   let expiring: FitIssue[];
   if (window.to > window.from) {
     const atEnd = evaluateResource(simulated, types, docs, { today: window.to, period: window.period });
@@ -110,8 +127,11 @@ export function evaluateCustomerFit(
     expiring = mandatoryAtStart
       .filter((r) => !BLOCKING_STATES.has(r.state) && endState.get(r.typeId) === 'vencido')
       .map(toIssue);
+    const uncovered = replacedAtStart.filter((r) => BLOCKING_STATES.has(endState.get(r.typeId) ?? 'aprobado'));
+    expiring = addMissingTypes(expiring, uncovered.map(coverIssue));
   } else {
     expiring = mandatoryAtStart.filter((r) => r.expiringSoon).map(toIssue);
+    expiring = addMissingTypes(expiring, replacedAtStart.filter((r) => r.by.expiringSoon).map(coverIssue));
   }
 
   const byDate = (a: FitIssue, b: FitIssue) => (a.validityDay ?? '').localeCompare(b.validityDay ?? '');
@@ -122,7 +142,7 @@ export function evaluateCustomerFit(
     blocking,
     review,
     expiring,
-    mandatoryTotal: mandatoryAtStart.length,
+    mandatoryTotal: atStart.mandatoryTotal,
   };
 }
 

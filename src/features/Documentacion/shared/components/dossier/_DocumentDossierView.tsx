@@ -201,7 +201,7 @@ export function _DocumentDossierView({ kind, resourceId, rows, partial }: Docume
         <SectionCard
           flush
           title="Otros documentos"
-          description="Opcionales o que ya no aplican. No cuentan para el porcentaje."
+          description="Opcionales, reemplazados o que ya no aplican. No cuentan para el porcentaje."
         >
           <ul className="divide-y">
             {visibleExtra.map((row) => (

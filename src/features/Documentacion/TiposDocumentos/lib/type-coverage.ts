@@ -16,7 +16,7 @@ export interface TypeCoverage {
   applicableIds: string[];
   /** Recursos a los que aplica y que ya tienen un documento relevante cargado. */
   withDocumentIds: string[];
-  /** Recursos a los que aplica, el tipo es obligatorio y no tienen documento. */
+  /** Recursos a los que aplica, el tipo es obligatorio y no tienen documento ni un reemplazo vigente. */
   missingIds: string[];
   /** Recursos a los que el tipo ya no les aplica pero conservan un documento cargado ("ya no aplica"). */
   notApplicableWithDocumentIds: string[];
@@ -26,7 +26,9 @@ export function computeTypeCoverage(
   type: ComplianceType,
   resources: readonly ComplianceResource[],
   docsByResource: ReadonlyMap<string, readonly ComplianceDoc[]>,
-  options: EvaluateOptions
+  options: EvaluateOptions,
+  /** Tipos que pueden reemplazar a `type` (los de `replacedByTypeIds`). */
+  replacements: readonly ComplianceType[] = []
 ): TypeCoverage {
   const coverage: TypeCoverage = {
     totalResources: resources.length,
@@ -37,15 +39,16 @@ export function computeTypeCoverage(
   };
 
   for (const resource of resources) {
-    const ownDocs = (docsByResource.get(resource.id) ?? []).filter((doc) => doc.typeId === type.id);
-    const evaluation = evaluateResource(resource, [type], ownDocs, options);
-    const requirement = evaluation.requirements[0];
+    const docs = docsByResource.get(resource.id) ?? [];
+    const evaluation = evaluateResource(resource, [type, ...replacements], docs, options);
+    const requirement = evaluation.requirements.find((r) => r.typeId === type.id);
+    const replaced = evaluation.replaced.find((r) => r.typeId === type.id);
 
     if (typeAppliesTo(type, resource)) {
       coverage.applicableIds.push(resource.id);
-      if (requirement?.doc) coverage.withDocumentIds.push(resource.id);
-      else if (type.mandatory) coverage.missingIds.push(resource.id);
-    } else if (evaluation.notApplicable.length > 0) {
+      if (requirement?.doc || replaced?.doc) coverage.withDocumentIds.push(resource.id);
+      else if (type.mandatory && !replaced) coverage.missingIds.push(resource.id);
+    } else if (evaluation.notApplicable.some((doc) => doc.typeId === type.id)) {
       coverage.notApplicableWithDocumentIds.push(resource.id);
     }
   }

@@ -16,6 +16,8 @@ export interface DossierRow extends DocumentRowForSummary {
   denyReason: string | null;
   requestedBy: string | null;
   notApplicable: boolean;
+  /** Documento vigente que lo reemplaza: no se pide y no cuenta. */
+  replacedBy: string | null;
 }
 
 export type DossierFilter = 'overdue' | 'missing' | 'rejected' | 'inReview' | 'expiringSoon' | 'ok';

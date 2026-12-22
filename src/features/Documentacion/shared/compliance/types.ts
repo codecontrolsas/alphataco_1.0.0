@@ -60,6 +60,8 @@ export interface ComplianceType {
   downDocument: boolean;
   isPrivate: boolean;
   multiresource: boolean;
+  /** Tipos que lo reemplazan: con uno de ellos cargado y vigente, este no se pide. */
+  replacedByTypeIds: readonly string[];
   scope: ComplianceTypeScope;
 }
 
@@ -114,6 +116,23 @@ export interface EvaluatedRequirement {
   daysToExpiry: number | null;
 }
 
+/** Documento cargado y vigente que reemplaza a otro. */
+export interface ReplacementCover {
+  typeId: string;
+  doc: ComplianceDoc;
+  expiringSoon: boolean;
+}
+
+/** Tipo que le aplica al recurso pero hoy no se le pide porque otro documento vigente lo reemplaza. */
+export interface ReplacedRequirement {
+  typeId: string;
+  required: boolean;
+  /** Estado propio (faltante, rechazado o vencido): no cuenta para el status. */
+  state: DocumentState;
+  doc: ComplianceDoc | null;
+  by: ReplacementCover;
+}
+
 export type ComplianceStatus = 'COMPLETO' | 'INCOMPLETO' | 'VENCIDO' | 'SIN_REQUISITOS';
 
 /** Valores del enum `status_type` de la base que escribe el cache de status. */
@@ -128,10 +147,12 @@ export interface EvaluateOptions {
 
 export interface ResourceEvaluation {
   requirements: EvaluatedRequirement[];
+  /** Tipos que no se piden porque otro documento vigente los reemplaza (no están en `requirements`). */
+  replaced: ReplacedRequirement[];
   /** Documentos cuyo tipo hoy no aplica al recurso ("Ya no aplica"). */
   notApplicable: ComplianceDoc[];
   status: ComplianceStatus;
   mandatoryTotal: number;
-  /** Obligatorios al día: aprobados y vigentes. */
+  /** Obligatorios al día: aprobados y vigentes, o reemplazados por otro que lo está. */
   mandatoryOk: number;
 }

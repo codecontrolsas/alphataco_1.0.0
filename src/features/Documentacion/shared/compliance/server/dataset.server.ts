@@ -193,6 +193,7 @@ function mapType(
     down_document: boolean | null;
     private: boolean | null;
     multiresource: boolean;
+    replaced_by_type_ids: string[];
     special: boolean;
     conditions: unknown[];
   },
@@ -211,6 +212,7 @@ function mapType(
     downDocument: isCompany ? false : row.down_document === true,
     isPrivate: row.private === true,
     multiresource: row.multiresource,
+    replacedByTypeIds: row.replaced_by_type_ids,
     scope: isCompany ? { special: false, conditions: [] } : { special: row.special, conditions: row.conditions },
   };
 }
@@ -263,6 +265,7 @@ async function loadTypes(db: ComplianceDb, companyId: string, kind: ComplianceKi
       down_document: true,
       private: true,
       multiresource: true,
+      replaced_by_type_ids: true,
       special: true,
       conditions: true,
     },
