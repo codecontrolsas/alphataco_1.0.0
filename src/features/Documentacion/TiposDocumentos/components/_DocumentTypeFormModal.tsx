@@ -223,8 +223,11 @@ export function _DocumentTypeFormModal({
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: Parameters<typeof updateDocumentType>[1] }) =>
       updateDocumentType(id, data),
-    onSuccess: () => {
+    onSuccess: (_updated, { id }) => {
       toast.success('Tipo de documento actualizado');
+      // El formulario se hidrata una sola vez al abrir: con la copia anterior en caché, reabrir el tipo mostraba los
+      // valores viejos y guardar de nuevo los restauraba.
+      queryClient.removeQueries({ queryKey: ['document-type-edit', id] });
       queryClient.invalidateQueries({ queryKey: ['doc-types'] });
       handleClose();
     },
