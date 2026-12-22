@@ -1,4 +1,5 @@
 import { Card, CardContent } from '@/components/ui/card';
+import { RECORD_TABLE_IDS } from '@/features/Documentacion/lists-shared/record-documents';
 import { DocumentStateMetricsSection } from '@/features/Documentacion/shared/components/DocumentStateMetricsSection';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
 import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
@@ -30,8 +31,10 @@ export async function EquipmentPermanentDocumentsList({
   searchParams,
   equipmentId,
 }: EquipmentPermanentDocumentsListProps) {
+  // La ficha tiene su propio id (preferencias y params de URL separados del listado general).
+  const tableId = equipmentId ? RECORD_TABLE_IDS.equipmentPermanent : TABLE_ID;
   // Extraer solo los params de esta tabla (quitar prefijo)
-  const tableParams = stripPrefixFromSearchParams(searchParams as DataTableSearchParams, TABLE_ID);
+  const tableParams = stripPrefixFromSearchParams(searchParams as DataTableSearchParams, tableId);
 
   // Las tarjetas arrancan YA, en paralelo con la tabla (si no, su consulta esperaría a que la tabla resuelva).
   const counts = equipmentId ? undefined : getEquipmentPermanentDocumentStateCounts();
@@ -39,7 +42,7 @@ export async function EquipmentPermanentDocumentsList({
   void counts?.catch(() => undefined);
   const [{ data, total }, preferences] = await Promise.all([
     getEquipmentPermanentDocumentsPaginated(tableParams, equipmentId),
-    getTablePreferences(TABLE_ID),
+    getTablePreferences(tableId),
   ]);
 
   return (
@@ -53,7 +56,7 @@ export async function EquipmentPermanentDocumentsList({
             data={data}
             totalRows={total}
             searchParams={tableParams}
-            tableId={TABLE_ID}
+            tableId={tableId}
             initialColumnVisibility={preferences.columnVisibility ?? {}}
             initialFilterVisibility={preferences.filterVisibility ?? {}}
             equipmentId={equipmentId}

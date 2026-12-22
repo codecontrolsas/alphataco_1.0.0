@@ -2,6 +2,12 @@
 
 import { DocumentsDownloadDialog } from '@/features/Documentacion/lists-shared/DocumentsDownloadDialog';
 import { commonDocumentExportFormatters } from '@/features/Documentacion/lists-shared/document-list-export';
+import {
+  isEmployeeColumn,
+  recordExportSource,
+  withoutResourceColumns,
+  withoutResourceFilters,
+} from '@/features/Documentacion/lists-shared/record-documents';
 import { useDocumentListFacets } from '@/features/Documentacion/lists-shared/use-document-list-table';
 import { DataTable } from '@/shared/components/common/DataTable/DataTable';
 import {
@@ -10,6 +16,7 @@ import {
 } from '@/shared/components/common/DataTable/types';
 import { useServerTableView } from '@/shared/components/common/DataTable/useServerTableView';
 import { unwrapExportResult } from '@/shared/lib/export-result';
+import { employeeLabel } from '@/shared/lib/resource-labels';
 import { useCallback, useMemo } from 'react';
 import {
   getAllMonthlyEmployeeDocumentsForExport,
@@ -31,6 +38,10 @@ interface Props {
 
 const DEFAULT_VISIBLE_FILTER_IDS = ['state', 'employee', 'fileNumber', 'documentType'];
 
+// Ficha: sin las columnas del recurso y con sus propios filtros visibles.
+const RECORD_COLUMNS = withoutResourceColumns(columns, isEmployeeColumn);
+const RECORD_VISIBLE_FILTER_IDS = ['state', 'documentType'];
+
 export function _MonthlyEmployeeDocumentsDataTable({
   data,
   totalRows,
@@ -50,7 +61,7 @@ export function _MonthlyEmployeeDocumentsDataTable({
     [employeeId]
   );
 
-  const facetedFilters: DataTableFacetedFilterConfig[] = useMemo(
+  const allFilters: DataTableFacetedFilterConfig[] = useMemo(
     () => [
       { columnId: 'state', title: 'Estado', fetchFacet: makeStateFetchFacet() },
       {
@@ -100,12 +111,17 @@ export function _MonthlyEmployeeDocumentsDataTable({
     [makeStateFetchFacet, makeFkFetchFacet, makeBooleanFetchFacet]
   );
 
+  const facetedFilters = useMemo(
+    () => (employeeId ? withoutResourceFilters(allFilters, isEmployeeColumn) : allFilters),
+    [allFilters, employeeId]
+  );
+
   // Parámetros vigentes (para exportar con los filtros activos) y props comunes de la tabla.
   const { currentParams, tableProps } = useServerTableView({
     searchParams,
     tableId,
     hiddenColumnsByDefault: HIDDEN_COLUMNS_BY_DEFAULT,
-    defaultVisibleFilters: DEFAULT_VISIBLE_FILTER_IDS,
+    defaultVisibleFilters: employeeId ? RECORD_VISIBLE_FILTER_IDS : DEFAULT_VISIBLE_FILTER_IDS,
     facetedFilters,
     initialColumnVisibility,
     savedFilterVisibility: initialFilterVisibility,
@@ -117,17 +133,29 @@ export function _MonthlyEmployeeDocumentsDataTable({
     [currentParams, employeeId]
   );
 
+  const exportOptions = {
+    filename: 'documentos-mensuales-empleados',
+    title: 'Listado de Documentos Mensuales de Empleados',
+    sheetName: 'Documentos Mensuales',
+  };
+  const exportSource = employeeId
+    ? recordExportSource(exportOptions, fetchAllRows, (row) =>
+        row.employees ? employeeLabel(row.employees) : 'Empleado'
+      )
+    : { options: exportOptions, fetchAllData: fetchAllRows };
+
   return (
     <DataTable
       {...tableProps}
-      columns={columns}
+      columns={employeeId ? RECORD_COLUMNS : columns}
       data={data}
       totalRows={totalRows}
       // Client-side navigation: fetch instantáneo via React Query, sin router.push
       queryFn={tableQueryFn}
       queryKey={['monthly-employee-documents', employeeId ?? '']}
       queryStaleTimeMs={5_000}
-      searchPlaceholder="Legajo, empleado o documento"
+      searchPlaceholder={employeeId ? 'Buscar documento' : 'Legajo, empleado o documento'}
+      pageScroll={Boolean(employeeId)}
       showSearch
       mobileCards
       emptyMessage="No hay documentos mensuales de empleados registrados"
@@ -146,12 +174,7 @@ export function _MonthlyEmployeeDocumentsDataTable({
         />
       }
       exportConfig={{
-        fetchAllData: fetchAllRows,
-        options: {
-          filename: 'documentos-mensuales-empleados',
-          title: 'Listado de Documentos Mensuales de Empleados',
-          sheetName: 'Documentos Mensuales',
-        },
+        ...exportSource,
         formatters: {
           ...commonDocumentExportFormatters(),
           employee: (val) => String(val ?? ''),

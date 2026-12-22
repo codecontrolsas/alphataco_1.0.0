@@ -122,7 +122,7 @@ export function DataTableFacetedFilter<TData, TValue>({
           disabled={disabled}
           data-testid={`filter-${column?.id}`}
         >
-          <PlusCircle className="mr-2 h-4 w-4" />
+          <PlusCircle className="h-4 w-4" />
           {title}
           {selectedValues?.size > 0 && (
             <>

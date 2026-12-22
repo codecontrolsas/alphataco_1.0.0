@@ -1,3 +1,4 @@
+import { RECORD_TABLE_IDS } from '@/features/Documentacion/lists-shared/record-documents';
 import { formatDateAr, formatLongDateAr } from '@/shared/lib/argentina-time';
 import {
   MAIL_COLORS as C,
@@ -75,7 +76,7 @@ function urlEmployeeDetailDocs(employeeId: string, documentTypeId: string): stri
     action: 'view',
     employee_id: employeeId,
     tab: 'documents',
-    [`${TABLE_ID_EMP}__${COL_DT_EMP}`]: documentTypeId,
+    [`${RECORD_TABLE_IDS.employeePermanent}__${COL_DT_EMP}`]: documentTypeId,
   });
   return `${appUrl()}/dashboard/employee/action?${params.toString()}`;
 }
@@ -85,7 +86,7 @@ function urlEquipmentDetailDocs(vehicleId: string, documentTypeId: string): stri
     action: 'view',
     id: vehicleId,
     tab: 'documents',
-    [`${TABLE_ID_EQ}__${COL_DT_EQ}`]: documentTypeId,
+    [`${RECORD_TABLE_IDS.equipmentPermanent}__${COL_DT_EQ}`]: documentTypeId,
   });
   return `${appUrl()}/dashboard/equipment/action?${params.toString()}`;
 }

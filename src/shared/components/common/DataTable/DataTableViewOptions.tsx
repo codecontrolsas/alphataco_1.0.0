@@ -156,7 +156,7 @@ export function DataTableViewOptions<TData>({ table, enableColumnReorder = false
           data-testid="column-toggle"
           aria-label="Elegir columnas a mostrar"
         >
-          <Settings2 className="mr-2 h-4 w-4" aria-hidden="true" />
+          <Settings2 className="h-4 w-4" aria-hidden="true" />
           Columnas
         </Button>
       </PopoverTrigger>

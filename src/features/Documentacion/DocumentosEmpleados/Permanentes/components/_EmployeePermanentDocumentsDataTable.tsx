@@ -5,6 +5,12 @@ import {
   commonDocumentExportFormatters,
   formatExportDay,
 } from '@/features/Documentacion/lists-shared/document-list-export';
+import {
+  isEmployeeColumn,
+  recordExportSource,
+  withoutResourceColumns,
+  withoutResourceFilters,
+} from '@/features/Documentacion/lists-shared/record-documents';
 import { useDocumentListFacets } from '@/features/Documentacion/lists-shared/use-document-list-table';
 import { DataTable } from '@/shared/components/common/DataTable/DataTable';
 import {
@@ -13,6 +19,7 @@ import {
 } from '@/shared/components/common/DataTable/types';
 import { useServerTableView } from '@/shared/components/common/DataTable/useServerTableView';
 import { unwrapExportResult } from '@/shared/lib/export-result';
+import { employeeLabel } from '@/shared/lib/resource-labels';
 import { useCallback, useMemo } from 'react';
 import {
   getAllEmployeePermanentDocumentsForExport,
@@ -35,6 +42,10 @@ interface Props {
 
 const DEFAULT_VISIBLE_FILTER_IDS = ['state', 'employee', 'fileNumber', 'document_type'];
 
+// Ficha: sin las columnas del recurso y con sus propios filtros visibles.
+const RECORD_COLUMNS = withoutResourceColumns(columns, isEmployeeColumn);
+const RECORD_VISIBLE_FILTER_IDS = ['state', 'document_type'];
+
 export function _EmployeePermanentDocumentsDataTable({
   data,
   totalRows,
@@ -55,7 +66,7 @@ export function _EmployeePermanentDocumentsDataTable({
     [employeeId]
   );
 
-  const facetedFilters: DataTableFacetedFilterConfig[] = useMemo(
+  const allFilters: DataTableFacetedFilterConfig[] = useMemo(
     () => [
       { columnId: 'state', title: 'Estado', fetchFacet: makeStateFetchFacet() },
       {
@@ -98,12 +109,17 @@ export function _EmployeePermanentDocumentsDataTable({
     [makeStateFetchFacet, makeFkFetchFacet, makeBooleanFetchFacet]
   );
 
+  const facetedFilters = useMemo(
+    () => (employeeId ? withoutResourceFilters(allFilters, isEmployeeColumn) : allFilters),
+    [allFilters, employeeId]
+  );
+
   // Parámetros vigentes (para exportar con los filtros activos) y props comunes de la tabla.
   const { currentParams, tableProps } = useServerTableView({
     searchParams,
     tableId,
     hiddenColumnsByDefault: HIDDEN_COLUMNS_BY_DEFAULT,
-    defaultVisibleFilters: DEFAULT_VISIBLE_FILTER_IDS,
+    defaultVisibleFilters: employeeId ? RECORD_VISIBLE_FILTER_IDS : DEFAULT_VISIBLE_FILTER_IDS,
     facetedFilters,
     initialColumnVisibility,
     savedFilterVisibility: initialFilterVisibility,
@@ -115,16 +131,28 @@ export function _EmployeePermanentDocumentsDataTable({
     [currentParams, employeeId]
   );
 
+  const exportOptions = {
+    filename: 'documentos-permanentes-empleados',
+    title: 'Documentos Permanentes de Empleados',
+    sheetName: 'Documentos',
+  };
+  const exportSource = employeeId
+    ? recordExportSource(exportOptions, fetchAllRows, (row) =>
+        row.employees ? employeeLabel(row.employees) : 'Empleado'
+      )
+    : { options: exportOptions, fetchAllData: fetchAllRows };
+
   return (
     <DataTable
       {...tableProps}
-      columns={columns}
+      columns={employeeId ? RECORD_COLUMNS : columns}
       data={data}
       totalRows={totalRows}
       queryFn={tableQueryFn}
       queryKey={['employee-permanent-docs', employeeId ?? '']}
       queryStaleTimeMs={5_000}
-      searchPlaceholder="Legajo, empleado o documento"
+      searchPlaceholder={employeeId ? 'Buscar documento' : 'Legajo, empleado o documento'}
+      pageScroll={Boolean(employeeId)}
       showSearch
       mobileCards
       emptyMessage="No hay documentos permanentes de empleados registrados"
@@ -143,12 +171,7 @@ export function _EmployeePermanentDocumentsDataTable({
         />
       }
       exportConfig={{
-        fetchAllData: fetchAllRows,
-        options: {
-          filename: 'documentos-permanentes-empleados',
-          title: 'Documentos Permanentes de Empleados',
-          sheetName: 'Documentos',
-        },
+        ...exportSource,
         formatters: {
           ...commonDocumentExportFormatters(),
           employee: (val) => String(val ?? ''),

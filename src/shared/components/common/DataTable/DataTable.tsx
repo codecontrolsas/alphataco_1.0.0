@@ -94,6 +94,8 @@ const MOBILE_CARDS_WRAPPER = [
   'max-md:max-h-none max-md:overflow-visible max-md:border-0',
   'max-md:[&_table]:block max-md:[&_thead]:hidden max-md:[&_tbody]:block max-md:[&_tbody]:space-y-3',
   'max-md:[&_tr]:bg-card max-md:[&_tr]:grid max-md:[&_tr]:grid-cols-2 max-md:[&_tr]:gap-x-4 max-md:[&_tr]:gap-y-2 max-md:[&_tr]:rounded-xl max-md:[&_tr]:border max-md:[&_tr]:p-4',
+  // `TableBody` le saca el borde a la última fila: acá cada fila es una tarjeta y lo necesita.
+  'max-md:[&_tbody_tr:last-child]:border',
   'max-md:[&_td]:block max-md:[&_td]:min-w-0 max-md:[&_td]:p-0 max-md:[&_td]:whitespace-normal',
   'max-md:[&_td:nth-child(-n+2)]:col-span-2',
   // Las etiquetas (pills) de una celda no pueden ser más anchas que la tarjeta: se parten en líneas.
@@ -101,6 +103,12 @@ const MOBILE_CARDS_WRAPPER = [
   'max-md:[&_td:nth-child(n+3):not(:last-child)]:before:text-muted-foreground max-md:[&_td:nth-child(n+3):not(:last-child)]:before:block max-md:[&_td:nth-child(n+3):not(:last-child)]:before:text-xs max-md:[&_td:nth-child(n+3):not(:last-child)]:before:content-[attr(data-label)]',
   'max-md:[&_td:last-child]:col-span-2 max-md:[&_td:last-child]:justify-self-end',
 ].join(' ');
+
+/**
+ * `pageScroll`: sin alto máximo. La 1.ª columna (el nombre de la fila) puede partirse en líneas para que la tabla entre
+ * en el ancho de la ficha en vez de esconder las últimas columnas.
+ */
+const PAGE_SCROLL_WRAPPER = 'overflow-x-auto [&_td:first-child]:whitespace-normal';
 
 export function DataTable<TData extends Record<string, unknown>, TValue = unknown>({
   columns,
@@ -123,6 +131,7 @@ export function DataTable<TData extends Record<string, unknown>, TValue = unknow
   showExportButton = true,
   showSearch = false,
   mobileCards = false,
+  pageScroll = false,
   initialColumnVisibility = {},
   initialPageSize,
   initialSorting,
@@ -549,7 +558,13 @@ export function DataTable<TData extends Record<string, unknown>, TValue = unknow
 
         {/* Table */}
         {!hasNoResultOnError && (
-          <div className={cn('overflow-auto rounded-xl border max-h-[60vh]', mobileCards && MOBILE_CARDS_WRAPPER)}>
+          <div
+            className={cn(
+              'rounded-xl border',
+              pageScroll ? PAGE_SCROLL_WRAPPER : 'overflow-auto max-h-[60vh]',
+              mobileCards && MOBILE_CARDS_WRAPPER
+            )}
+          >
             <Table containerClassName="overflow-x-visible overflow-y-visible min-w-fit max-md:min-w-0">
               <TableHeader>
                 {table.getHeaderGroups().map((headerGroup) => (
@@ -558,7 +573,7 @@ export function DataTable<TData extends Record<string, unknown>, TValue = unknow
                       <TableHead
                         key={header.id}
                         colSpan={header.colSpan}
-                        className="sticky top-0 z-10 dark:bg-slate-900 bg-white"
+                        className={cn(!pageScroll && 'sticky top-0 z-10', 'dark:bg-slate-900 bg-white')}
                       >
                         {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
                       </TableHead>

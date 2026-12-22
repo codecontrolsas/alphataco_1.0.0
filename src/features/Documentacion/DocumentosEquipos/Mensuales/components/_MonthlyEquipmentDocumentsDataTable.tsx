@@ -5,6 +5,12 @@ import {
   commonDocumentExportFormatters,
   equipmentDocumentLabel,
 } from '@/features/Documentacion/lists-shared/document-list-export';
+import {
+  isEquipmentColumn,
+  recordExportSource,
+  withoutResourceColumns,
+  withoutResourceFilters,
+} from '@/features/Documentacion/lists-shared/record-documents';
 import { useDocumentListFacets } from '@/features/Documentacion/lists-shared/use-document-list-table';
 import { DataTable } from '@/shared/components/common/DataTable/DataTable';
 import {
@@ -34,6 +40,10 @@ interface Props {
 
 const DEFAULT_VISIBLE_FILTER_IDS = ['state', 'vehicle', 'documentType', 'contractor'];
 
+// Ficha: sin las columnas del recurso y con sus propios filtros visibles.
+const RECORD_COLUMNS = withoutResourceColumns(columns, isEquipmentColumn);
+const RECORD_VISIBLE_FILTER_IDS = ['state', 'documentType'];
+
 export function _MonthlyEquipmentDocumentsDataTable({
   data,
   totalRows,
@@ -53,7 +63,7 @@ export function _MonthlyEquipmentDocumentsDataTable({
     [equipmentId]
   );
 
-  const facetedFilters: DataTableFacetedFilterConfig[] = useMemo(
+  const allFilters: DataTableFacetedFilterConfig[] = useMemo(
     () => [
       { columnId: 'state', title: 'Estado', fetchFacet: makeStateFetchFacet() },
       // Equipo (texto libre — busca por dominio, serie o número interno)
@@ -97,12 +107,17 @@ export function _MonthlyEquipmentDocumentsDataTable({
     [makeStateFetchFacet, makeFkFetchFacet, makeBooleanFetchFacet]
   );
 
+  const facetedFilters = useMemo(
+    () => (equipmentId ? withoutResourceFilters(allFilters, isEquipmentColumn) : allFilters),
+    [allFilters, equipmentId]
+  );
+
   // Parámetros vigentes (para exportar con los filtros activos) y props comunes de la tabla.
   const { currentParams, tableProps } = useServerTableView({
     searchParams,
     tableId,
     hiddenColumnsByDefault: HIDDEN_COLUMNS_BY_DEFAULT,
-    defaultVisibleFilters: DEFAULT_VISIBLE_FILTER_IDS,
+    defaultVisibleFilters: equipmentId ? RECORD_VISIBLE_FILTER_IDS : DEFAULT_VISIBLE_FILTER_IDS,
     facetedFilters,
     initialColumnVisibility,
     savedFilterVisibility: initialFilterVisibility,
@@ -114,13 +129,23 @@ export function _MonthlyEquipmentDocumentsDataTable({
     [currentParams, equipmentId]
   );
 
+  const exportOptions = {
+    filename: 'documentos-mensuales-equipos',
+    title: 'Listado de Documentos Mensuales de Equipos',
+    sheetName: 'Documentos Mensuales',
+  };
+  const exportSource = equipmentId
+    ? recordExportSource(exportOptions, fetchAllRows, equipmentDocumentLabel)
+    : { options: exportOptions, fetchAllData: fetchAllRows };
+
   return (
     <DataTable
       {...tableProps}
-      columns={columns}
+      columns={equipmentId ? RECORD_COLUMNS : columns}
       data={data}
       totalRows={totalRows}
-      searchPlaceholder="Dominio o documento"
+      searchPlaceholder={equipmentId ? 'Buscar documento' : 'Dominio o documento'}
+      pageScroll={Boolean(equipmentId)}
       showSearch
       mobileCards
       emptyMessage="No hay documentos mensuales de equipos registrados"
@@ -139,12 +164,7 @@ export function _MonthlyEquipmentDocumentsDataTable({
       queryKey={['monthly-equipment-documents', equipmentId ?? '']}
       queryStaleTimeMs={5_000}
       exportConfig={{
-        fetchAllData: fetchAllRows,
-        options: {
-          filename: 'documentos-mensuales-equipos',
-          title: 'Listado de Documentos Mensuales de Equipos',
-          sheetName: 'Documentos Mensuales',
-        },
+        ...exportSource,
         formatters: {
           ...commonDocumentExportFormatters(),
           vehicle: (val) => String(val ?? ''),
