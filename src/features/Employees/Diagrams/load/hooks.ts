@@ -3,6 +3,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback } from 'react';
+import { CLEAR_FROM_PARAM, CLEAR_TO_PARAM } from '../clear/lib/clear-selection';
 import { getLoadEmployee, getMassiveLoadCatalogs } from './actions.server';
 
 /** Los catálogos cambian poco: 5 minutos frescos alcanzan para una sesión de carga. */
@@ -44,13 +45,24 @@ export function useRefreshDiagramViews() {
   }, [queryClient, router]);
 }
 
-/** Enlace al calendario de diagramas (`?subtab=old`) conservando el `tab` actual, como hace el navegador de vistas. */
-export function useCalendarHref(): string {
+/** Enlace a otra vista de Diagramas conservando el `tab` actual, como hace el navegador de vistas. */
+function useDiagramViewHref(subtab: string, extra: Record<string, string> = {}): string {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const params = new URLSearchParams();
   const tab = searchParams.get('tab');
   if (tab) params.set('tab', tab);
-  params.set('subtab', 'old');
+  params.set('subtab', subtab);
+  for (const [name, value] of Object.entries(extra)) params.set(name, value);
   return `${pathname}?${params.toString()}`;
+}
+
+/** Enlace al calendario de diagramas (`?subtab=old`). */
+export function useCalendarHref(): string {
+  return useDiagramViewHref('old');
+}
+
+/** Enlace a la limpieza de diagramas con un período ya elegido. */
+export function useDiagramClearHref(from: string, to: string): string {
+  return useDiagramViewHref('clear_diagrams', { [CLEAR_FROM_PARAM]: from, [CLEAR_TO_PARAM]: to });
 }

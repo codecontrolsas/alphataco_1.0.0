@@ -55,33 +55,64 @@ function isValidState(state: DocumentState): boolean {
 }
 
 function isExpiringSoon(state: DocumentState, daysToExpiry: number | null): boolean {
-  return (state === 'presentado' || state === 'aprobado') && daysToExpiry !== null && daysToExpiry >= 0 && daysToExpiry <= EXPIRING_SOON_DAYS;
+  return (
+    (state === 'presentado' || state === 'aprobado') &&
+    daysToExpiry !== null &&
+    daysToExpiry >= 0 &&
+    daysToExpiry <= EXPIRING_SOON_DAYS
+  );
 }
 
 function daysToExpiryOf(type: ComplianceType, doc: ComplianceDoc | null, today: string): number | null {
   return doc && type.hasExpiry && doc.validityDay ? daysUntil(doc.validityDay, today) : null;
 }
 
+interface FoundCover extends ReplacementCover {
+  daysToExpiry: number | null;
+  isValid: boolean;
+}
+
 /**
- * Documento vigente que reemplaza a `type` (`null` si no hay). Alcanza con que esté cargado y en vigor, aunque su tipo
- * sea opcional. Con varios, el que vence más tarde. No encadena: sólo cuentan los reemplazos directos.
+ * El reemplazo ya se aceptó alguna vez y hoy hay que renovarlo: venció, o su renovación está en revisión. Uno que nunca
+ * se aprobó no reemplaza a nada.
+ */
+function isAwaitingRenewal(doc: ComplianceDoc, state: DocumentState): boolean {
+  if (state !== 'vencido' && state !== 'presentado') return false;
+  return doc.approvedBefore === true || doc.storedState === 'aprobado' || doc.storedState === 'vencido';
+}
+
+/**
+ * Documento que reemplaza a `type` (`null` si no hay). Uno al día alcanza aunque su tipo sea opcional; con varios, el
+ * que vence más tarde. Sin ninguno al día también sirve uno a renovar (`isAwaitingRenewal`), pero sólo si se le exige al
+ * recurso y no tiene reemplazos propios: así se reclama siempre el reemplazo y no se piden los dos (ticket 1000).
+ * No encadena: sólo cuentan los reemplazos directos.
  */
 function findCover(
   type: ComplianceType,
+  resource: ComplianceResource,
   typesById: ReadonlyMap<string, ComplianceType>,
   docsByType: ReadonlyMap<string, readonly ComplianceDoc[]>,
   { today, period }: EvaluateOptions
-): (ReplacementCover & { daysToExpiry: number | null }) | null {
-  let best: (ReplacementCover & { daysToExpiry: number | null }) | null = null;
+): FoundCover | null {
+  let best: FoundCover | null = null;
   for (const id of type.replacedByTypeIds) {
     const candidate = typesById.get(id);
     if (!candidate || !candidate.isActive || candidate.id === type.id) continue;
     const doc = pickRelevantDoc(candidate, docsByType.get(id) ?? [], period);
     const state = deriveState(candidate, doc, today);
-    if (!doc || !isValidState(state)) continue;
+    if (!doc) continue;
+    const isValid = isValidState(state);
+    const isClaimedItself =
+      candidate.mandatory && candidate.replacedByTypeIds.length === 0 && typeAppliesTo(candidate, resource);
+    if (!isValid && !(isClaimedItself && isAwaitingRenewal(doc, state))) continue;
+
     const daysToExpiry = daysToExpiryOf(candidate, doc, today);
-    if (best && (best.daysToExpiry ?? Infinity) >= (daysToExpiry ?? Infinity)) continue;
-    best = { typeId: id, doc, expiringSoon: isExpiringSoon(state, daysToExpiry), daysToExpiry };
+    if (best) {
+      if (best.isValid && !isValid) continue;
+      const isSameValidity = best.isValid === isValid;
+      if (isSameValidity && (best.daysToExpiry ?? Infinity) >= (daysToExpiry ?? Infinity)) continue;
+    }
+    best = { typeId: id, doc, expiringSoon: isExpiringSoon(state, daysToExpiry), daysToExpiry, isValid };
   }
   return best;
 }
@@ -89,7 +120,7 @@ function findCover(
 /**
  * Evalúa un recurso contra los tipos y sus documentos (ya filtrados por recurso).
  * Sólo los obligatorios entran al status; un no obligatorio sólo genera fila si hay documento.
- * Un tipo sin documento vigente pero con un reemplazo en vigor (`replacedByTypeIds`) no se pide: sale de
+ * Un tipo sin documento vigente pero con un reemplazo (`replacedByTypeIds`, ver `findCover`) no se pide: sale de
  * `requirements` y queda en `replaced`.
  */
 export function evaluateResource(
@@ -121,7 +152,7 @@ export function evaluateResource(
     if (!doc && !type.mandatory) continue;
 
     const state = deriveState(type, doc, today);
-    const cover = findCover(type, typesById, docsByType, options);
+    const cover = findCover(type, resource, typesById, docsByType, options);
     if (cover && !isValidState(state)) {
       const by = { typeId: cover.typeId, doc: cover.doc, expiringSoon: cover.expiringSoon };
       replaced.push({ typeId: type.id, required: type.mandatory, state, doc, by });
@@ -130,7 +161,7 @@ export function evaluateResource(
 
     // Vigente y con un reemplazo que vence después: su vencimiento no pide ninguna acción, así que no se avisa.
     const ownDays = daysToExpiryOf(type, doc, today);
-    const outlasted = cover !== null && ownDays !== null && (cover.daysToExpiry ?? Infinity) > ownDays;
+    const outlasted = cover !== null && cover.isValid && ownDays !== null && (cover.daysToExpiry ?? Infinity) > ownDays;
     const daysToExpiry = outlasted ? null : ownDays;
     const expiringSoon = isExpiringSoon(state, daysToExpiry);
 

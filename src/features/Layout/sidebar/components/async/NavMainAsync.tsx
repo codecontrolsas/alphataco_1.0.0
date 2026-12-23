@@ -1,8 +1,9 @@
+import { isInboxEnabled } from '@/features/Inbox/lib/registry.server';
 import {
   getUserAccessibleModulesServer,
   getUserPermissionsMapServer,
 } from '@/features/Permissions/actions/permissions.server';
-import { isInboxEnabled } from '@/features/Inbox/lib/registry.server';
+import { connection } from 'next/server';
 import { resolveVisibleTabs } from '../../utils/tabs-visibility';
 import { NavMain } from '../NavMain';
 
@@ -14,6 +15,8 @@ import { NavMain } from '../NavMain';
  * entero, que no tiene por qué viajar al bundle.
  */
 export async function NavMainAsync() {
+  // Depende de la sesión (headers): con cacheComponents hay que declararlo antes de leerla.
+  await connection();
   const [accessibleModules, permissions] = await Promise.all([
     getUserAccessibleModulesServer(),
     getUserPermissionsMapServer(),

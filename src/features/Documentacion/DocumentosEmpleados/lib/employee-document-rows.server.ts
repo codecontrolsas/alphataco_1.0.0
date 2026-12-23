@@ -49,6 +49,7 @@ function toEmployeeDocumentRow(entry: DocumentEntry, employee: EmployeeDisplay) 
     validity: entry.extra ? entry.extra.validityDate : null,
     state: entry.state,
     deny_reason: entry.extra ? entry.extra.denyReason : null,
+    policy_number: entry.extra ? entry.extra.policyNumber : null,
     document_path: entry.doc ? entry.doc.path : null,
     period: entry.period,
     applies: entry.resourceId,
@@ -72,7 +73,7 @@ function toEmployeeDocumentRow(entry: DocumentEntry, employee: EmployeeDisplay) 
     expiringSoon: entry.expiringSoon,
     /** El tipo ya no aplica al empleado (sólo en la ficha del empleado). */
     notApplicable: entry.notApplicable,
-    /** Documento vigente que lo reemplaza, por el que hoy no se pide (sólo en la ficha). */
+    /** Documento que lo reemplaza, por el que hoy no se pide (sólo en la ficha). */
     replacedBy: entry.replacedBy,
     /** Criterio por el que se pide el documento (sólo en la ficha del recurso). */
     requestedBy: entry.requestedBy,
@@ -136,6 +137,7 @@ export function employeeDocumentSpec(typeColumnId: string): InMemoryTableSpec<Em
     textFilters: {
       employee: employeeNames,
       deny_reason: (row) => [row.deny_reason],
+      policy_number: (row) => [row.policy_number],
       period: (row) => periodSearchValues(row.period),
     },
     exactFilters: { fileNumber: (row) => [row.employees.file] },
@@ -158,6 +160,7 @@ export function employeeDocumentSpec(typeColumnId: string): InMemoryTableSpec<Em
       validity: (row) => row.validity,
       state: (row) => DOCUMENT_STATE_RANK[row.state],
       period: (row) => normalizePeriod(row.period) ?? row.period,
+      policy_number: (row) => row.policy_number,
       employee: (row) => `${row.employees.lastname} ${row.employees.firstname}`,
       [typeColumnId]: (row) => row.document_types.name,
     },

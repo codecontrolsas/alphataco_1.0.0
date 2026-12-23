@@ -20,7 +20,7 @@ import { dateToIsoDay, findRangesIssue, type IsoRange } from '../lib/massive-ran
 export const employeeOptionSchema = z.object({ id: z.string().min(1), label: z.string() });
 export type EmployeeOption = z.infer<typeof employeeOptionSchema>;
 
-const calendarRangeSchema = z.object({
+export const calendarRangeSchema = z.object({
   from: z.date({ required_error: 'Elegí la fecha desde', invalid_type_error: 'Elegí la fecha desde' }),
   to: z.date({ required_error: 'Elegí la fecha hasta', invalid_type_error: 'Elegí la fecha hasta' }),
 });
@@ -139,7 +139,7 @@ export const massiveLoadFormSchema = z
 export type MassiveLoadFormValues = z.infer<typeof massiveLoadFormSchema>;
 
 const isoDaySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha inválida');
-const isoRangeSchema = z.object({ from: isoDaySchema, to: isoDaySchema });
+export const isoRangeSchema = z.object({ from: isoDaySchema, to: isoDaySchema });
 
 const massiveBaseSchema = z.object({
   employeeIds: z

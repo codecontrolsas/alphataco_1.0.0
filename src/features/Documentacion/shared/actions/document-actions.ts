@@ -1,12 +1,12 @@
 'use server';
 
 import { documentTypeCompanyScope } from '@/features/Documentacion/TiposDocumentos/lib/document-type-scope';
+import { typeAppliesTo } from '@/features/Documentacion/shared/compliance/applicability';
 import { uploadCompanyDocument } from '@/features/Empresa/General/Documentacion/mutations.server';
 import { Logger } from '@/lib/logger';
 import { prisma } from '@/shared/lib/prisma';
 import { getSessionUserId } from '@/shared/lib/session';
 import { getActiveCompanyId } from '@/shared/lib/tenant';
-import { typeAppliesTo } from '@/features/Documentacion/shared/compliance/applicability';
 import { loadComplianceDataset } from '../compliance/server/dataset.server';
 import { validateDocumentFile } from '../lib/document-file-rules';
 import {
@@ -269,7 +269,7 @@ export async function uploadDocumentForRequirement(
 
     fd.append('resource', kind === 'employee' ? 'empleado' : 'equipo');
     fd.append('appliesIds', JSON.stringify([resourceId]));
-    if (policyNumber && kind === 'vehicle') fd.append('policyNumber', policyNumber);
+    if (policyNumber) fd.append('policyNumber', policyNumber);
     return await uploadMultiResourceDocument(fd);
   } catch (error) {
     if (error instanceof DocumentPermissionError) return { ok: false, error: error.message };

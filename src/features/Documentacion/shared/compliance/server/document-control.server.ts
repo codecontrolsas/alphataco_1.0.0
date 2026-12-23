@@ -61,7 +61,7 @@ export async function loadDocumentControl(
     ? Prisma.sql`AND COALESCE(r.resolved_at, r.presented_at) >= ${settings.countsFrom}`
     : Prisma.empty;
 
-  const [links, rows] = await Promise.all([
+  const [links, rows, previousApprovals] = await Promise.all([
     db.$queryRaw<Array<{ resource_id: string; customer_id: string }>>`
       SELECT p.${t.pivotResource}::text AS resource_id, p.contractor_id::text AS customer_id
       FROM ${t.pivot} p
@@ -87,6 +87,11 @@ export async function loadDocumentControl(
       JOIN customers c ON c.id = r.customer_id
       LEFT JOIN profile p ON p.id = COALESCE(r.resolved_by, r.presented_by)
       WHERE r.company_id = ${companyId}::uuid ${onlyResources(Prisma.sql`d.applies`)} ${since}`,
+    db.$queryRaw<Array<{ document_id: string; customer_id: string }>>`
+      SELECT DISTINCT d.id::text AS document_id, r.customer_id::text AS customer_id
+      FROM document_customer_reviews r
+      JOIN ${t.documents} d ON d.id = r.${t.reviewColumn} AND d.created_at > r.document_uploaded_at
+      WHERE r.company_id = ${companyId}::uuid AND r.state = 'aprobado' ${onlyResources(Prisma.sql`d.applies`)} ${since}`,
   ]);
 
   const assignments = new Map<string, string[]>();
@@ -110,5 +115,12 @@ export async function loadDocumentControl(
     });
     reviews.set(row.document_id, byCustomer);
   }
-  return { assignments, reviews };
+
+  const approvedBefore = new Map<string, Set<string>>();
+  for (const { document_id, customer_id } of previousApprovals) {
+    const customers = approvedBefore.get(document_id);
+    if (customers) customers.add(customer_id);
+    else approvedBefore.set(document_id, new Set([customer_id]));
+  }
+  return { assignments, reviews, approvedBefore };
 }

@@ -289,8 +289,8 @@ export function _DocumentTypeFormModal({
       if (value === 'Empresa') {
         form.setValue('multiresource', false);
       }
-      // N° de póliza solo aplica a Equipos: limpiar si cambia a otro recurso
-      if (value !== 'Equipos') {
+      // N° de póliza aplica a Empleados y Equipos: limpiar si cambia a Empresa
+      if (value === 'Empresa') {
         form.setValue('has_policy_number', false);
       }
       // Reset condiciones al cambiar tipo
@@ -336,12 +336,12 @@ export function _DocumentTypeFormModal({
             if (!checked) form.setValue('has_policy_number', false);
           },
         },
-        // N° de póliza: solo para tipos de Equipos multirecurso
+        // N° de póliza: para tipos multirecurso de Empleados y Equipos (ticket 922)
         {
           name: 'has_policy_number',
           label: 'Lleva N° de póliza',
-          description: 'Se registra el número de póliza',
-          visible: applies === 'Equipos' && multiresource,
+          description: 'Se registra el número de póliza o contrato',
+          visible: applies !== 'Empresa' && multiresource,
         },
       ] satisfies {
         name: keyof FormValues;
@@ -373,8 +373,8 @@ export function _DocumentTypeFormModal({
         explired: values.explired,
         special: isSpecial,
         multiresource: values.multiresource,
-        // El flag solo es válido para tipos de Equipos multirecurso
-        has_policy_number: values.applies === 'Equipos' && values.multiresource ? values.has_policy_number : false,
+        // El flag solo es válido para tipos multirecurso de Empleados y Equipos
+        has_policy_number: values.applies !== 'Empresa' && values.multiresource ? values.has_policy_number : false,
         is_it_montlhy: values.is_it_montlhy,
         private: values.private,
         down_document: values.down_document,
@@ -585,8 +585,8 @@ export function _DocumentTypeFormModal({
                             initialOptionsMap={replacementNames}
                           />
                           <FormDescription>
-                            Si alguno de estos documentos está cargado y vigente, este no se pide ni deja incompleto al
-                            recurso.
+                            Con alguno de estos al día, este no se pide. Si vence, se pide renovar ese; solo si es
+                            opcional se vuelve a pedir este.
                           </FormDescription>
                           <FormMessage />
                         </FormItem>

@@ -171,7 +171,7 @@ export default function UploadDocumentMultiForm({
       fd.append('appliesIds', JSON.stringify(data.applies));
       if (data.validity) fd.append('validity', data.validity);
       if (data.period) fd.append('period', data.period);
-      if (resource === 'equipo' && data.policy_number) fd.append('policyNumber', data.policy_number);
+      if (data.policy_number) fd.append('policyNumber', data.policy_number);
 
       if (mode === 'renew') {
         // Renovación en lote: reutiliza la fila de cada recurso y archiva el documento anterior.
@@ -288,9 +288,9 @@ export default function UploadDocumentMultiForm({
   }
 
   return (
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
-          <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-6">
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
+        <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-6">
           <div role="group" aria-label="Qué querés hacer" className="bg-muted grid grid-cols-2 gap-1 rounded-lg p-1">
             {MODES.map(({ value, label, description }) => (
               <button
@@ -412,9 +412,7 @@ export default function UploadDocumentMultiForm({
                     onChange={field.onChange}
                   />
                 </FormControl>
-                <FormDescription>
-                  {resourceHint}
-                </FormDescription>
+                <FormDescription>{resourceHint}</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -490,13 +488,15 @@ export default function UploadDocumentMultiForm({
               )}
             />
           )}
-          {resource === 'equipo' && selectedDocumentType?.has_policy_number && (
+          {selectedDocumentType?.has_policy_number && (
             <FormField
               control={form.control}
               name="policy_number"
               render={({ field }) => (
                 <FormItem className="flex flex-col">
-                  <FormLabel>N° de póliza (opcional)</FormLabel>
+                  <FormLabel>
+                    {resource === 'empleado' ? 'N° de póliza o contrato' : 'N° de póliza'} (opcional)
+                  </FormLabel>
                   <FormControl>
                     <Input {...field} value={field.value ?? ''} />
                   </FormControl>
@@ -523,9 +523,7 @@ export default function UploadDocumentMultiForm({
                     </span>
                     <span className="min-w-0">
                       <span className="block truncate font-medium">{selectedFileName || 'Elegir archivo'}</span>
-                      <span className="text-muted-foreground block">
-                        {fileHint}
-                      </span>
+                      <span className="text-muted-foreground block">{fileHint}</span>
                     </span>
                   </button>
                 </FormControl>
@@ -533,21 +531,16 @@ export default function UploadDocumentMultiForm({
               </FormItem>
             )}
           />
-          </div>
-          <div className="flex justify-end gap-2 border-t px-6 py-4">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={isSubmitting}
-              onClick={onClose}
-            >
-              Cancelar
-            </Button>
-            <Button type="submit" variant="brand" disabled={isSubmitting}>
-              {isSubmitting ? 'Guardando…' : submitLabel}
-            </Button>
-          </div>
-        </form>
-      </Form>
+        </div>
+        <div className="flex justify-end gap-2 border-t px-6 py-4">
+          <Button type="button" variant="outline" disabled={isSubmitting} onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button type="submit" variant="brand" disabled={isSubmitting}>
+            {isSubmitting ? 'Guardando…' : submitLabel}
+          </Button>
+        </div>
+      </form>
+    </Form>
   );
 }

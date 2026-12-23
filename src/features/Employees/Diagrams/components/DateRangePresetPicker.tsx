@@ -74,7 +74,7 @@ export function DateRangePresetPicker({
           <Button variant="outline" className="justify-start font-normal">
             <CalendarIcon aria-hidden="true" className="mr-2 size-4" />
             {value
-              ? `${moment(value.from).format('DD/MM/YYYY')} → ${moment(value.to).format('DD/MM/YYYY')} · ${totalDays} días`
+              ? `${moment(value.from).format('DD/MM/YYYY')} → ${moment(value.to).format('DD/MM/YYYY')} · ${totalDays} ${totalDays === 1 ? 'día' : 'días'}`
               : 'Elegir rango'}
           </Button>
         </PopoverTrigger>

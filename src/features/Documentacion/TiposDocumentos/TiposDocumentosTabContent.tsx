@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { PermissionGuardServer } from '@/features/Permissions/components/PermissionGuardServer';
 import { ViewManagerServer } from '@/features/TabsManager/ViewManagerServer';
 import { type ViewDefinition } from '@/features/TabsManager/types';
+import { document_applies } from '@/generated/prisma/enums';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
 
 import HseSettingsTabContent from '@/features/Hse/Settings/SettingsTabContent';
@@ -128,6 +129,15 @@ export default async function TiposDocumentosTabContent({
         ? 'Empresa'
         : 'Personas';
 
+  // El alta arranca con «Aplica a» de la pestaña en la que se está (ticket 921).
+  const currentTab = searchParams.subtab ?? defaultTab;
+  const defaultApplies =
+    currentTab === 'Equipos'
+      ? document_applies.Equipos
+      : currentTab === 'Empresa'
+        ? document_applies.Empresa
+        : document_applies.Persona;
+
   return (
     <ViewManagerServer
       paramName="subtab"
@@ -142,7 +152,7 @@ export default async function TiposDocumentosTabContent({
         // Control documental no crea tipos.
         searchParams.subtab === 'HSE' || searchParams.subtab === 'Control' ? undefined : (
           <PermissionGuardServer module="configuracion" tab="documentos" action="create">
-            <_CreateDocumentTypeButton />
+            <_CreateDocumentTypeButton key={defaultApplies} defaultApplies={defaultApplies} />
           </PermissionGuardServer>
         )
       }

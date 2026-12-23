@@ -57,8 +57,9 @@ Los tipos que crea tu empresa son **propios**: solo existen para ella y los pod�
   <Step title="Tildá las opciones">En **Opciones** marcá cómo se comporta el documento (se explican abajo).</Step>
   <Step title="Elegí con qué se reemplaza (opcional)">
     En **Se reemplaza con** elegí uno o más documentos que valen en lugar de este (por ejemplo, la VTV en lugar de la
-    constancia 0KM). Si alguno está al día, este no se pide ni deja incompleto al recurso. Cuando el reemplazo vence, se
-    vuelve a pedir.
+    constancia 0KM). Si alguno está al día, este no se pide ni deja incompleto al recurso. Cuando el reemplazo vence y
+    es obligatorio, se pide renovar solo ese; si es opcional, se vuelve a pedir este. Un reemplazo que nunca se aprobó,
+    o que se rechazó, no reemplaza a nada.
   </Step>
   <Step title="Agregá una descripción (opcional)">
     La **Descripción** ayuda a quien tiene que cargarlo a saber qué subir.
@@ -81,7 +82,7 @@ Los tipos que crea tu empresa son **propios**: solo existen para ella y los pod�
 | **Documento de baja**                 | Es documentación de egreso. Se sigue pidiendo a los empleados y equipos **dados de baja**, a diferencia de los demás tipos, que dejan de pedírseles.                                                                                                               |
 | **Puede cargarse desde un candidato** | Solo para **Empleados**. El documento aparece en el checklist de documentos de los candidatos de Selección, para ir cargándolo antes del alta (ver <GuideLink to="candidatos">Candidatos</GuideLink>).                                                             |
 | **Es multirrecurso**                  | Solo para **Empleados** y **Equipos**. Un mismo archivo sirve para varios recursos a la vez (por ejemplo, una póliza de seguro que cubre a toda la flota): se sube una vez y se aplica a todos los elegidos.                                                       |
-| **Lleva N° de póliza**                | Solo para **Equipos** multirrecurso. Al subirlo se pide el número de póliza. Si destildás **Es multirrecurso**, esta opción se destilda sola.                                                                                                                      |
+| **Lleva N° de póliza**                | Solo para **Empleados** y **Equipos** multirrecurso. Al subirlo se puede cargar el número de póliza o contrato. Si destildás **Es multirrecurso**, esta opción se destilda sola.                                                                                   |
 
 ## Documentos condicionales: a quién se le pide
 
@@ -235,8 +236,8 @@ Para volver a usarlo, **Activar**. Si es obligatorio y faltan pendientes, el sis
 </Callout>
 
 <Callout type="tip" title='Un documento subido aparece como "Reemplazado"'>
-  Está vencido o rechazado, pero otro documento elegido en **Se reemplaza con** está vigente. No se pide ni cuenta para
-  el estado del recurso.
+  Está vencido o rechazado, pero lo cubre otro documento elegido en **Se reemplaza con**. No se pide ni cuenta para el
+  estado del recurso. Si el que lo cubre venció, el que hay que renovar es ese.
 </Callout>
 
 <Callout type="tip" title='Un documento subido aparece como "Ya no aplica"'>

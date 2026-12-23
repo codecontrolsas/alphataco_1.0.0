@@ -28,20 +28,20 @@ Los documentos de los vehículos están en **Documentación → Documentos de Eq
 
 Cada fila es un vehículo. Hacé clic en el **Dominio**, en el **N° Interno** o en **Ver** para abrir su ficha.
 
-| Columna | Qué muestra |
-|---|---|
-| **Dominio** | La patente. |
-| **N° Interno** | El número con el que la empresa identifica la unidad. |
-| **Tipo** / **Subtipo** | La clasificación del vehículo (por ejemplo, camioneta / 4x4). |
-| **Marca** / **Modelo** / **Año** | Datos de la unidad. |
-| **Condición** | Si el equipo está en condiciones de trabajar. Se explica más abajo, en **La condición del equipo**. |
-| **Estado** | El estado de su documentación: **Completo**, **Incompleto** o **Completo con doc vencida**. Ver <GuideLink to="documentos-alertas-y-estado">Documentos, alertas y estado</GuideLink>. |
-| **Posee certificación** | **Sí** o **No**, según lo cargado en la ficha. |
-| **Cantidad de Checklist** | Cuántos checklists tiene registrados. Si no tiene ninguno, dice **Sin checklist**. |
-| **Último Checklist** | La fecha del último checklist completado. |
-| **Kilómetros** / **Horómetro** | El último kilometraje y horas de motor registrados. |
-| **Afectaciones** | Los clientes a los que está asignado. Si son varios, se ve el primero y un **+N**; pasá el mouse para ver el resto. |
-| **Propietario** / **Sector** | El titular del equipo y el sector al que pertenece. |
+| Columna                          | Qué muestra                                                                                                                                                                           |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Dominio**                      | La patente.                                                                                                                                                                           |
+| **N° Interno**                   | El número con el que la empresa identifica la unidad.                                                                                                                                 |
+| **Tipo** / **Subtipo**           | La clasificación del vehículo (por ejemplo, camioneta / 4x4).                                                                                                                         |
+| **Marca** / **Modelo** / **Año** | Datos de la unidad.                                                                                                                                                                   |
+| **Condición**                    | Si el equipo está en condiciones de trabajar. Se explica más abajo, en **La condición del equipo**.                                                                                   |
+| **Estado**                       | El estado de su documentación: **Completo**, **Incompleto** o **Completo con doc vencida**. Ver <GuideLink to="documentos-alertas-y-estado">Documentos, alertas y estado</GuideLink>. |
+| **Posee certificación**          | **Sí** o **No**, según lo cargado en la ficha.                                                                                                                                        |
+| **Cantidad de Checklist**        | Cuántos checklists tiene registrados. Si no tiene ninguno, dice **Sin checklist**.                                                                                                    |
+| **Último Checklist**             | La fecha del último checklist completado.                                                                                                                                             |
+| **Kilómetros** / **Horómetro**   | El último kilometraje y horas de motor registrados.                                                                                                                                   |
+| **Afectaciones**                 | Los clientes a los que está asignado. Si son varios, se ve el primero y un **+N**; pasá el mouse para ver el resto.                                                                   |
+| **Propietario** / **Sector**     | El titular del equipo y el sector al que pertenece.                                                                                                                                   |
 
 Hay más columnas ocultas que podés mostrar con el botón **Columnas**: **Chassis**, **Motor**, **Serie**, **Tipo de contrato**, **Inicio contrato**, **Vencimiento contrato**, **N° Contrato**, **Moneda**, **Precio**, **Tipo de costo**, **Centro de costo**, **Vencimiento de certificación**, **N° de certificación**, **Motivo de baja**, **Fecha de baja** y **Creado**. El sistema recuerda qué columnas dejaste visibles.
 
@@ -56,7 +56,8 @@ Funciona igual, con las columnas propias del equipamiento: **N° Serie**, **N° 
 - **Excel**: exporta a Excel **todos** los equipos que cumplen los filtros activos, no solo la página que estás viendo.
 
 <Callout type="tip" title="Encontrar los equipos sin cliente">
-En el filtro **Afectaciones** elegí **Sin asignar** para ver los equipos que no están afectados a ningún cliente. Es útil antes de armar diagramas o pedidos.
+  En el filtro **Afectaciones** elegí **Sin asignar** para ver los equipos que no están afectados a ningún cliente. Es
+  útil antes de armar diagramas o pedidos.
 </Callout>
 
 ## La condición del equipo
@@ -64,21 +65,23 @@ En el filtro **Afectaciones** elegí **Sin asignar** para ver los equipos que no
 La **Condición** indica si el equipo está disponible para trabajar. Es distinta del **Estado**, que habla de su documentación.
 
 <States title="Condición de un equipo">
-<State name="En preparación" tone="default" next="Operativo">
-Así nace todo **vehículo** recién dado de alta: todavía se está alistando. Quien tenga permiso de edición lo pasa a **Operativo** desde la ficha cuando está listo.
-</State>
-<State name="Operativo" tone="success" next="No operativo">
-Disponible para trabajar. Así nace el **equipamiento** nuevo.
-</State>
-<State name="No operativo" tone="danger" next="Operativo">
-Fuera de servicio. Pasa a este estado cuando el taller registra su ingreso y cuando se lo da de baja. Vuelve a **Operativo** cuando se cierra su última orden de mantenimiento en taller.
-</State>
-<State name="En reparación" tone="warning">
-Valor que puede figurar en equipos cargados con anterioridad. El circuito actual de Mantenimiento no lo asigna.
-</State>
-<State name="Operativo condicionado" tone="info">
-Valor que puede figurar en equipos cargados con anterioridad. El circuito actual de Mantenimiento no lo asigna.
-</State>
+  <State name="En preparación" tone="default" next="Operativo">
+    Así nace todo **vehículo** recién dado de alta: todavía se está alistando. Quien tenga permiso de edición lo pasa a
+    **Operativo** desde la ficha cuando está listo.
+  </State>
+  <State name="Operativo" tone="success" next="No operativo">
+    Disponible para trabajar. Así nace el **equipamiento** nuevo.
+  </State>
+  <State name="No operativo" tone="danger" next="Operativo">
+    Fuera de servicio. Pasa a este estado cuando el taller registra su ingreso y cuando se lo da de baja. Vuelve a
+    **Operativo** cuando se cierra su última orden de mantenimiento en taller.
+  </State>
+  <State name="En reparación" tone="warning">
+    Valor que puede figurar en equipos cargados con anterioridad. El circuito actual de Mantenimiento no lo asigna.
+  </State>
+  <State name="Operativo condicionado" tone="info">
+    Valor que puede figurar en equipos cargados con anterioridad. El circuito actual de Mantenimiento no lo asigna.
+  </State>
 </States>
 
 **Quién cambia la condición:**
@@ -88,27 +91,38 @@ Valor que puede figurar en equipos cargados con anterioridad. El circuito actual
 - **Dar de baja** un vehículo lo deja en **No operativo**.
 
 <Callout type="info" title="La condición pesa en otras pantallas">
-El Dashboard cuenta como fuera de servicio a los equipos **No operativo**, **En reparación** y **En preparación**, y los partes diarios señalan los equipos que se usaron sin estar **Operativo**. Mantener la condición al día evita indicadores y desvíos falsos.
+  El Dashboard cuenta como fuera de servicio a los equipos **No operativo**, **En reparación** y **En preparación**, y
+  los partes diarios señalan los equipos que se usaron sin estar **Operativo**. Mantener la condición al día evita
+  indicadores y desvíos falsos.
 </Callout>
 
 ## Cómo dar de alta un vehículo
 
 <Steps>
-<Step title="Abrí el formulario">
-En la sección **Vehículos**, hacé clic en **Agregar vehículo**. Se abre la ficha vacía.
-</Step>
-<Step title="Completá los Datos Básicos">
-Los obligatorios llevan asterisco rojo: **Tipo de equipo**, **Marca**, **Modelo**, **Año**, **Tipo**, **Chasis del equipo** (entre 2 y 30 caracteres) y **Dominio del equipo**. Podés sumar **Foto del equipo**, **Motor del equipo**, **Sub Tipo de Unidad**, **Kilometraje**, **Horómetro**, **Tipo de Contrato** y **Propietario**, **Número de Contrato**, **Valor del equipo** y **Número interno del equipo**.
-</Step>
-<Step title="Revisá el dominio">
-El sistema valida el formato según el año: hasta 2015, **AAA000** (o **AAA00**); desde 2017, **AA000AA** (o **AAA00**); en 2016 acepta cualquiera de los dos. Si el dominio ya está cargado en otro equipo, avisa **El dominio ya existe**.
-</Step>
-<Step title="Completá la Asignación">
-En la pestaña **Asignación** son obligatorios **Tipo de costo** (**Directo** o **Indirecto**) y **Sector**. Opcionalmente elegí el **Centro de costo** y, en **Asignación a Contratistas**, tildá los clientes a los que queda afectado.
-</Step>
-<Step title="Guardá">
-Hacé clic en **Agregar equipo**. Si falta algo, la pestaña con errores muestra un punto rojo. Al guardar ves **Equipo creado correctamente** y se abre la ficha del vehículo, en condición **En preparación**.
-</Step>
+  <Step title="Abrí el formulario">
+    En la sección **Vehículos**, hacé clic en **Agregar vehículo**. Se abre la ficha vacía.
+  </Step>
+  <Step title="Completá los Datos Básicos">
+    Los obligatorios llevan asterisco rojo: **Tipo de equipo**, **Marca**, **Modelo**, **Año**, **Tipo**, **Chasis del
+    equipo** (entre 2 y 30 caracteres) y **Dominio del equipo**. Podés sumar **Foto del equipo**, **Motor del equipo**,
+    **Sub Tipo de Unidad**, **Kilometraje**, **Horómetro**, **Tipo de Contrato** y **Propietario**, **Número de
+    Contrato**, **Valor del equipo** y **Número interno del equipo**.
+  </Step>
+  <Step title="Revisá el dominio">
+    El sistema valida el formato según el año: hasta 2015, **AAA000** (o **AAA00**); desde 2017, **AA000AA** (o
+    **AAA00**); en 2016 acepta cualquiera de los dos. Si el equipo no tiene patente automotor (una grúa, por ejemplo),
+    tildá **Sin patente automotor** y cargá la identificación que uses: el dominio sigue siendo obligatorio, pero acepta
+    cualquier formato. Si el dominio ya está cargado en otro equipo, avisa **El dominio ya existe**.
+  </Step>
+  <Step title="Completá la Asignación">
+    En la pestaña **Asignación** son obligatorios **Tipo de costo** (**Directo** o **Indirecto**) y **Sector**.
+    Opcionalmente elegí el **Centro de costo** y, en **Asignación a Contratistas**, tildá los clientes a los que queda
+    afectado.
+  </Step>
+  <Step title="Guardá">
+    Hacé clic en **Agregar equipo**. Si falta algo, la pestaña con errores muestra un punto rojo. Al guardar ves
+    **Equipo creado correctamente** y se abre la ficha del vehículo, en condición **En preparación**.
+  </Step>
 </Steps>
 
 Si el contrato es **Leasing**, **Alquiler** o **Prendado**, el campo **Propietario** muestra solo los titulares que trabajan con ese tipo de contrato, y aparecen las fechas de inicio y vencimiento del contrato. Si marcás **Posee certificación**, se vuelven obligatorios **Fecha de Vencimiento de la Certificación** y **Número de Certificación**.
@@ -116,15 +130,17 @@ Si el contrato es **Leasing**, **Alquiler** o **Prendado**, el campo **Propietar
 ## Cómo dar de alta equipamiento
 
 <Steps>
-<Step title="Abrí el formulario">
-En la sección **Equipamiento**, hacé clic en **Nuevo equipo**.
-</Step>
-<Step title="Completá los datos">
-El único campo obligatorio es **Tipo**. Cargá además lo que identifique al equipo: **N° de Serie** y/o **N° Interno** (no pueden repetirse con otro equipo de la empresa), **Sub Tipo**, **Marca**, **Modelo**, **Año**, **Horómetro**, **Placa del Fabricante**, **Composición**, **N° de Factura**, **Valor Inicial**, **Fecha de Compra**, contrato, propietario, certificación y **Vehículo Vinculado**.
-</Step>
-<Step title="Asigná y guardá">
-En **Asignación** elegí **Centro de Costo**, **Tipo de Costo**, **Sector** y los clientes en **Asignación a Contratistas**. Hacé clic en **Agregar equipo**. El equipamiento nace **Operativo**.
-</Step>
+  <Step title="Abrí el formulario">En la sección **Equipamiento**, hacé clic en **Nuevo equipo**.</Step>
+  <Step title="Completá los datos">
+    El único campo obligatorio es **Tipo**. Cargá además lo que identifique al equipo: **N° de Serie** y/o **N°
+    Interno** (no pueden repetirse con otro equipo de la empresa), **Sub Tipo**, **Marca**, **Modelo**, **Año**,
+    **Horómetro**, **Placa del Fabricante**, **Composición**, **N° de Factura**, **Valor Inicial**, **Fecha de Compra**,
+    contrato, propietario, certificación y **Vehículo Vinculado**.
+  </Step>
+  <Step title="Asigná y guardá">
+    En **Asignación** elegí **Centro de Costo**, **Tipo de Costo**, **Sector** y los clientes en **Asignación a
+    Contratistas**. Hacé clic en **Agregar equipo**. El equipamiento nace **Operativo**.
+  </Step>
 </Steps>
 
 Las fotos, los planos y los documentos del equipamiento se cargan después, desde su ficha. Ver <GuideLink to="ficha-de-otro-equipo">Ficha de otro equipo</GuideLink>.
@@ -132,11 +148,21 @@ Las fotos, los planos y los documentos del equipamiento se cargan después, desd
 ## Cómo se conecta con el resto del sistema
 
 <Flow title="Vida de un vehículo">
-<FlowStep title="Alta" module="Equipos" tone="info">Nace En preparación</FlowStep>
-<FlowStep title="Documentación" module="Documentación" to="documentos-de-equipos">Se le exigen los documentos de su tipo</FlowStep>
-<FlowStep title="Operativo" module="Equipos" to="ficha-del-vehiculo" tone="success">Se habilita desde la ficha</FlowStep>
-<FlowStep title="Trabajo diario" module="Operaciones" to="partes-diarios">Partes, checklists y QR</FlowStep>
-<FlowStep title="Taller" module="Mantenimiento" to="del-checklist-al-taller" tone="warning">No operativo mientras está en taller</FlowStep>
+  <FlowStep title="Alta" module="Equipos" tone="info">
+    Nace En preparación
+  </FlowStep>
+  <FlowStep title="Documentación" module="Documentación" to="documentos-de-equipos">
+    Se le exigen los documentos de su tipo
+  </FlowStep>
+  <FlowStep title="Operativo" module="Equipos" to="ficha-del-vehiculo" tone="success">
+    Se habilita desde la ficha
+  </FlowStep>
+  <FlowStep title="Trabajo diario" module="Operaciones" to="partes-diarios">
+    Partes, checklists y QR
+  </FlowStep>
+  <FlowStep title="Taller" module="Mantenimiento" to="del-checklist-al-taller" tone="warning">
+    No operativo mientras está en taller
+  </FlowStep>
 </Flow>
 
 - **Documentación**: al crear o editar un vehículo, el sistema calcula qué documentos le corresponden según cómo estén configurados los tipos de documento (por tipo, subtipo, marca, modelo, condición, tipo de costo o tipo de contrato) y crea los pendientes. Eso define su **Estado**. Ver <GuideLink to="documentos-alertas-y-estado">Documentos, alertas y estado</GuideLink>.
@@ -146,19 +172,22 @@ Las fotos, los planos y los documentos del equipamiento se cargan después, desd
 
 ## Permisos
 
-| Acción | Permiso |
-|---|---|
-| Ver cada sección | **Ver** en Vehículos, Equipamiento o Dados de Baja (dentro de Equipos → Equipos) |
-| **Agregar vehículo** | **Crear** en Vehículos |
-| **Nuevo equipo** (equipamiento) | **Crear** en Equipamiento |
-| Abrir la ficha | **Ver** en Detalle de Equipo o Detalle de Otro Equipo |
+| Acción                          | Permiso                                                                          |
+| ------------------------------- | -------------------------------------------------------------------------------- |
+| Ver cada sección                | **Ver** en Vehículos, Equipamiento o Dados de Baja (dentro de Equipos → Equipos) |
+| **Agregar vehículo**            | **Crear** en Vehículos                                                           |
+| **Nuevo equipo** (equipamiento) | **Crear** en Equipamiento                                                        |
+| Abrir la ficha                  | **Ver** en Detalle de Equipo o Detalle de Otro Equipo                            |
 
 ## Problemas frecuentes
 
 <Callout type="warning" title="No encuentro un equipo">
-El listado muestra solo equipos **activos**. Si lo dieron de baja, está en **Dados de Baja**. Revisá también que no haya filtros activos (botón **Limpiar filtros**) y que estés en la sección correcta: un vehículo no aparece en **Equipamiento** ni al revés.
+  El listado muestra solo equipos **activos**. Si lo dieron de baja, está en **Dados de Baja**. Revisá también que no
+  haya filtros activos (botón **Limpiar filtros**) y que estés en la sección correcta: un vehículo no aparece en
+  **Equipamiento** ni al revés.
 </Callout>
 
 <Callout type="warning" title="No puedo pasar un equipo a Operativo">
-Desde la ficha solo se puede cuando está **En preparación**. Si está **No operativo** porque entró al taller, vuelve a **Operativo** cuando Mantenimiento cierra la orden.
+  Desde la ficha solo se puede cuando está **En preparación**. Si está **No operativo** porque entró al taller, vuelve a
+  **Operativo** cuando Mantenimiento cierra la orden.
 </Callout>

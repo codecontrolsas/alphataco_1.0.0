@@ -160,7 +160,8 @@ export function DataTableToolbar<TData>({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 @2xl/toolbar:shrink-0">
+        {/* Las acciones pueden pasar a una segunda línea: con `shrink-0` un botón extra (ej. "Descargar Documentos") se salía de la tarjeta. */}
+        <div className="flex min-w-0 flex-wrap items-center gap-2 @2xl/toolbar:justify-end">
           {exportActions}
 
           {showFilterToggle && tableId && facetedFilters.length > 0 && onFilterVisibilityChange && (

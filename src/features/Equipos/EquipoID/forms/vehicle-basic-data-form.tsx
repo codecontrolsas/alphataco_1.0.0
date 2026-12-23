@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -185,6 +186,26 @@ export function VehicleBasicDataForm({
             </FormControl>
             <FormDescription>Ingrese el dominio del equipo</FormDescription>
             <FormMessage />
+            {/* Ticket 930: grúas y equipos sin patente automotor (se identifican por modelo). */}
+            <FormField
+              control={form.control}
+              name="domain_free_format"
+              render={({ field: freeField }) => (
+                <FormItem className="flex flex-row items-center gap-2 space-y-0">
+                  <FormControl>
+                    <Checkbox
+                      checked={freeField.value === true}
+                      disabled={readOnly}
+                      onCheckedChange={(checked) => {
+                        freeField.onChange(checked === true);
+                        if (form.getValues('domain')) void form.trigger('domain');
+                      }}
+                    />
+                  </FormControl>
+                  <FormLabel className="font-normal">Sin patente automotor</FormLabel>
+                </FormItem>
+              )}
+            />
           </FormItem>
         )}
       />

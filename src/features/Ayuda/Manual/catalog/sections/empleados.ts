@@ -49,6 +49,7 @@ export const empleadosSection = defineSection({
         tab('empleados', 'new'),
         tab('empleados', 'massive_diagram'),
         tab('empleados', 'reports'),
+        tab('empleados', 'clear_diagrams'),
       ],
       screens: [
         { path: '/dashboard/employee', tab: 'diagrams' },
@@ -56,6 +57,7 @@ export const empleadosSection = defineSection({
         { path: '/dashboard/employee', tab: 'diagrams', subtab: 'new' },
         { path: '/dashboard/employee', tab: 'diagrams', subtab: 'massive_diagram' },
         { path: '/dashboard/employee', tab: 'diagrams', subtab: 'reports' },
+        { path: '/dashboard/employee', tab: 'diagrams', subtab: 'clear_diagrams' },
       ],
       related: ['diagramas-afectaciones-y-desvios', 'catalogos-de-rrhh', 'partes-diarios', 'dashboard-estadisticas'],
     },

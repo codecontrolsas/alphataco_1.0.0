@@ -290,7 +290,7 @@ export const PERMISSIONS = {
             name: 'Convenios colectivos',
             tabId: '10000000-0000-0000-0000-000000000023',
             parent: 'rrhh',
-            allowedActions: ['view', 'create'],
+            allowedActions: ['view', 'create', 'delete'],
           },
           'contract-types': {
             slug: 'contract-types',
@@ -556,6 +556,13 @@ export const PERMISSIONS = {
             tabId: '20000000-0000-0000-0000-000000000034',
             parent: 'diagrams',
             allowedActions: ['view'],
+          },
+          clear_diagrams: {
+            slug: 'clear_diagrams',
+            name: 'Limpiar diagramas',
+            tabId: '20000000-0000-0000-0000-000000000035',
+            parent: 'diagrams',
+            allowedActions: ['view', 'delete'],
           },
         },
       },

@@ -143,6 +143,7 @@ export function VehicleForm({ vehicle, mode, vehicleId, ...otherProps }: Vehicle
       chassis: vehicle?.chassis || '',
       serie: vehicle?.serie || '',
       domain: vehicle?.domain || '',
+      domain_free_format: vehicle?.domain_free_format ?? false,
       kilometer: vehicle?.kilometer || '',
       engine_hours: vehicle?.engine_hours || '',
       intern_number: vehicle?.intern_number || '',

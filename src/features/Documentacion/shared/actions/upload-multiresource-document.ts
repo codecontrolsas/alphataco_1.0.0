@@ -61,7 +61,7 @@ function formString(formData: FormData, key: string): string | undefined {
  * (compensación).
  *
  * FormData: `file`, `resource` ('empleado'|'equipo'), `documentTypeId`, `appliesIds` (JSON string[]),
- * `validity?` (ISO), `period?` (YYYY-MM), `policyNumber?` (sólo equipos). El nombre del archivo lo arma
+ * `validity?` (ISO), `period?` (YYYY-MM), `policyNumber?` (empleados y equipos). El nombre del archivo lo arma
  * siempre el servidor (segmentos saneados).
  * carpeta de la empresa activa. El usuario que sube sale de la sesión, nunca del cliente.
  *
@@ -77,7 +77,7 @@ export async function uploadMultiResourceDocument(formData: FormData): Promise<R
   const appliesRaw = formString(formData, 'appliesIds');
   const validityRaw = formString(formData, 'validity');
   const period = formString(formData, 'period');
-  // Solo aplica a equipos (documents_equipment.policy_number)
+  // documents_employees.policy_number / documents_equipment.policy_number
   const policyNumber = formString(formData, 'policyNumber');
 
   if (!(file instanceof File) || file.size === 0 || !resource || !documentTypeId || !appliesRaw) {
@@ -321,7 +321,7 @@ interface PersistPlanInput {
   validity: Date | null;
   userId: string;
   targetPeriod: string | null;
-  /** Sólo equipos (`documents_equipment.policy_number`). */
+  /** `policy_number` del documento (empleados y equipos). */
   policyNumber: string | null;
   companyId: string;
 }
@@ -332,7 +332,13 @@ interface PersistPlanInput {
  */
 async function persistPlan(tx: Prisma.TransactionClient, input: PersistPlanInput): Promise<void> {
   const { resource, plan, documentTypeId, sharedPath, validity, userId, targetPeriod, policyNumber, companyId } = input;
-  const common = { state: 'presentado' as const, document_path: sharedPath, validity, user_id: userId };
+  const common = {
+    state: 'presentado' as const,
+    document_path: sharedPath,
+    validity,
+    user_id: userId,
+    policy_number: policyNumber,
+  };
   const updateIds = [...plan.toRenew, ...plan.toFill].map((r) => r.id);
   const touched = [...new Set([...plan.toRenew, ...plan.toFill].map((r) => r.applies).concat(plan.toCreate))];
 
@@ -355,7 +361,7 @@ async function persistPlan(tx: Prisma.TransactionClient, input: PersistPlanInput
       });
     }
   } else {
-    const equipmentData = { ...common, policy_number: policyNumber };
+    const equipmentData = common;
     if (updateIds.length > 0) {
       await tx.documents_equipment.updateMany({
         where: { id: { in: updateIds } },

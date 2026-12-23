@@ -60,7 +60,7 @@ export interface ComplianceType {
   downDocument: boolean;
   isPrivate: boolean;
   multiresource: boolean;
-  /** Tipos que lo reemplazan: con uno de ellos cargado y vigente, este no se pide. */
+  /** Tipos que lo reemplazan: con uno de ellos cargado, este no se pide (reglas en `findCover`). */
   replacedByTypeIds: readonly string[];
   scope: ComplianceTypeScope;
 }
@@ -93,6 +93,8 @@ export interface ComplianceDoc {
   storedState: StoredDocumentState | null;
   /** Estado crudo de la fila en la base, antes del control documental. */
   uploadState: StoredDocumentState | null;
+  /** Con control documental: una carga anterior de este documento ya se había aprobado (la actual es su renovación). */
+  approvedBefore?: boolean;
   /** Vencimiento `YYYY-MM-DD` (ya en hora argentina), o `null`. */
   validityDay: string | null;
   /** Período crudo (`YYYY-MM` o `MM/YYYY`), o `null`. */
@@ -116,14 +118,14 @@ export interface EvaluatedRequirement {
   daysToExpiry: number | null;
 }
 
-/** Documento cargado y vigente que reemplaza a otro. */
+/** Documento cargado que reemplaza a otro. Puede estar vencido: en ese caso se reclama él, no el reemplazado. */
 export interface ReplacementCover {
   typeId: string;
   doc: ComplianceDoc;
   expiringSoon: boolean;
 }
 
-/** Tipo que le aplica al recurso pero hoy no se le pide porque otro documento vigente lo reemplaza. */
+/** Tipo que le aplica al recurso pero hoy no se le pide porque otro documento lo reemplaza. */
 export interface ReplacedRequirement {
   typeId: string;
   required: boolean;
@@ -147,12 +149,12 @@ export interface EvaluateOptions {
 
 export interface ResourceEvaluation {
   requirements: EvaluatedRequirement[];
-  /** Tipos que no se piden porque otro documento vigente los reemplaza (no están en `requirements`). */
+  /** Tipos que no se piden porque otro documento los reemplaza (no están en `requirements`). */
   replaced: ReplacedRequirement[];
   /** Documentos cuyo tipo hoy no aplica al recurso ("Ya no aplica"). */
   notApplicable: ComplianceDoc[];
   status: ComplianceStatus;
   mandatoryTotal: number;
-  /** Obligatorios al día: aprobados y vigentes, o reemplazados por otro que lo está. */
+  /** Obligatorios al día: aprobados y vigentes, o reemplazados por otro (que se reclama aparte si no está al día). */
   mandatoryOk: number;
 }
