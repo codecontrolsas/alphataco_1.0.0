@@ -1184,6 +1184,8 @@ model documents_employees {
   archived_at              DateTime?                  @db.Timestamptz(6)
   /// Archivos anteriores (rutas en `document-files-expired`), del más viejo al más nuevo (ticket 961)
   previous_paths           String[]                   @default([])
+  /// N° de póliza o de contrato (ART, SVO), para tipos multirrecurso con `has_policy_number` (ticket 922).
+  policy_number            String?
   employees                employees?                 @relation(fields: [applies], references: [id], onDelete: Cascade)
   document_types           document_types?            @relation(fields: [id_document_types], references: [id], onDelete: Cascade)
   profile                  profile?                   @relation(fields: [user_id], references: [id], onDelete: Cascade)
@@ -3117,6 +3119,8 @@ model vehicles {
   picture                       String?
   type_of_vehicle               BigInt
   domain                        String?                         @unique
+  /// Ticket 930: equipo sin patente automotor (grúas, unidades identificadas por modelo): el dominio no se valida por año
+  domain_free_format            Boolean                         @default(false)
   chassis                       String?
   engine                        String
   serie                         String?

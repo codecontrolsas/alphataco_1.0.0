@@ -1,5 +1,6 @@
 import { fetchCurrentCompany, fetchUserCompanies } from '@/shared/actions/company.actions';
 import { companyHeaderMode, companyLimitLabel, getCompanyLimitStatus } from '@/shared/lib/instance-settings';
+import { connection } from 'next/server';
 import { CompanyIdentity } from '../CompanyIdentity';
 import { CompanySwitcher } from '../CompanySwitcher';
 
@@ -13,6 +14,9 @@ import { CompanySwitcher } from '../CompanySwitcher';
  *   compañía» vive en el desplegable y desaparece al llegar a N). Con una sola empresa y sin lugar, solo la identidad.
  */
 export async function CompanySwitcherAsync() {
+  // Depende de la sesión (headers): sin esto, con cacheComponents el build intenta
+  // prerenderizarlo y `headers()` rechaza cuando el prerender ya terminó.
+  await connection();
   const [currentCompany, { sharedCompanies, allCompanies }, companyLimit] = await Promise.all([
     fetchCurrentCompany(),
     fetchUserCompanies(),

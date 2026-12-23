@@ -1,6 +1,7 @@
 import { Skeleton } from '@/components/ui/skeleton';
 import { ViewManagerServer } from '@/features/TabsManager/ViewManagerServer';
 import { Suspense } from 'react';
+import { DiagramClear } from './DiagramClear';
 import DiagramFormUpdatedWrapper from './DiagramFormUpdatedWrapper';
 import DiagramMassive from './DiagramMassive';
 import { DiagramReportsList } from './Reports/DiagramReportsList';
@@ -18,7 +19,7 @@ function calendarKey(searchParams: { [key: string]: string | string[] | undefine
 }
 
 /**
- * Sección Diagramas: una vista por tarea (consultar, cargar uno, cargar en lote, informar).
+ * Sección Diagramas: una vista por tarea (consultar, cargar uno, cargar en lote, limpiar, informar).
  * Los valores de `?subtab=` son los de siempre (el Dashboard enlaza a `old` con filtros `diagOld_*`).
  */
 export default async function EmployeesDiagram({
@@ -73,6 +74,16 @@ export default async function EmployeesDiagram({
           tabSlug: 'massive_diagram',
           surface: true,
           content: <DiagramMassive />,
+        },
+        {
+          value: 'clear_diagrams',
+          aliases: ['limpiar'],
+          label: 'Limpiar diagramas',
+          description: 'Borrar días cargados, por empleado, fecha y novedad',
+          moduleSlug: 'empleados',
+          tabSlug: 'clear_diagrams',
+          surface: true,
+          content: <DiagramClear />,
         },
         {
           value: 'reports',

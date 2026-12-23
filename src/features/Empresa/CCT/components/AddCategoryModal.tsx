@@ -73,7 +73,7 @@ export default function AddCategoryModal({ covenantInfo, fromEmployee = false }:
       <AlertDialogTrigger asChild>
         <Button variant={fromEmployee ? 'default' : 'link'} className={fromEmployee ? 'w-full' : undefined}>
           <Plus className="h-4 w-4" />
-          Nueva categoria
+          Nueva categoría
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>

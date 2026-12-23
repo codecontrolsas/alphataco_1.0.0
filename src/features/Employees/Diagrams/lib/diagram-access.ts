@@ -7,9 +7,9 @@ import { checkPermissionServer } from '@/features/Permissions/actions/permission
  * `employees` se admite porque el formulario de novedades también vive embebido en el detalle del empleado,
  * donde quien edita el legajo puede no tener la subtab `new`.
  */
-export type DiagramSubtab = 'old' | 'new' | 'massive_diagram' | 'reports' | 'employees';
+export type DiagramSubtab = 'old' | 'new' | 'massive_diagram' | 'clear_diagrams' | 'reports' | 'employees';
 
-export type DiagramAction = 'view' | 'create' | 'update';
+export type DiagramAction = 'view' | 'create' | 'update' | 'delete';
 
 const MODULE_SLUG = 'empleados';
 

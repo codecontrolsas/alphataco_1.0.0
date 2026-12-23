@@ -8,6 +8,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { useDiagramUrlFilters } from '../hooks/useDiagramUrlFilters';
+import { useDiagramClearHref } from '../load/hooks';
 import { CalendarFiltersSheet } from './components/CalendarFiltersSheet';
 import { CalendarGrid } from './components/CalendarGrid';
 import { CalendarGridSkeleton } from './components/CalendarGridSkeleton';
@@ -42,6 +43,9 @@ export default function DiagramCalendar() {
   const canEditEmployee = hasPermission('empleados', 'employees', 'update');
   const canCreate = hasPermission('empleados', 'new', 'create') || canEditEmployee;
   const canUpdate = hasPermission('empleados', 'new', 'update') || canEditEmployee;
+
+  const canClear = hasPermission('empleados', 'clear_diagrams', 'delete');
+  const clearHref = useDiagramClearHref(filters.from, filters.to);
 
   const activeListCount = countActiveListFilters(filters);
   const hasActiveFilters = hasAnyFilter(filters);
@@ -182,6 +186,7 @@ export default function DiagramCalendar() {
         isExporting={exportMutation.isPending}
         canExport={grid.rows.length > 0}
         exportLabel={isPartial ? `Exportar lo cargado (${grid.rows.length} de ${grid.total})` : 'Exportar a Excel'}
+        clearHref={canClear ? clearHref : undefined}
         clearToken={clearToken}
       />
 

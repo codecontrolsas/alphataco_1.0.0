@@ -152,7 +152,7 @@ export function DataTableViewOptions<TData>({ table, enableColumnReorder = false
         <Button
           variant="outline"
           size="sm"
-          className="ml-auto hidden h-9 lg:flex"
+          className="hidden h-9 lg:flex"
           data-testid="column-toggle"
           aria-label="Elegir columnas a mostrar"
         >

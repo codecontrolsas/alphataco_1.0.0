@@ -21,6 +21,7 @@ import { toast } from 'sonner';
 import { z } from 'zod';
 import { UpdateDiagramsById } from '../../actions/mutations.server';
 import { DiagramCell } from '../../components/DiagramCell';
+import { DELETED_LOG_STATE } from '../../lib/diagram-log';
 import {
   getDiagramCellHistory,
   getReportDiagramTypes,
@@ -54,6 +55,7 @@ export const REPORT_QUERY_KEYS = {
 function toTimelineItem(entry: DiagramCellHistoryItem): TimelineItem {
   const meta = `${entry.changedBy ?? 'Sistema'} · ${formatArgentinaDateTime(entry.changedAt)}`;
   if (entry.previousState === 'Nuevo') return { tone: 'ok', title: `Cargada como ${entry.state}`, meta };
+  if (entry.state === DELETED_LOG_STATE) return { tone: 'danger', title: `Borrada (era ${entry.previousState})`, meta };
   if (entry.previousState === entry.state) {
     return { tone: 'brand', title: `Modificada (sigue como ${entry.state})`, meta };
   }

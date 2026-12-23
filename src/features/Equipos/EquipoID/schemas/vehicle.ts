@@ -64,6 +64,9 @@ export const vehicleFormSchema = z
     chassis: z.string().optional(),
     serie: z.string().optional(),
     domain: z.string().optional().nullable(),
+    // Ticket 930: equipos sin patente automotor (grúas, unidades identificadas por modelo).
+    // Marcado, el dominio sigue siendo obligatorio pero no se le exige el formato de patente.
+    domain_free_format: z.boolean().default(false),
     kilometer: z.string().optional(),
     engine_hours: z.string().optional(),
     intern_number: z.string().optional(),
@@ -127,32 +130,44 @@ export const vehicleFormSchema = z
     (data) => {
       if (data.type_of_vehicle !== '1') return true;
       if (!data.domain) return false;
+      if (data.domain_free_format) return data.domain.trim().length > 0;
       const year = Number(data.year);
       if (year <= 2015) return isValidDomainForYear(data.domain, year);
       return true;
     },
-    { message: 'El dominio debe tener el formato AAA000 o AAA00. (verificar año)', path: ['domain'] }
+    {
+      message:
+        'El dominio debe tener el formato AAA000 o AAA00. (verificar año). Si no tiene patente automotor, marcá «Sin patente automotor».',
+      path: ['domain'],
+    }
   )
   .refine(
     (data) => {
       if (data.type_of_vehicle !== '1') return true;
       if (!data.domain) return false;
+      if (data.domain_free_format) return data.domain.trim().length > 0;
       const year = Number(data.year);
       if (year >= 2017) return isValidDomainForYear(data.domain, year);
       return true;
     },
-    { message: 'El dominio debe tener el formato AA000AA o AAA00. (verificar año)', path: ['domain'] }
+    {
+      message:
+        'El dominio debe tener el formato AA000AA o AAA00. (verificar año). Si no tiene patente automotor, marcá «Sin patente automotor».',
+      path: ['domain'],
+    }
   )
   .refine(
     (data) => {
       if (data.type_of_vehicle !== '1') return true;
       if (!data.domain) return false;
+      if (data.domain_free_format) return data.domain.trim().length > 0;
       const year = Number(data.year);
       if (year === 2016) return isValidDomainForYear(data.domain, year);
       return true;
     },
     {
-      message: 'El dominio debe tener uno de los formatos: AA000AA o AAA000 o AAA00. (verificar año)',
+      message:
+        'El dominio debe tener uno de los formatos: AA000AA o AAA000 o AAA00. (verificar año). Si no tiene patente automotor, marcá «Sin patente automotor».',
       path: ['domain'],
     }
   );
@@ -203,6 +218,7 @@ export const vehicleInputSchema = z.object({
   chassis: z.string().optional(),
   serie: z.string().optional(),
   domain: z.string().nullable().optional(),
+  domain_free_format: z.boolean().default(false),
   kilometer: z.string().optional(),
   engine_hours: z.string().optional(),
   intern_number: z.string().optional(),

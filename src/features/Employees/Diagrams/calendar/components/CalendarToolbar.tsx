@@ -3,8 +3,9 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { FileDown, Filter, Loader2, Search, X } from 'lucide-react';
+import { Eraser, FileDown, Filter, Loader2, Search, X } from 'lucide-react';
 import moment from 'moment';
+import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import type { DiagramFilterCatalog } from '../../actions/diagram-search-actions';
@@ -42,6 +43,8 @@ interface CalendarToolbarProps {
   canExport: boolean;
   /** Texto del botón de exportación (aclara cuántos empleados lleva el archivo cuando no están todos cargados). */
   exportLabel: string;
+  /** Enlace a la limpieza con el período en pantalla; sin permiso para borrar no se muestra. */
+  clearHref?: string;
   /** Cambia cuando el padre limpia los filtros (por ejemplo desde el panel): el texto del buscador se vacía. */
   clearToken: number;
 }
@@ -61,6 +64,7 @@ export function CalendarToolbar({
   isExporting,
   canExport,
   exportLabel,
+  clearHref,
   clearToken,
 }: CalendarToolbarProps) {
   // El texto que se está escribiendo vive acá; recién pasados 300 ms sin teclear se aplica como filtro.
@@ -166,24 +170,28 @@ export function CalendarToolbar({
 
         {hasActiveFilters && (
           <Button type="button" variant="ghost" onClick={handleClearAll}>
-            Limpiar todo
+            Limpiar filtros
           </Button>
         )}
 
-        <Button
-          type="button"
-          variant="outline"
-          className="sm:ml-auto"
-          onClick={onExport}
-          disabled={!canExport || isExporting}
-        >
-          {isExporting ? (
-            <Loader2 aria-hidden="true" className="size-4 animate-spin" />
-          ) : (
-            <FileDown aria-hidden="true" className="size-4" />
-          )}
-          {exportLabel}
-        </Button>
+        <div className="flex flex-wrap gap-2 sm:ml-auto">
+          {clearHref ? (
+            <Button asChild variant="outline">
+              <Link href={clearHref}>
+                <Eraser aria-hidden="true" className="size-4" />
+                Limpiar diagramas
+              </Link>
+            </Button>
+          ) : null}
+          <Button type="button" variant="outline" onClick={onExport} disabled={!canExport || isExporting}>
+            {isExporting ? (
+              <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+            ) : (
+              <FileDown aria-hidden="true" className="size-4" />
+            )}
+            {exportLabel}
+          </Button>
+        </div>
       </div>
 
       <ActiveFilterChips

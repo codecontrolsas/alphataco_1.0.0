@@ -7,7 +7,7 @@ import { TreeNode } from './TreeFile';
 export default function CovenantTreeFile({ tree }: { tree: TreeNodeData }) {
   return (
     <Card className="p-6">
-      <div className="bg-background text-foreground">
+      <div>
         <TreeNode node={tree} level={0} />
       </div>
     </Card>

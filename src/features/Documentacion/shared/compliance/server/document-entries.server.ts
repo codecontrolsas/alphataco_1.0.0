@@ -44,7 +44,7 @@ export interface DocumentEntry {
   /** Documento cuyo tipo hoy no aplica al recurso. Sólo en listas embebidas en la ficha del recurso. */
   notApplicable: boolean;
   /**
-   * Hoy no se pide porque otro documento vigente lo reemplaza: nombre de ese tipo. Sólo en listas embebidas en la ficha
+   * Hoy no se pide porque otro documento lo reemplaza: nombre de ese tipo. Sólo en listas embebidas en la ficha
    * (y en la de empresa, que no tiene ficha) y siempre con `notApplicable`, para que ninguna lista ni conteo lo trate como exigido.
    */
   replacedBy: string | null;

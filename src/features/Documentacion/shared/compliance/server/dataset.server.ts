@@ -391,12 +391,13 @@ async function loadDocs(db: ComplianceDb, options: LoadComplianceOptions): Promi
         ...withFile,
         ...(resourceIds ? { applies: { in: [...resourceIds] } } : { employees: { company_id: companyId } }),
       },
-      select,
+      select: { ...select, policy_number: true },
     });
     for (const row of rows) {
       const doc = toDoc(row, parseValidity(row.validity));
       push(row.applies, doc);
-      if (doc && includeDocExtras) extras.set(doc.id, extraOf(row, { date: row.validity, text: null }, null));
+      if (doc && includeDocExtras)
+        extras.set(doc.id, extraOf(row, { date: row.validity, text: null }, row.policy_number));
     }
   } else if (kind === 'Equipos') {
     const rows = await db.documents_equipment.findMany({
@@ -445,6 +446,7 @@ function applyControl(
       const type = typeById.get(doc.typeId);
       const state = generalStoredState(doc, type, resource, control);
       doc.storedState = state;
+      doc.approvedBefore = control?.approvedBefore.has(doc.id) ?? false;
       const extra = docs.extras.get(doc.id);
       if (control && extra && type && resource && state === 'rechazado') {
         extra.denyReason =

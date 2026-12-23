@@ -100,6 +100,12 @@ export function _EmployeePermanentDocumentsDataTable({
       { columnId: 'validity', title: 'Vencimiento', type: 'dateRange' as const },
       { columnId: 'created_at', title: 'Subido el', type: 'dateRange' as const },
       {
+        columnId: 'policy_number',
+        title: 'N° de póliza o contrato',
+        type: 'text' as const,
+        placeholder: 'Buscar por N° de póliza o contrato...',
+      },
+      {
         columnId: 'deny_reason',
         title: 'Motivo de rechazo',
         type: 'text' as const,
@@ -178,6 +184,7 @@ export function _EmployeePermanentDocumentsDataTable({
           fileNumber: (val) => String(val ?? ''),
           document_type: (val) => String(val ?? ''),
           validity: formatExportDay,
+          policy_number: (val) => String(val ?? ''),
         },
       }}
     />

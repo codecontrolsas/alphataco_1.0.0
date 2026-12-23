@@ -92,7 +92,7 @@ export type EmployeeSearchInput = z.input<typeof employeeSearchSchema>;
  * Pide una fila de más para saber si hay otra página sin hacer un `count`.
  */
 export async function searchLoadEmployees(input: EmployeeSearchInput) {
-  await assertDiagramAccess('new', 'massive_diagram');
+  await assertDiagramAccess('new', 'massive_diagram', 'clear_diagrams');
   const companyId = await getActiveCompanyId();
   const params = employeeSearchSchema.parse(input);
 
@@ -165,7 +165,7 @@ export async function getLoadEmployee(employeeId: string) {
  * recién cuando el usuario abre los filtros.
  */
 export async function getLoadEmployeeFilterOptions() {
-  await assertDiagramAccess('massive_diagram');
+  await assertDiagramAccess('massive_diagram', 'clear_diagrams');
   const companyId = await getActiveCompanyId();
   const byCompany = {
     where: { company_id: companyId },

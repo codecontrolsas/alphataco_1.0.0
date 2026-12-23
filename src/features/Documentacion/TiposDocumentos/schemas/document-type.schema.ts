@@ -60,7 +60,7 @@ const baseShape = {
   available_for_pre_file: z.boolean().optional(),
   /** Bloque del legajo (ticket 968). */
   category: z.enum(DOCUMENT_CATEGORIES).optional(),
-  /** Ticket 962: tipos que lo reemplazan cuando están cargados y vigentes */
+  /** Ticket 962: tipos que lo reemplazan (reglas en `findCover`) */
   replaced_by_type_ids: z
     .array(z.string().uuid('El documento de reemplazo no es válido'))
     .max(MAX_REPLACEMENTS, `Se pueden elegir hasta ${MAX_REPLACEMENTS} documentos de reemplazo`)

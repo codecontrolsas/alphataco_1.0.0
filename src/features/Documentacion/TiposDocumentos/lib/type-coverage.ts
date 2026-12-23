@@ -5,9 +5,14 @@
  * todo se calcula con el motor de cumplimiento (`shared/compliance`), sin filas pendientes.
  */
 
-import type { ComplianceDoc, ComplianceResource, ComplianceType, EvaluateOptions } from '@/features/Documentacion/shared/compliance/types';
-import { evaluateResource } from '@/features/Documentacion/shared/compliance/evaluation';
 import { typeAppliesTo } from '@/features/Documentacion/shared/compliance/applicability';
+import { evaluateResource } from '@/features/Documentacion/shared/compliance/evaluation';
+import type {
+  ComplianceDoc,
+  ComplianceResource,
+  ComplianceType,
+  EvaluateOptions,
+} from '@/features/Documentacion/shared/compliance/types';
 
 export interface TypeCoverage {
   /** Recursos evaluados (todos los de la empresa para ese tipo de recurso). */
@@ -16,7 +21,7 @@ export interface TypeCoverage {
   applicableIds: string[];
   /** Recursos a los que aplica y que ya tienen un documento relevante cargado. */
   withDocumentIds: string[];
-  /** Recursos a los que aplica, el tipo es obligatorio y no tienen documento ni un reemplazo vigente. */
+  /** Recursos a los que aplica, el tipo es obligatorio y no tienen documento ni un reemplazo. */
   missingIds: string[];
   /** Recursos a los que el tipo ya no les aplica pero conservan un documento cargado ("ya no aplica"). */
   notApplicableWithDocumentIds: string[];

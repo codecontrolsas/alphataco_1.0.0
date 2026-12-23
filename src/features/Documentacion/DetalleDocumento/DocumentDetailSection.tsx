@@ -192,8 +192,7 @@ export async function DocumentDetailSection({ documentId, searchParams }: Docume
         <div className="flex items-start gap-2 rounded-xl border bg-card px-5 py-3 text-sm text-card-foreground">
           <Replace className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
           <span>
-            Hoy no se pide: lo reemplaza <strong>{detail.derived.replacedBy}</strong>, que está vigente. Si ese documento
-            vence, este se vuelve a pedir.
+            Hoy no se pide: lo reemplaza <strong>{detail.derived.replacedBy}</strong>.
           </span>
         </div>
       )}

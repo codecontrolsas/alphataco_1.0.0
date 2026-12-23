@@ -21,7 +21,7 @@ import type { EmployeePermanentDocumentListItem } from './actions.server';
 // ============================================================================
 
 /** Datos que ya se ven en las columnas principales (Documento) o que son secundarios. */
-export const HIDDEN_COLUMNS_BY_DEFAULT: string[] = ['mandatory', 'multiresource', 'deny_reason'];
+export const HIDDEN_COLUMNS_BY_DEFAULT: string[] = ['policy_number', 'mandatory', 'multiresource', 'deny_reason'];
 
 // ============================================================================
 // ACTIONS CELL
@@ -87,6 +87,17 @@ export const columns: ColumnDef<EmployeePermanentDocumentListItem>[] = [
   },
 
   uploadedAtColumn<EmployeePermanentDocumentListItem>(),
+
+  // ─── N° de póliza o contrato (documents_employees.policy_number) ─────────
+  {
+    id: 'policy_number',
+    accessorKey: 'policy_number',
+    ...titled('N° de póliza o contrato'),
+    cell: ({ row }) => (
+      <span className="text-sm">{row.original.policy_number ?? <span className="text-muted-foreground">-</span>}</span>
+    ),
+    enableSorting: true,
+  },
   // Mandatorio (oculta: ya se ve en la columna Documento)
   mandatoryColumn<EmployeePermanentDocumentListItem>(),
   multiresourceColumn<EmployeePermanentDocumentListItem>(),

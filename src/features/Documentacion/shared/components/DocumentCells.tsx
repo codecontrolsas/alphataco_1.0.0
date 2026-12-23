@@ -77,7 +77,7 @@ export function DocumentStatePill({
 }: {
   state: string | null | undefined;
   archived?: boolean;
-  /** No se pide porque otro documento vigente lo reemplaza. */
+  /** No se pide porque otro documento lo reemplaza. */
   replaced?: boolean;
 }) {
   if (replaced) {
@@ -119,7 +119,7 @@ interface DocumentNameCellProps {
   requestedBy?: string | null;
   /** "Ya no aplica": el criterio se muestra como el que lo exigía. */
   archived?: boolean;
-  /** Documento vigente que lo reemplaza. */
+  /** Documento que lo reemplaza. */
   replacedBy?: string | null;
 }
 

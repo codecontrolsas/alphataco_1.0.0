@@ -45,6 +45,8 @@ export interface DocumentControl {
   assignments: ReadonlyMap<string, readonly string[]>;
   /** Decisiones vigentes por documento y cliente. */
   reviews: ReadonlyMap<string, ReadonlyMap<string, CustomerReview>>;
+  /** Clientes que aprobaron una carga anterior de cada documento (la actual es su renovación). */
+  approvedBefore: ReadonlyMap<string, ReadonlySet<string>>;
 }
 
 /** Estados guardados que no dicen nada sobre una aprobación: los que escribe la carga. */
@@ -103,7 +105,11 @@ export function docsForCustomer(
   if (!control) return docs;
   return docs.map((doc) =>
     isJustUploaded(doc.uploadState)
-      ? { ...doc, storedState: control.reviews.get(doc.id)?.get(customerId)?.state ?? 'presentado' }
+      ? {
+          ...doc,
+          storedState: control.reviews.get(doc.id)?.get(customerId)?.state ?? 'presentado',
+          approvedBefore: control.approvedBefore.get(doc.id)?.has(customerId) ?? false,
+        }
       : doc
   );
 }

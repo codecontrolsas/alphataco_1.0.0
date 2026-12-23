@@ -8,8 +8,8 @@ import { arCurrentPeriod, arToday, daysUntil } from '../../shared/compliance/dat
 import { deriveState, evaluateResource } from '../../shared/compliance/evaluation';
 import { loadComplianceDataset } from '../../shared/compliance/server/dataset.server';
 import { REPLACED_BY_FALLBACK } from '../../shared/compliance/server/document-entries.server';
-import { canSeePrivateDocumentTypes } from '../../shared/lib/document-permissions';
 import type { ComplianceKind, DocumentState } from '../../shared/compliance/types';
+import { canSeePrivateDocumentTypes } from '../../shared/lib/document-permissions';
 
 /**
  * Lectura DERIVADA de un documento real para la ficha: su estado se calcula con el motor (vencido
@@ -21,7 +21,7 @@ export interface DocumentDerivedView {
   state: Exclude<DocumentState, 'faltante'>;
   /** El tipo de documento hoy no le aplica al recurso (cambió su función o condición). */
   notApplicable: boolean;
-  /** No está vigente y no se pide porque otro documento vigente lo reemplaza: nombre de ese tipo. */
+  /** No está vigente y no se pide porque otro documento lo reemplaza: nombre de ese tipo. */
   replacedBy: string | null;
   /** Vigente y vence dentro de `EXPIRING_SOON_DAYS`. */
   expiringSoon: boolean;

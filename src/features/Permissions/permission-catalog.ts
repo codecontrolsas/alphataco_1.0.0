@@ -112,6 +112,7 @@ export const TAB_DESCRIPTIONS: Record<string, string> = {
   '20000000-0000-0000-0000-000000000032': 'Cargar y corregir el diagrama de un empleado',
   '20000000-0000-0000-0000-000000000033': 'Cargar diagramas de muchos empleados a la vez',
   '20000000-0000-0000-0000-000000000034': 'Reportes de diagramas y novedades',
+  '20000000-0000-0000-0000-000000000035': 'Borrar días ya cargados, por empleado, fecha y tipo de novedad',
   '20000000-0000-0000-0000-000000000006': 'Ficha del empleado y edición de sus datos',
   '20000000-0000-0000-0000-000000000061': 'Datos personales del empleado',
   '20000000-0000-0000-0000-000000000062': 'Teléfono, correo y domicilio del empleado',
