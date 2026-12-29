@@ -1,8 +1,8 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { checkPermissionServer } from '@/features/Permissions/actions/permissions.server';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import { type DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { Suspense } from 'react';
 import { MaintenanceRequestDataTable } from './_MaintenanceRequestDataTable';
 import { getAllMaintenanceRequestsForExport, getMaintenanceRequestsPaginated } from './actions/actionsTableServer';
@@ -30,7 +30,7 @@ async function RequestMetricsLoader({
 
 export async function MaintenanceRequestList({ searchParams }: MaintenanceRequestListProps) {
   // Aislar parámetros de URL para esta tabla específica (el namespace NO cambió con el tableId `-v2`)
-  const tableSearchParams = stripPrefixFromSearchParams(searchParams, REQUESTS_PARAM_NAMESPACE);
+  const tableSearchParams = await getTableParams(searchParams, REQUESTS_PARAM_NAMESPACE, TABLE_ID);
   const attention = tableSearchParams.attention;
 
   // Las métricas arrancan ANTES de esperar la tabla (nunca rechaza: si falla devuelve null y se muestra "—")

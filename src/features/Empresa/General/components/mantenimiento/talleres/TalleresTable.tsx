@@ -265,6 +265,7 @@ function TalleresTable({
           prefs.columnVisibility ?? { latitude: false, longitude: false, provider_phone: false, provider_email: false }
         }
         initialFilterVisibility={prefs.filterVisibility ?? { name: true, type: true, is_active: true }}
+        initialPageSize={prefs.pageSize}
         searchPlaceholder="Buscar por nombre, dirección o proveedor"
         showSearch
         showFilterToggle

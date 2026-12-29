@@ -2,8 +2,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { RECORD_TABLE_IDS } from '@/features/Documentacion/lists-shared/record-documents';
 import { DocumentStateMetricsSection } from '@/features/Documentacion/shared/components/DocumentStateMetricsSection';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { getEmployeePermanentDocumentsPaginated } from './actions.server';
 import { _EmployeePermanentDocumentsDataTable } from './components/_EmployeePermanentDocumentsDataTable';
 import { getEmployeePermanentDocumentStateCounts } from './metrics.server';
@@ -35,7 +35,7 @@ export async function EmployeePermanentDocumentsList({
   // La ficha tiene su propio id (preferencias y params de URL separados del listado general).
   const tableId = employeeId ? RECORD_TABLE_IDS.employeePermanent : TABLE_ID;
   // Extraer solo los params de esta tabla (quitar prefijo)
-  const tableParams = stripPrefixFromSearchParams(searchParams as DataTableSearchParams, tableId);
+  const tableParams = await getTableParams(searchParams as DataTableSearchParams, tableId);
 
   // Las tarjetas arrancan YA, en paralelo con la tabla (si no, su consulta esperaría a que la tabla resuelva).
   const counts = employeeId ? undefined : getEmployeePermanentDocumentStateCounts();

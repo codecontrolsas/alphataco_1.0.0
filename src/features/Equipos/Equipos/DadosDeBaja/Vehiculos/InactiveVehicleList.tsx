@@ -1,8 +1,8 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { isModuleEnabled } from '@/features/Modules/server/modules.server';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { getInactiveVehiclesPaginated } from './actions/actions.server';
 import { _InactiveVehicleDataTable } from './components/_InactiveVehicleDataTable';
 
@@ -22,7 +22,7 @@ export async function InactiveVehicleList({ searchParams }: InactiveVehicleListP
   const tableId = 'inactive-vehicles';
 
   // Extraer solo los params de esta tabla (quitar prefijo)
-  const tableParams = stripPrefixFromSearchParams(searchParams as DataTableSearchParams, tableId);
+  const tableParams = await getTableParams(searchParams as DataTableSearchParams, tableId);
 
   const [{ data, total }, preferences, showDocumentStatus] = await Promise.all([
     getInactiveVehiclesPaginated(tableParams),

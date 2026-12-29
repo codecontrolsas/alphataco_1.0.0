@@ -1,6 +1,6 @@
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import _AptitudesDataTable from './_AptitudesDataTable';
 import { getActiveCompanyPositions, getAptitudesTecnicasPaginated } from './actions.server';
 
@@ -25,7 +25,7 @@ interface AptitudesListProps {
 
 export default async function AptitudesList({ searchParams, permissions }: AptitudesListProps) {
   // Strip namespace prefix para aislar los params de esta tabla
-  const tableParams = stripPrefixFromSearchParams(searchParams as DataTableSearchParams, APTITUDES_TABLE_ID);
+  const tableParams = await getTableParams(searchParams as DataTableSearchParams, APTITUDES_TABLE_ID);
 
   // NO cargar facets en SSR — se cargan lazy (on-demand) en el cliente
   // Sí cargar puestos para el formulario (catálogo estático pequeño)

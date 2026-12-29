@@ -1,6 +1,6 @@
 import { getTablePreferences } from '@/shared/actions/table-preferences';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { getVehicleTireOrdersPaginated } from './actions/orders.server';
 import { VehicleTireOrdersDataTable } from './vehicle-tire-orders/_VehicleTireOrdersDataTable';
 
@@ -20,7 +20,7 @@ interface VehicleTireOrdersListProps {
 }
 
 export async function VehicleTireOrdersList({ vehicleId, searchParams }: VehicleTireOrdersListProps) {
-  const tableParams = stripPrefixFromSearchParams(searchParams, TABLE_ID);
+  const tableParams = await getTableParams(searchParams, TABLE_ID);
 
   const [{ data, total }, preferences] = await Promise.all([
     getVehicleTireOrdersPaginated(vehicleId, tableParams),

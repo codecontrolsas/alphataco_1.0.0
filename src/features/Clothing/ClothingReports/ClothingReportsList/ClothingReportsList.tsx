@@ -1,8 +1,8 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { getUserPermissionsMapServer } from '@/features/Permissions/actions/permissions.server';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { getClothingReportsPaginated } from './actions.server';
 import _ClothingReportsDataTable from './components/_ClothingReportsDataTable';
 
@@ -26,7 +26,7 @@ interface ClothingReportsListProps {
 
 export default async function ClothingReportsList({ searchParams }: ClothingReportsListProps) {
   // Extract only this table's params (strip namespace prefix)
-  const tableParams = stripPrefixFromSearchParams(searchParams as DataTableSearchParams, TABLE_ID);
+  const tableParams = await getTableParams(searchParams as DataTableSearchParams, TABLE_ID);
 
   // Facets are loaded lazy (on-demand when opening each popover) — NOT in SSR
   const [{ data, total }, preferences, permissionsMap] = await Promise.all([

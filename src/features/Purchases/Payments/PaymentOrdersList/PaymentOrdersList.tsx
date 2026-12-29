@@ -1,14 +1,14 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { PaymentOrdersAttentionSection } from './PaymentOrdersAttentionSection';
 import { getPaymentOrdersAttention, getPaymentOrdersPaginated } from './actions.server';
 import { _PaymentOrdersDataTable } from './components/_PaymentOrdersDataTable';
 import { PAYMENT_ORDERS_TABLE_ID as TABLE_ID } from './constants';
 
 export async function PaymentOrdersList({ searchParams }: { searchParams: DataTableSearchParams }) {
-  const tableParams = stripPrefixFromSearchParams(searchParams, TABLE_ID);
+  const tableParams = await getTableParams(searchParams, TABLE_ID);
 
   // Las bandas arrancan antes de esperar la tabla: su Suspense las resuelve sin frenarla.
   const attention = getPaymentOrdersAttention();

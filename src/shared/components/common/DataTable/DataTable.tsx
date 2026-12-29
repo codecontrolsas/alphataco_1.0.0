@@ -26,9 +26,10 @@ import { DataTablePagination } from './DataTablePagination';
 import { DataTablePendingProvider } from './DataTablePendingContext';
 import { DataTableToolbar } from './DataTableToolbar';
 import { _DataTableExportButton } from './_DataTableExportButton';
-import { DEFAULT_PAGE_SIZE, reconcileColumnOrder, serializeSorting, stateToSearchParams } from './helpers';
+import { parseSearchParams, reconcileColumnOrder, serializeSorting, stateToSearchParams } from './helpers';
 import type { DataTableFacetedFilterConfig, DataTableProps, DataTableSearchParams } from './types';
 import { useDataTable } from './useDataTable';
+import { useSavedPageSize } from './useSavedPageSize';
 
 /**
  * Detecta qué columnIds tienen un filtro activo en los searchParams dados.
@@ -134,6 +135,7 @@ export function DataTable<TData extends Record<string, unknown>, TValue = unknow
   pageScroll = false,
   initialColumnVisibility = {},
   initialPageSize,
+  loadSavedPageSize = false,
   initialSorting,
   persistViewPreferences = false,
   enableColumnReorder = false,
@@ -197,6 +199,20 @@ export function DataTable<TData extends Record<string, unknown>, TValue = unknow
     return merged;
   });
 
+  // Filas con las que el servidor armó `data`. Trae la preferencia guardada si el listado usa `getTableParams`.
+  const [serverPageSize] = React.useState(() => parseSearchParams(searchParams).pageSize);
+
+  // Filas por página del usuario: se recuerdan en toda tabla con `tableId`.
+  const {
+    pageSize: defaultPageSize,
+    isLoadingPageSize,
+    choosePageSize,
+  } = useSavedPageSize({
+    tableId,
+    initialPageSize: initialPageSize ?? (searchParams.pageSize ? serverPageSize : undefined),
+    loadOnMount: loadSavedPageSize,
+  });
+
   // Hook para manejar estado sincronizado con URL
   const filterableColumns = facetedFilters.map((f) => f.columnId);
   const {
@@ -217,7 +233,8 @@ export function DataTable<TData extends Record<string, unknown>, TValue = unknow
     filterableColumns,
     tableId: paramNamespace,
     clientSideNavigation: isClientSide,
-    defaultPageSize: initialPageSize,
+    defaultPageSize,
+    onPageSizeChange: choosePageSize,
     defaultSorting: initialSorting,
   });
 
@@ -225,7 +242,6 @@ export function DataTable<TData extends Record<string, unknown>, TValue = unknow
 
   // Defaults efectivos de la vista (preferencias del usuario o defaults del sistema).
   // Se serializa el sorting para tener una dependencia estable entre renders.
-  const defaultPageSize = initialPageSize ?? DEFAULT_PAGE_SIZE;
   const defaultSort = serializeSorting(initialSorting);
 
   // Convertir state a DataTableSearchParams para queryFn y onStateChange.
@@ -304,7 +320,9 @@ export function DataTable<TData extends Record<string, unknown>, TValue = unknow
   if (initialQueryStateKeyRef.current === null) {
     initialQueryStateKeyRef.current = stateSearchParamsKey;
   }
-  const isInitialQueryState = stateSearchParamsKey === initialQueryStateKeyRef.current && hasRealInitialData;
+  // Si la tabla muestra otra cantidad de filas que la que pidió el servidor, esos datos no sirven de semilla.
+  const isInitialQueryState =
+    stateSearchParamsKey === initialQueryStateKeyRef.current && hasRealInitialData && state.pageSize === serverPageSize;
 
   const {
     data: queryResult,
@@ -316,7 +334,7 @@ export function DataTable<TData extends Record<string, unknown>, TValue = unknow
     queryKey: [...(queryKeyProp ?? ['data-table']), stateSearchParams],
     queryFn: () => queryFn!(stateSearchParams),
     placeholderData: keepPreviousData,
-    enabled: isRemoteQuery,
+    enabled: isRemoteQuery && !isLoadingPageSize,
     // Acotado (no Infinity): pasado este tiempo, volver a esta key (incluida la inicial)
     // dispara un refetch normal en vez de confiar para siempre en el dato sembrado/cacheado.
     staleTime: queryStaleTimeMs,
@@ -460,24 +478,24 @@ export function DataTable<TData extends Record<string, unknown>, TValue = unknow
     return () => clearTimeout(timer);
   }, [columnVisibility, tableId]);
 
-  // Persistir filas por página y ordenamiento con debounce de 1 segundo.
+  // Persistir el ordenamiento con debounce de 1 segundo (las filas por página las guarda `useSavedPageSize`).
   // Solo se guarda cuando el usuario cambia la vista respecto de lo ya guardado,
   // para no escribir preferencias que el usuario nunca eligió.
-  const savedViewRef = React.useRef({ pageSize: defaultPageSize, sort: defaultSort });
+  const savedSortRef = React.useRef(defaultSort);
 
   React.useEffect(() => {
     if (!tableId || !persistViewPreferences) return;
 
     const timer = setTimeout(() => {
       const sort = serializeSorting(state.sorting);
-      if (state.pageSize === savedViewRef.current.pageSize && sort === savedViewRef.current.sort) return;
+      if (sort === savedSortRef.current) return;
 
-      savedViewRef.current = { pageSize: state.pageSize, sort };
-      saveTableViewPreferences(tableId, { pageSize: state.pageSize, sorting: state.sorting });
+      savedSortRef.current = sort;
+      saveTableViewPreferences(tableId, { sorting: state.sorting });
     }, 1000);
 
     return () => clearTimeout(timer);
-  }, [state.pageSize, state.sorting, tableId, persistViewPreferences]);
+  }, [state.sorting, tableId, persistViewPreferences]);
 
   // Persistir el orden de columnas con debounce de 1 segundo (solo si el usuario lo cambió).
   const savedColumnOrderRef = React.useRef(columnOrder.join(','));

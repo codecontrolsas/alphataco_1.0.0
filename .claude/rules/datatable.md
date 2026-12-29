@@ -16,7 +16,7 @@ Aplica cuando:
 ### SERVER COMPONENT ({Entity}List.tsx)
 
 - [ ] `TABLE_ID` constante definida como string (ej: `const tableId = 'vehicles'`)
-- [ ] **`stripPrefixFromSearchParams(searchParams, tableId)` — SIEMPRE OBLIGATORIO**, aplicado antes del `Promise.all`. Sin esto, si se agrega otra tabla a la página los URL params se mezclarán
+- [ ] **`await getTableParams(searchParams, tableId)` — SIEMPRE OBLIGATORIO** (`@/shared/lib/table-preferences.server`: quita el prefijo y aplica las filas por página guardadas), aplicado antes del `Promise.all`. Sin esto, si se agrega otra tabla a la página los URL params se mezclarán
 - [ ] `getTablePreferences(tableId)` llamado en el `Promise.all`
 - [ ] Permisos cargados en servidor (`getUserPermissionsMapServer()` o `getModulePermissions()`) y pasados como prop al Client Component (solo si la tabla tiene columna `actions` con botones protegidos)
 - [ ] `<PermissionGuard module="x" action="view" redirect>` envuelve la página completa (si aplica a la tabla)
@@ -278,7 +278,7 @@ interface Props {
 }
 
 export async function {Entity}List({ searchParams, permissionsMap }: Props) {
-  const tableParams = stripPrefixFromSearchParams(searchParams, TABLE_ID);
+  const tableParams = await getTableParams(searchParams, TABLE_ID);
   const [{ data, total }, preferences] = await Promise.all([
     get{Entity}sPaginated(tableParams),
     getTablePreferences(TABLE_ID),

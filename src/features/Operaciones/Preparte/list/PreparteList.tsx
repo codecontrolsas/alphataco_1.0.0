@@ -1,6 +1,6 @@
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { OrderStatusMetricsSection, getOrderStatusCounts } from '../components/OrderStatusMetricsSection';
 import { PreparteManager } from '../components/PreparteManager';
 import { PREPARTE_PREFS_ID, PREPARTE_TABLE_ID } from '../constants';
@@ -12,7 +12,7 @@ interface Props {
 }
 
 export async function PreparteList({ searchParams, permissionsMap }: Props) {
-  const tableParams = stripPrefixFromSearchParams(searchParams, PREPARTE_TABLE_ID);
+  const tableParams = await getTableParams(searchParams, PREPARTE_TABLE_ID, PREPARTE_PREFS_ID);
 
   // Las tarjetas arrancan antes de esperar la tabla: su Suspense las resuelve sin frenarla.
   // `getOrderStatusCounts` nunca rechaza (devuelve `null` si falla), así que no queda sin manejar.

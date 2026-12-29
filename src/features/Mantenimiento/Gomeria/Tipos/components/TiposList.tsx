@@ -1,7 +1,7 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { getTireTypesPaginated } from '../actions/type-list.server';
 import _TiposDataTable from './_TiposDataTable';
 
@@ -29,7 +29,7 @@ interface TiposListProps {
 
 export default async function TiposList({ searchParams, permissionsMap }: TiposListProps) {
   // Extract only the params for this table (strip namespace prefix)
-  const tableParams = stripPrefixFromSearchParams(searchParams as DataTableSearchParams, PARAM_NAMESPACE);
+  const tableParams = await getTableParams(searchParams as DataTableSearchParams, PARAM_NAMESPACE, TABLE_ID);
 
   // Facets are loaded lazy (on-demand when each popover opens) — not in SSR
   const [{ data, total }, preferences] = await Promise.all([

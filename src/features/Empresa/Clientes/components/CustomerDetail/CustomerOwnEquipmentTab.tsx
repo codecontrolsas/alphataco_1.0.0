@@ -51,6 +51,7 @@ export function CustomerOwnEquipmentTab({ customer, canCreate, canUpdate }: Cust
         canEdit={canUpdate}
         initialColumnVisibility={preferences.data?.columnVisibility ?? {}}
         initialFilterVisibility={preferences.data?.filterVisibility ?? {}}
+        initialPageSize={preferences.data?.pageSize}
       />
     );
   }

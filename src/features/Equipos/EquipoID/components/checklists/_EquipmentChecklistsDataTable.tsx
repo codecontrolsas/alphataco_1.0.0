@@ -165,6 +165,7 @@ export function EquipmentChecklistsDataTable({ equipmentId }: EquipmentChecklist
               facetedFilters={facetedFilters}
               exportConfig={exportConfig}
               pageSizeOptions={PAGE_SIZE_OPTIONS}
+              initialPageSize={viewDefaults.initialPageSize}
               initialColumnVisibility={viewDefaults.initialColumnVisibility}
               initialFilterVisibility={viewDefaults.initialFilterVisibility}
               tableId={TABLE_ID}

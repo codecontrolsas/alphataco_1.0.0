@@ -1,8 +1,8 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { checkPermissionServer } from '@/features/Permissions/actions/permissions.server';
 import { type DataTableSearchParams } from '@/shared/components/common/DataTable/types';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { Suspense } from 'react';
 import { getPendingOrderMetrics } from '../actions/metrics.server';
 import { PendingOrderMetrics, type PendingOrderMetricsData } from '../components/PendingOrderMetrics';
@@ -28,7 +28,7 @@ async function PendingMetricsSection({
 
 export async function PendingOrderList({ searchParams }: Props) {
   // Aislar los URL params de esta tabla con su namespace
-  const tableSearchParams = stripPrefixFromSearchParams(searchParams, PENDING_PARAM_NAMESPACE);
+  const tableSearchParams = await getTableParams(searchParams, PENDING_PARAM_NAMESPACE, PENDING_TABLE_ID);
 
   // Las tarjetas arrancan antes de esperar la tabla. `getPendingOrderMetrics` nunca rechaza (devuelve `null`
   // si falla y las tarjetas muestran "—"), así que la promesa no queda sin manejar.

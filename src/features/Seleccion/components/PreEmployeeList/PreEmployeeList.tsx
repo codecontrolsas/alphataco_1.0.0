@@ -1,7 +1,7 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { Suspense } from 'react';
 import { getPreEmployeesPaginated, getRequiredPreEmployeeDocumentsCount } from './actions.server';
 import { PreEmployeeMetricsSection } from './components/PreEmployeeMetricsSection';
@@ -25,7 +25,7 @@ export const PRE_EMPLOYEES_TABLE_ID = 'pre-employees';
 
 export async function PreEmployeeList({ searchParams }: PreEmployeeListProps) {
   // Extraer solo los params de esta tabla (quitar prefijo del namespace)
-  const tableParams = stripPrefixFromSearchParams(searchParams, PRE_EMPLOYEES_TABLE_ID);
+  const tableParams = await getTableParams(searchParams, PRE_EMPLOYEES_TABLE_ID);
 
   // Los facets se cargan lazy (on-demand al abrir cada popover) — no en SSR
   // Las tarjetas arrancan YA, en paralelo con la tabla (si no, su consulta esperaría a que la tabla resuelva).

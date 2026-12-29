@@ -1,8 +1,8 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { checkPermissionServer } from '@/features/Permissions/actions/permissions.server';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { Suspense } from 'react';
 import { getConfirmedOrderAttention } from '../actions/metrics.server';
 import { ConfirmedAttention, type ConfirmedAttentionData } from '../components/ConfirmedAttention';
@@ -43,7 +43,11 @@ async function ConfirmedAttentionSection({
 
 export async function ConfirmedOrderList({ searchParams }: ConfirmedOrderListProps) {
   // Extraer solo los params de esta tabla (quitar prefijo del namespace)
-  const tableParams = stripPrefixFromSearchParams(searchParams as DataTableSearchParams, CONFIRMED_PARAM_NAMESPACE);
+  const tableParams = await getTableParams(
+    searchParams as DataTableSearchParams,
+    CONFIRMED_PARAM_NAMESPACE,
+    CONFIRMED_TABLE_ID
+  );
 
   // La banda arranca antes de esperar la tabla. `getConfirmedOrderAttention` nunca rechaza (devuelve `null`
   // si falla), así que la promesa no queda sin manejar.

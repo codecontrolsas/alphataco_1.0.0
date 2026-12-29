@@ -1,8 +1,8 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { checkPermissionServer } from '@/features/Permissions/actions/permissions.server';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { DailyReportStatusFilterBar } from './components/DailyReportStatusFilterBar';
 import { _DailyReportDetailDataTable } from './components/_DailyReportDetailDataTable';
 import { DETAIL_PARAM_NAMESPACE, DETAIL_PREFS_ID } from './constants';
@@ -21,7 +21,7 @@ interface Props {
 }
 
 export async function DailyReportDetailTable({ uuid, searchParams }: Props) {
-  const tableParams = stripPrefixFromSearchParams(searchParams, DETAIL_PARAM_NAMESPACE);
+  const tableParams = await getTableParams(searchParams, DETAIL_PARAM_NAMESPACE, DETAIL_PREFS_ID);
 
   // La cabecera (cacheada por request) arranca YA, en paralelo con permisos y preferencias:
   // solo la paginada necesita su fecha.

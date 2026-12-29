@@ -211,11 +211,15 @@ export interface DataTableProps<TData, TValue = unknown> {
   /** Visibilidad inicial de columnas (para ocultar columnas por defecto) */
   initialColumnVisibility?: Record<string, boolean>;
   /**
-   * Filas por página iniciales (preferencia guardada del usuario o default de la tabla).
-   * Se aplica cuando la URL no trae `pageSize`. Si hay `tableId`, los cambios del
-   * usuario se persisten automáticamente.
+   * Filas por página iniciales, cuando quien monta la tabla ya leyó la preferencia del usuario.
+   * En listados del servidor no hace falta: `getTableParams` la deja en `searchParams`.
    */
   initialPageSize?: number;
+  /**
+   * Que la propia tabla busque las filas por página guardadas al montar (requiere `tableId`). Para tablas de
+   * cliente (diálogos, `inMemory`) sin un listado del servidor ni un hook que les pase la preferencia.
+   */
+  loadSavedPageSize?: boolean;
   /**
    * Ordenamiento inicial (preferencia guardada del usuario o default de la tabla).
    * Se aplica cuando la URL no trae `sort`. Si hay `tableId`, los cambios del
@@ -223,10 +227,9 @@ export interface DataTableProps<TData, TValue = unknown> {
    */
   initialSorting?: SortItem[];
   /**
-   * Persistir filas por página y ordenamiento del usuario (requiere `tableId`).
-   * Es opt-in: solo tiene sentido en tablas cuyo Server Component además APLICA
-   * esas preferencias con `applyTablePreferences` + `initialPageSize`/`initialSorting`.
-   * Sin eso, la tabla guardaría una vista que nunca vuelve a usar.
+   * Persistir el ordenamiento del usuario (requiere `tableId`). Las filas por página se recuerdan siempre.
+   * Es opt-in: solo tiene sentido en tablas cuyo Server Component además APLICA el orden guardado
+   * (`applyTablePreferences` + `initialSorting`). Sin eso, guardaría un orden que nunca vuelve a usar.
    */
   persistViewPreferences?: boolean;
   /**

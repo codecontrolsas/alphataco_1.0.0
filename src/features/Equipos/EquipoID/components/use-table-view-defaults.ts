@@ -31,6 +31,7 @@ export function useTableViewDefaults(
 
   return {
     ready: isSuccess || isError,
+    initialPageSize: saved.pageSize,
     initialColumnVisibility:
       savedColumns ?? Object.fromEntries(options.hiddenColumns.map((columnId) => [columnId, false])),
     initialFilterVisibility:

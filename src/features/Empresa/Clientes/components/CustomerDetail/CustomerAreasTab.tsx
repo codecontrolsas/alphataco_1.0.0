@@ -63,6 +63,7 @@ export function CustomerAreasTab({ customer, canCreate, canUpdate }: CustomerAre
         canEdit={canUpdate}
         initialColumnVisibility={preferences.data?.columnVisibility ?? {}}
         initialFilterVisibility={preferences.data?.filterVisibility ?? {}}
+        initialPageSize={preferences.data?.pageSize}
       />
     );
   }

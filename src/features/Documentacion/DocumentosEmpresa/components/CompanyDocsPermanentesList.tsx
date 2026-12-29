@@ -1,8 +1,8 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { DocumentStateMetricsSection } from '@/features/Documentacion/shared/components/DocumentStateMetricsSection';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { getCompanyDocsPaginated } from '../actions.server';
 import { getCompanyDocumentStateCounts } from '../metrics.server';
 import _CompanyDocsDataTable from './_CompanyDocsDataTable';
@@ -23,7 +23,7 @@ interface Props {
 
 export default async function CompanyDocsPermanentesList({ searchParams }: Props) {
   // Extraer solo los params de esta tabla (quitar prefijo del namespace)
-  const tableParams = stripPrefixFromSearchParams(searchParams, PERMANENTES_TABLE_ID);
+  const tableParams = await getTableParams(searchParams, PERMANENTES_TABLE_ID);
 
   // Las tarjetas arrancan YA, en paralelo con la tabla (si no, su consulta esperaría a que la tabla resuelva).
   const counts = getCompanyDocumentStateCounts(false);

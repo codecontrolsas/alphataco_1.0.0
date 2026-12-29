@@ -18,6 +18,7 @@ interface CustomerEquipmentTableProps {
   canEdit: boolean;
   initialColumnVisibility: Record<string, boolean>;
   initialFilterVisibility: Record<string, boolean>;
+  initialPageSize?: number;
 }
 
 const TABLE_ID = 'customer-own-equipment';
@@ -68,6 +69,7 @@ function CustomerEquipmentTable({
   canEdit,
   initialColumnVisibility,
   initialFilterVisibility,
+  initialPageSize,
 }: CustomerEquipmentTableProps) {
   const columns = useMemo(() => getCustomerEquipmentColumns(customerId, canEdit), [customerId, canEdit]);
 
@@ -96,6 +98,7 @@ function CustomerEquipmentTable({
       facetedFilters={facetedFilters}
       initialColumnVisibility={initialColumnVisibility}
       initialFilterVisibility={initialFilterVisibility}
+      initialPageSize={initialPageSize}
       searchPlaceholder="Buscar por nombre o tipo"
       showSearch
       showFilterToggle

@@ -280,6 +280,8 @@ export default function AvailableEmployeesDialog({ open, onOpenChange, count, po
             showColumnToggle
             emptyMessage="No hay empleados disponibles con los filtros elegidos"
             exportConfig={exportConfig as never}
+            tableId="avail-emp"
+            loadSavedPageSize
             paramNamespace="avail-emp"
           />
         </div>

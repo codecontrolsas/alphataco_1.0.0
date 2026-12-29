@@ -1,7 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { Suspense } from 'react';
 import { getDeviationsMetricsCached } from '../lib/section-counts';
 import { getEquipmentsWithDeviationsPaginated } from './actions.server';
@@ -27,7 +27,7 @@ async function DeviationMetricsLoader({
 
 export async function EquiposConDesviosList({ searchParams }: Props) {
   // Aislar parámetros de URL para esta tabla (el namespace NO cambió con el tableId `-v2`)
-  const tableParams = stripPrefixFromSearchParams(searchParams, DEVIATIONS_PARAM_NAMESPACE);
+  const tableParams = await getTableParams(searchParams, DEVIATIONS_PARAM_NAMESPACE, DEVIATIONS_TABLE_ID);
   const attention = tableParams.attention;
 
   // Las métricas arrancan ANTES de esperar la tabla (nunca rechaza: si falla devuelve null y se muestra "—")

@@ -50,6 +50,7 @@ export function CustomerSectorsTab({ customer, canCreate, canUpdate }: CustomerS
         canEdit={canUpdate}
         initialColumnVisibility={preferences.data?.columnVisibility ?? {}}
         initialFilterVisibility={preferences.data?.filterVisibility ?? {}}
+        initialPageSize={preferences.data?.pageSize}
       />
     );
   }

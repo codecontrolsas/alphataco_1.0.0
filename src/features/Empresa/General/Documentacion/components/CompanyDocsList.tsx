@@ -1,8 +1,8 @@
 import { checkPermissionServer } from '@/features/Permissions/actions/permissions.server';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
 import { StateBlock } from '@/shared/components/common/StateBlock';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { getCompanyDocsPaginated } from '../actions.server';
 import _CompanyDocsDataTable from './_CompanyDocsDataTable';
 
@@ -36,7 +36,7 @@ export default async function CompanyDocsList({ searchParams }: CompanyDocsListP
   }
 
   // Strip namespace prefix so this table's params don't interfere with others
-  const tableParams = stripPrefixFromSearchParams(searchParams as DataTableSearchParams, TABLE_ID);
+  const tableParams = await getTableParams(searchParams as DataTableSearchParams, TABLE_ID);
 
   const [{ data, total }, preferences] = await Promise.all([
     getCompanyDocsPaginated(tableParams),

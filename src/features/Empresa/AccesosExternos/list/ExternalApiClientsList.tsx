@@ -1,8 +1,8 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
 import { StateBlock } from '@/shared/components/common/StateBlock';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { configPermissionError } from '../../lib/config-access.server';
 import { _ExternalApiClientsDataTable } from './_ExternalApiClientsDataTable';
 import { getExternalApiClientsPaginated } from './actions.server';
@@ -29,7 +29,7 @@ export async function ExternalApiClientsList({ searchParams, permissionsMap }: P
     );
   }
 
-  const tableParams = stripPrefixFromSearchParams(searchParams, TABLE_ID);
+  const tableParams = await getTableParams(searchParams, TABLE_ID);
 
   const [{ data, total }, preferences] = await Promise.all([
     getExternalApiClientsPaginated(tableParams),

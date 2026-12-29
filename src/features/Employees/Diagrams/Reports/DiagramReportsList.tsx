@@ -1,8 +1,8 @@
 import { checkPermissionServer } from '@/features/Permissions/actions/permissions.server';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
 import { CatalogTableSurface } from '@/shared/components/common/CatalogFormSheet';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { getDiagramReportsPaginated } from './actions.server';
 import _DiagramReportsDataTable from './components/_DiagramReportsDataTable';
 
@@ -26,7 +26,7 @@ interface DiagramReportsListProps {
 
 export async function DiagramReportsList({ searchParams }: DiagramReportsListProps) {
   // Extract only params for this table (strip namespace prefix)
-  const tableParams = stripPrefixFromSearchParams(searchParams as DataTableSearchParams, TABLE_ID);
+  const tableParams = await getTableParams(searchParams as DataTableSearchParams, TABLE_ID);
 
   // Facets load lazy (on-demand on popover open) — NOT in SSR.
   // Editar una novedad exige `update` en `new` o en `employees` (lo mismo que valida `UpdateDiagramsById`);

@@ -1,7 +1,7 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { getOwnChecksPaginated } from './actions.server';
 import { _OwnChecksDataTable } from './components/_OwnChecksDataTable';
 import { OWN_CHECKS_TABLE_ID } from './constants';
@@ -16,7 +16,7 @@ interface Props {
 
 /** Cheques propios de la empresa. El filtro inicial "Emitido" lo pone la tab en la URL (TabContent). */
 export async function OwnChecksList({ searchParams, permissionsMap }: Props) {
-  const tableParams = stripPrefixFromSearchParams(searchParams, TABLE_ID);
+  const tableParams = await getTableParams(searchParams, TABLE_ID);
 
   // Los facets se cargan lazy en el cliente (al abrir cada filtro), no en SSR.
   const [{ data, total }, preferences] = await Promise.all([

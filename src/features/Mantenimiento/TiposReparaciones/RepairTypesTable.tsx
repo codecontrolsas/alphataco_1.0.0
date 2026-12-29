@@ -93,6 +93,7 @@ export function RepairTypesTable({ rows, onEdit, canEdit, onDelete, toolbarActio
       inMemory
       toolbarActions={toolbarActions}
       tableId="repair-type-table"
+      loadSavedPageSize
       paramNamespace="repair-type-table"
       facetedFilters={facetedFilters}
       initialColumnVisibility={initialColumnVisibility}

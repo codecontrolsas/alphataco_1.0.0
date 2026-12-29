@@ -460,7 +460,7 @@ const columns = getDocumentsColumns(isMonthly);
 6. `tableId` for preference persistence
 7. **`paramNamespace={tableId}` en DataTable — CRÍTICO**: aísla URL params. Siempre obligatorio.
 8. **`isFetchingFacets={isFetchingFacets}` en DataTable — OBLIGATORIO**: evita flash vacío en opciones de filtro.
-9. **`stripPrefixFromSearchParams(searchParams, tableId)`** en Server Component — ANTES del Promise.all.
+9. **`await getTableParams(searchParams, tableId)`** (`@/shared/lib/table-preferences.server`: quita el prefijo y aplica las filas por página guardadas) en Server Component — ANTES del Promise.all.
 10. ALL text columns have individual `text` filter (not just searchPlaceholder)
 11. Filter option labels match column cell labels exactly (no "Presentado" in filter when cell shows "Vigente")
 12. Icons (lucide-react) on status/type/boolean filter options and matching column badges

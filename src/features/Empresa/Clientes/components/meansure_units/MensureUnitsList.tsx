@@ -1,6 +1,6 @@
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { getMeasureUnitsPaginated } from '../../actions/measure-units.server';
 import _MensureUnitsDataTable from './_MensureUnitsDataTable';
 import { MEASURE_UNITS_TABLE_ID } from './columns';
@@ -13,7 +13,7 @@ interface MensureUnitsListProps {
 
 /** Comercial › Unidades de medida. Facets lazy: no se cargan en SSR. */
 export default async function MensureUnitsList({ searchParams, permissions }: MensureUnitsListProps) {
-  const tableParams = stripPrefixFromSearchParams(searchParams, MEASURE_UNITS_TABLE_ID);
+  const tableParams = await getTableParams(searchParams, MEASURE_UNITS_TABLE_ID);
 
   const [{ data, total }, preferences] = await Promise.all([
     getMeasureUnitsPaginated(tableParams),

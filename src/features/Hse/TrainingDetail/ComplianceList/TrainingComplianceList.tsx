@@ -1,7 +1,7 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { getHseTrainingCompliancePaginated } from './actions.server';
 import { _TrainingComplianceDataTable } from './components/_TrainingComplianceDataTable';
 
@@ -15,7 +15,7 @@ export async function TrainingComplianceList({
   searchParams: DataTableSearchParams;
   trainingId: string;
 }) {
-  const tableParams = stripPrefixFromSearchParams(searchParams, TABLE_ID);
+  const tableParams = await getTableParams(searchParams, TABLE_ID);
   const [{ data, total }, preferences] = await Promise.all([
     getHseTrainingCompliancePaginated(tableParams, trainingId),
     getTablePreferences(TABLE_ID),
