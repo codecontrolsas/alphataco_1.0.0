@@ -135,6 +135,7 @@ export function OtherEquipmentMaintenanceTable({ equipmentId, initialData }: Oth
             inMemory
             paramNamespace="oe-maint"
             tableId="other-equipment-maintenance"
+            loadSavedPageSize
             facetedFilters={facetedFilters}
             initialColumnVisibility={initialColumnVisibility}
             searchPlaceholder="Buscar por N° de orden…"

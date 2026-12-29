@@ -140,6 +140,7 @@ export function _CustomerEmployeesDataTable({ customerId, toolbarActions, showDo
       facetedFilters={facetedFilters}
       initialColumnVisibility={columnVisibility}
       initialFilterVisibility={filterVisibility}
+      initialPageSize={preferences.data?.pageSize}
       tableId={TABLE_ID}
       paramNamespace={TABLE_ID}
       showFilterToggle

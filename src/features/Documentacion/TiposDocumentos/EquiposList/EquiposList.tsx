@@ -1,8 +1,8 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { document_applies } from '@/generated/prisma/enums';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { getDocTypeMetrics } from '../actions/metrics.server';
 import { getEquiposDocTypesPaginated } from '../actions/queries.server';
 import { DocTypeMetricsSection } from '../components/DocTypeMetricsSection';
@@ -29,7 +29,7 @@ interface EquiposListProps {
 
 export async function EquiposList({ searchParams, permissionsMap }: EquiposListProps) {
   // Extraer solo los params de esta tabla (quitar prefijo del namespace)
-  const tableParams = stripPrefixFromSearchParams(searchParams, TABLE_ID);
+  const tableParams = await getTableParams(searchParams, TABLE_ID);
 
   // Facets se cargan lazy (on-demand al abrir cada popover) — no en SSR
   // Las tarjetas arrancan YA, en paralelo con la tabla (si no, su consulta esperaría a que la tabla resuelva).

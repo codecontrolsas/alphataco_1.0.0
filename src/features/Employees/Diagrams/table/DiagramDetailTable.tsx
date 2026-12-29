@@ -26,6 +26,7 @@ import moment from 'moment';
 import { useMemo, useState } from 'react';
 import * as XLSX from 'xlsx';
 import { DataTableToolbarDiagramDetail } from './DataTableToolbarDiagramDetail';
+import { useSavedPageSize } from '@/shared/components/common/DataTable/useSavedPageSize';
 import { DataTablePagination } from './data-table-pagination';
 /** Fila del historial (`diagrams_logs` ya formateado por `EmployeeDiagramsSection`). */
 export interface DiagramHistoryRow {
@@ -87,6 +88,12 @@ export function DiagramDetailTable<TData extends DiagramRowBase, TValue>({
     return filtered;
   }, [historyData, selectedDate, selectedRows]);
 
+  const [pageIndex, setPageIndex] = useState(0);
+  const { pageSize, choosePageSize: chooseGridPageSize } = useSavedPageSize({
+    tableId: 'diagram-detail',
+    loadOnMount: true,
+  });
+
   const table = useReactTable({
     data,
     columns,
@@ -95,6 +102,12 @@ export function DiagramDetailTable<TData extends DiagramRowBase, TValue>({
       columnVisibility,
       rowSelection,
       columnFilters,
+      pagination: { pageIndex, pageSize },
+    },
+    onPaginationChange: (updater) => {
+      const next = typeof updater === 'function' ? updater({ pageIndex, pageSize }) : updater;
+      setPageIndex(next.pageIndex);
+      if (next.pageSize !== pageSize) chooseGridPageSize(next.pageSize);
     },
     enableRowSelection: true,
     onRowSelectionChange: setRowSelection,
@@ -110,11 +123,14 @@ export function DiagramDetailTable<TData extends DiagramRowBase, TValue>({
   });
 
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const { pageSize: itemsPerPage, choosePageSize } = useSavedPageSize({
+    tableId: 'diagram-history',
+    loadOnMount: true,
+  });
 
   const totalPages = Math.ceil(filteredHistoryData.length / itemsPerPage);
   const handleItemsPerPageChange = (value: string) => {
-    setItemsPerPage(Number(value));
+    choosePageSize(Number(value));
     setCurrentPage(1); // Resetear a la primera página cuando se cambia la cantidad de elementos por página
   };
 
@@ -261,7 +277,7 @@ export function DiagramDetailTable<TData extends DiagramRowBase, TValue>({
 
             {/* Bloque Derecho */}
             <div className="w-full md:w-auto">
-              <Select defaultValue="10" onValueChange={handleItemsPerPageChange}>
+              <Select value={String(itemsPerPage)} onValueChange={handleItemsPerPageChange}>
                 <SelectTrigger className="w-[70px]">
                   <SelectValue placeholder="20" />
                 </SelectTrigger>

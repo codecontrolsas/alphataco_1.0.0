@@ -12,11 +12,12 @@ import { formatArgentinaDay } from '@/shared/lib/argentina-time';
 import { unwrapExportResult } from '@/shared/lib/export-result';
 import type { LucideIcon } from 'lucide-react';
 import { Building2, CheckCircle2, CircleOff, Clock, Truck, User, XCircle } from 'lucide-react';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   getAllChecklistAnswersForExport,
   getChecklistAnswersSingleFacet,
   type ChecklistAnswerListItem,
+  getChecklistAnswersPaginated,
 } from '../actions.server';
 import { HIDDEN_COLUMNS_BY_DEFAULT, checklistResultLabels, getColumns } from '../columns';
 import { normalizeResult } from '../utils';
@@ -65,6 +66,12 @@ export function _ChecklistAnswersDataTable({
   initialColumnVisibility,
   initialFilterVisibility,
 }: Props) {
+  const [currentParams, setCurrentParams] = useState<DataTableSearchParams>(searchParams);
+  const tableQueryFn = useCallback(
+    (params: DataTableSearchParams) => getChecklistAnswersPaginated(params, templateId),
+    [templateId]
+  );
+
   // Columnas ocultas por defecto
   const mergedColumnVisibility = useMemo(() => {
     const defaults = Object.fromEntries(HIDDEN_COLUMNS_BY_DEFAULT.map((col) => [col, false]));
@@ -149,6 +156,9 @@ export function _ChecklistAnswersDataTable({
       data={data}
       totalRows={totalRows}
       searchParams={searchParams}
+      queryFn={tableQueryFn}
+      queryKey={['checklist-answers', templateId]}
+      onStateChange={setCurrentParams}
       searchPlaceholder="Buscar respuestas..."
       facetedFilters={facetedFilters}
       initialColumnVisibility={mergedColumnVisibility}
@@ -159,7 +169,7 @@ export function _ChecklistAnswersDataTable({
       emptyMessage="No hay respuestas registradas para este checklist"
       data-testid="checklist-answers-table"
       exportConfig={{
-        fetchAllData: async () => unwrapExportResult(await getAllChecklistAnswersForExport(searchParams, templateId)),
+        fetchAllData: async () => unwrapExportResult(await getAllChecklistAnswersForExport(currentParams, templateId)),
         options: {
           filename: 'respuestas-checklist',
           title: 'Respuestas de Checklist',

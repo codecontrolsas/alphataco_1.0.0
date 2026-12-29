@@ -1,7 +1,7 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { LoansAttentionSection } from './LoansAttentionSection';
 import { getLoansAttention, getLoansPaginated } from './actions.server';
 import { _LoansDataTable } from './components/_LoansDataTable';
@@ -14,7 +14,7 @@ interface LoansListProps {
 const TABLE_ID = 'warehouse-loans';
 
 export async function LoansList({ searchParams, permissionsMap }: LoansListProps) {
-  const tableParams = stripPrefixFromSearchParams(searchParams, TABLE_ID);
+  const tableParams = await getTableParams(searchParams, TABLE_ID);
 
   // La banda arranca antes de esperar la tabla: su Suspense la resuelve sin frenarla.
   const attention = getLoansAttention();

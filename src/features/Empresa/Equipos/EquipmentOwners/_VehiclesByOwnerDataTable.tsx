@@ -236,6 +236,7 @@ export function _VehiclesByOwnerDataTable({
       queryKey={['vehicles-by-owner', ownerId]}
       onStateChange={handleStateChange}
       tableId={tableId}
+      loadSavedPageSize
       paramNamespace={tableId}
       facetedFilters={allFilters}
       searchPlaceholder="Buscar por dominio, número interno, serie..."

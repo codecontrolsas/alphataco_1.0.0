@@ -336,6 +336,7 @@ export function ServicesDataTable({ services, showCustomerColumn, onOpen }: Serv
       facetedFilters={facetedFilters}
       initialColumnVisibility={initialColumnVisibility}
       initialFilterVisibility={initialFilterVisibility}
+      initialPageSize={preferences.data?.pageSize}
       searchPlaceholder="Buscar por contrato, cliente o número"
       showSearch
       showFilterToggle

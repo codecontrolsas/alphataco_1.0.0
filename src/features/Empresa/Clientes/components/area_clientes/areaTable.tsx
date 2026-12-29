@@ -20,6 +20,7 @@ interface AreaTableProps {
   canEdit: boolean;
   initialColumnVisibility: Record<string, boolean>;
   initialFilterVisibility: Record<string, boolean>;
+  initialPageSize?: number;
 }
 
 const TABLE_ID = 'customer-areas';
@@ -121,6 +122,7 @@ function AreaTable({
   canEdit,
   initialColumnVisibility,
   initialFilterVisibility,
+  initialPageSize,
 }: AreaTableProps) {
   const columns = useMemo(() => getAreaColumns(customerId, provinces, canEdit), [customerId, provinces, canEdit]);
 
@@ -150,6 +152,7 @@ function AreaTable({
       facetedFilters={facetedFilters}
       initialColumnVisibility={initialColumnVisibility}
       initialFilterVisibility={initialFilterVisibility}
+      initialPageSize={initialPageSize}
       searchPlaceholder="Buscar por nombre o descripción"
       showSearch
       showFilterToggle

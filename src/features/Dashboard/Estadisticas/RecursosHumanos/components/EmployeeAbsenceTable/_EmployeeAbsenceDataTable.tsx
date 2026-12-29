@@ -140,6 +140,7 @@ export function _EmployeeAbsenceDataTable({ data, title: _title, tableId = 'empl
       emptyMessage="No se encontraron ausencias."
       exportConfig={exportConfig}
       tableId={tableId}
+      loadSavedPageSize
       paramNamespace={tableId}
       inMemory
     />

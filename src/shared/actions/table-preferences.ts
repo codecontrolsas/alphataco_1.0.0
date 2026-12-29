@@ -5,6 +5,7 @@ import type { TablePreferences } from '@/shared/components/common/DataTable/help
 import type { SortItem } from '@/shared/components/common/DataTable/types';
 import { prisma } from '@/shared/lib/prisma';
 import { getSessionUserId } from '@/shared/lib/session';
+import { readTablePreferences } from '@/shared/lib/table-preferences.server';
 import moment from 'moment';
 
 type TablePref = TablePreferences;
@@ -35,21 +36,7 @@ async function mergeTablePreferences(tableId: string, patch: TablePref): Promise
 }
 
 export async function getTablePreferences(tableId: string): Promise<TablePref> {
-  try {
-    const userId = await getSessionUserId();
-    if (!userId) return {};
-
-    const pref = await prisma.user_table_preferences.findUnique({
-      where: { user_id: tableId ? `${userId}:${tableId}` : userId },
-      select: { preferences: true },
-    });
-
-    if (!pref?.preferences) return {};
-    return pref.preferences as TablePref;
-  } catch (error) {
-    logger.error('Error getting table preferences', { data: { error, tableId } });
-    return {};
-  }
+  return readTablePreferences(tableId);
 }
 
 export async function saveTableColumnVisibility(
@@ -75,16 +62,16 @@ export async function saveTableFilterVisibility(
 }
 
 /**
- * Persiste la vista de la tabla (filas por página y ordenamiento) para el usuario actual.
+ * Persiste la vista de la tabla (filas por página y/o ordenamiento) para el usuario actual.
  * Se guarda para que al volver a entrar la tabla se vea igual que la última vez,
  * sin depender de que la URL conserve los params.
  */
 export async function saveTableViewPreferences(
   tableId: string,
-  view: { pageSize: number; sorting: SortItem[] }
+  view: { pageSize?: number; sorting?: SortItem[] }
 ): Promise<void> {
   try {
-    await mergeTablePreferences(tableId, { pageSize: view.pageSize, sorting: view.sorting });
+    await mergeTablePreferences(tableId, view);
   } catch (error) {
     logger.error('Error saving table view preferences', { data: { error, tableId } });
   }

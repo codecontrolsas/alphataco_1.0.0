@@ -138,6 +138,7 @@ export function _DailyAbsenceDataTable({ data, companyId }: Props) {
         emptyMessage="No hay datos de ausentismo diario."
         exportConfig={exportConfig}
         tableId="daily-absence"
+        loadSavedPageSize
         paramNamespace="daily-absence"
         inMemory
       />

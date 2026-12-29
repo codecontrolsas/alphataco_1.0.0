@@ -76,6 +76,7 @@ export function _DepartmentSummaryDataTable({ data }: Props) {
         emptyMessage="No hay datos de sectores disponibles."
         exportConfig={exportConfig}
         tableId="dept-summary"
+        loadSavedPageSize
         paramNamespace="dept-summary"
         inMemory
       />

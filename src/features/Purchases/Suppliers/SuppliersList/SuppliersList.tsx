@@ -1,14 +1,14 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { SuppliersAttentionSection } from './SuppliersAttentionSection';
 import { getSuppliersAttention, getSuppliersPaginated } from './actions.server';
 import { _SuppliersDataTable } from './components/_SuppliersDataTable';
 import { SUPPLIERS_TABLE_ID as TABLE_ID } from './constants';
 
 export async function SuppliersList({ searchParams }: { searchParams: DataTableSearchParams }) {
-  const tableParams = stripPrefixFromSearchParams(searchParams, TABLE_ID);
+  const tableParams = await getTableParams(searchParams, TABLE_ID);
 
   // La banda arranca antes de esperar la tabla: su Suspense la resuelve sin frenarla.
   const attention = getSuppliersAttention();

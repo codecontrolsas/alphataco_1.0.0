@@ -1,8 +1,8 @@
 import { isModuleEnabled } from '@/features/Modules/server/modules.server';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
 import { CatalogTableSurface } from '@/shared/components/common/CatalogFormSheet';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { Suspense } from 'react';
 import { getEmployeeStatusMetrics, getEmployeesPaginated } from './actions.server';
 import { EmployeeMetricsSection } from './components/EmployeeMetricsSection';
@@ -27,7 +27,7 @@ export default async function EmployeeList({ searchParams, isActive, permissions
   const tableId = isActive ? 'employees-active' : 'employees-inactive';
 
   // Extraer solo los params de esta tabla (quitar prefijo del namespace)
-  const tableParams = stripPrefixFromSearchParams(searchParams as DataTableSearchParams, tableId);
+  const tableParams = await getTableParams(searchParams as DataTableSearchParams, tableId);
 
   // Facets se cargan lazy (on-demand al abrir cada popover) — no en SSR
   // Las tarjetas arrancan YA, en paralelo con la tabla (si no, su consulta esperaría a que la tabla resuelva).

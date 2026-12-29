@@ -1,7 +1,7 @@
 import { checkPermissionServer } from '@/features/Permissions/actions/permissions.server';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { Suspense } from 'react';
 import { InvoicingMetrics } from '../components/InvoicingMetrics';
 import { InvoicingMetricsSkeleton } from '../fallback/InvoicingMetricsSkeleton';
@@ -26,7 +26,7 @@ async function InvoicingMetricsLoader({
 
 export async function InvoicesList({ searchParams }: { searchParams: DataTableSearchParams }) {
   // Solo los params de esta tabla (quita el prefijo del namespace)
-  const tableParams = stripPrefixFromSearchParams(searchParams, TABLE_ID);
+  const tableParams = await getTableParams(searchParams, TABLE_ID);
 
   // Los conteos arrancan ANTES de esperar la tabla (nunca rechaza: si falla devuelve null y se muestra "—")
   const metrics = getInvoicingMetrics();

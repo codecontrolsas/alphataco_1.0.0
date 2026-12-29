@@ -38,6 +38,8 @@ export {
 interface UseDataTableOptions {
   /** Tamaño de página por defecto (cuando la URL no trae `pageSize`) */
   defaultPageSize?: number;
+  /** Aviso de que el usuario eligió otra cantidad de filas (para recordarla) */
+  onPageSizeChange?: (pageSize: number) => void;
   /** Ordenamiento por defecto (cuando la URL no trae `sort`) */
   defaultSorting?: SortItem[];
   /** Columnas que se pueden filtrar via URL */
@@ -96,6 +98,7 @@ export const DATA_TABLE_URL_CHANGE_EVENT = 'data-table:url-change';
 export function useDataTable(options: UseDataTableOptions = {}): UseDataTableReturn {
   const {
     defaultPageSize = DEFAULT_PAGE_SIZE,
+    onPageSizeChange,
     defaultSorting,
     filterableColumns = [],
     tableId,
@@ -234,6 +237,12 @@ export function useDataTable(options: UseDataTableOptions = {}): UseDataTableRet
       const finalParams = new URLSearchParams();
       const currentParams = getCurrentSearchParams();
 
+      // Si el usuario eligió la cantidad de filas va siempre en la URL, aunque coincida con la guardada:
+      // al volver atrás manda la URL y no la copia de la pantalla que guarda Next.
+      if (merged.pageSize !== state.pageSize || currentParams.has(`${prefix}pageSize`)) {
+        newParams.set('pageSize', String(merged.pageSize));
+      }
+
       if (prefix) {
         // Mantener todos los params que NO pertenecen a esta tabla
         currentParams.forEach((value, key) => {
@@ -289,8 +298,9 @@ export function useDataTable(options: UseDataTableOptions = {}): UseDataTableRet
         page: newPagination.pageIndex,
         pageSize: newPagination.pageSize,
       });
+      if (newPagination.pageSize !== pagination.pageSize) onPageSizeChange?.(newPagination.pageSize);
     },
-    [pagination, updateURL]
+    [pagination, updateURL, onPageSizeChange]
   );
 
   const onSortingChange = useCallback(

@@ -282,6 +282,7 @@ export function ServiceItemsDataTable({ items, permissions, onEdit, onPriceSaved
       facetedFilters={facetedFilters}
       initialColumnVisibility={initialColumnVisibility}
       initialFilterVisibility={initialFilterVisibility}
+      initialPageSize={preferences.data?.pageSize}
       searchPlaceholder="Buscar por nombre, código o descripción"
       showSearch
       showFilterToggle

@@ -1,6 +1,6 @@
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { _EquipmentOwnerDataTable } from './_EquipmentOwnerDataTable';
 import { getEquipmentOwnersPaginated } from './owners.server';
 
@@ -20,7 +20,7 @@ interface EquipmentOwnerListProps {
 }
 
 export default async function EquipmentOwnerList({ searchParams, permissions }: EquipmentOwnerListProps) {
-  const tableParams = stripPrefixFromSearchParams(searchParams as DataTableSearchParams, EQUIPMENT_OWNER_TABLE_ID);
+  const tableParams = await getTableParams(searchParams as DataTableSearchParams, EQUIPMENT_OWNER_TABLE_ID);
 
   const [{ data, total }, preferences] = await Promise.all([
     getEquipmentOwnersPaginated(tableParams),

@@ -183,6 +183,7 @@ function MaintenanceGroupsTable({ groups, types, onEdit, canEdit, toolbarActions
       inMemory
       toolbarActions={toolbarActions}
       tableId="maintenance-groups-table"
+      loadSavedPageSize
       paramNamespace="maintenance-groups-table"
       facetedFilters={facetedFilters}
       initialColumnVisibility={initialColumnVisibility}

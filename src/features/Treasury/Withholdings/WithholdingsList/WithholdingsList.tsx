@@ -1,7 +1,7 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import moment from 'moment';
 import { localToday } from '../../actions/shared';
 import { getWithholdingsPaginated } from './actions.server';
@@ -19,7 +19,7 @@ interface Props {
  * (hora argentina); el usuario puede cambiarlo o quitarlo desde el filtro.
  */
 export async function WithholdingsList({ searchParams, permissionsMap }: Props) {
-  const stripped = stripPrefixFromSearchParams(searchParams, TABLE_ID);
+  const stripped = await getTableParams(searchParams, TABLE_ID);
   const hasDateFilter = Boolean(stripped.certificate_date_from || stripped.certificate_date_to);
   const month = moment(localToday(), 'YYYY-MM-DD');
   const tableParams: DataTableSearchParams = hasDateFilter

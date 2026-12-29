@@ -157,6 +157,7 @@ function SectoresTable({
         facetedFilters={facetedFilters}
         initialColumnVisibility={prefs.columnVisibility ?? {}}
         initialFilterVisibility={prefs.filterVisibility ?? { name: true, workshop: true, is_active: true }}
+        initialPageSize={prefs.pageSize}
         searchPlaceholder="Buscar por nombre o descripción"
         showSearch
         showFilterToggle

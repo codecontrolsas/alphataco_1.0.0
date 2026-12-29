@@ -1,6 +1,6 @@
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import _WorkDiagramDataTable from './_WorkDiagramDataTable';
 import { getAllDiagramTypes, getWorkDiagramsPaginated } from './actions.server';
 
@@ -25,7 +25,7 @@ interface WorkDiagramListProps {
 
 export default async function WorkDiagramList({ searchParams, permissions }: WorkDiagramListProps) {
   // Strip namespace prefix para aislar los params de esta tabla
-  const tableParams = stripPrefixFromSearchParams(searchParams as DataTableSearchParams, WORK_DIAGRAM_TABLE_ID);
+  const tableParams = await getTableParams(searchParams as DataTableSearchParams, WORK_DIAGRAM_TABLE_ID);
 
   // NO cargar facets en SSR — se cargan lazy (on-demand) en el cliente
   // diagram_types se carga aquí para poblar los selects del formulario

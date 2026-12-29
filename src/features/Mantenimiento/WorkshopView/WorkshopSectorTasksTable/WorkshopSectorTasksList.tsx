@@ -1,7 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { _WorkshopSectorTasksDataTable } from './_WorkshopSectorTasksDataTable';
 import { getWorkshopSectorWorkOrdersPaginated } from './actions.server';
 
@@ -44,7 +44,7 @@ export async function WorkshopSectorTasksList({
   const tableId = `${paramNamespace}-v2`;
 
   // Strip del namespace antes de parsear los searchParams de esta tabla
-  const tableParams = stripPrefixFromSearchParams(searchParams, paramNamespace);
+  const tableParams = await getTableParams(searchParams, paramNamespace, tableId);
 
   const [{ data, total }, preferences] = await Promise.all([
     getWorkshopSectorWorkOrdersPaginated(sectorId, tableParams),

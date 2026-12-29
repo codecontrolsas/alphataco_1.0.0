@@ -1,6 +1,6 @@
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { _CustomersDataTable } from './_CustomersDataTable';
 import { getCustomersPaginated } from './actions.server';
 
@@ -14,7 +14,7 @@ const TABLE_ID = 'customers';
 /** Listado de clientes de la empresa activa (paginado en el servidor). */
 export async function CustomersList({ searchParams, permissionsMap }: CustomersListProps) {
   // Solo los params de esta tabla (la página tiene otras con su propio namespace).
-  const tableParams = stripPrefixFromSearchParams(searchParams, TABLE_ID);
+  const tableParams = await getTableParams(searchParams, TABLE_ID);
 
   const [{ data, total }, preferences] = await Promise.all([
     getCustomersPaginated(tableParams),

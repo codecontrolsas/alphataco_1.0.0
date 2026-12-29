@@ -198,6 +198,7 @@ export default function PreventiveProgramsTable({
       inMemory
       toolbarActions={toolbarActions}
       tableId="preventive-programs-table"
+      loadSavedPageSize
       paramNamespace="preventive-programs-table"
       facetedFilters={facetedFilters}
       initialColumnVisibility={initialColumnVisibility}

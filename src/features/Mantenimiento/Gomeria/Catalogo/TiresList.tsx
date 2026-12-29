@@ -1,8 +1,8 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
 import { SectionErrorBoundary } from '@/shared/components/common/SectionErrorBoundary';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { Suspense } from 'react';
 import { getTireStatusCounts, getTiresPaginated } from './actions/tire-list.server';
 import { CatalogoViewSwitch } from './components/CatalogoViewSwitch';
@@ -34,7 +34,7 @@ interface TiresListProps {
 
 export default async function TiresList({ searchParams, permissionsMap }: TiresListProps) {
   // Extract only the params for this table (strip namespace prefix)
-  const tableParams = stripPrefixFromSearchParams(searchParams as DataTableSearchParams, PARAM_NAMESPACE);
+  const tableParams = await getTableParams(searchParams as DataTableSearchParams, PARAM_NAMESPACE, TABLE_ID);
 
   // Las tarjetas arrancan YA, en paralelo con la tabla (si no, su consulta esperaría a que la tabla resuelva).
   const counts = getTireStatusCounts();

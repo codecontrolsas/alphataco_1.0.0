@@ -1,7 +1,7 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import type { TreasuryAccountRow } from '../../actions/accounts.server';
 import type { TreasuryConceptRow } from '../../actions/concepts.server';
 import { getTreasuryMovementsPaginated } from './actions.server';
@@ -17,7 +17,7 @@ interface Props {
 }
 
 export async function MovementsList({ searchParams, canUpdate, accounts, concepts }: Props) {
-  const tableParams = stripPrefixFromSearchParams(searchParams, TABLE_ID);
+  const tableParams = await getTableParams(searchParams, TABLE_ID);
 
   // Los facets se cargan lazy en el cliente (al abrir cada filtro), no en SSR.
   const [{ data, total }, preferences] = await Promise.all([

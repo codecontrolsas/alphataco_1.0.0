@@ -116,6 +116,8 @@ export default function VehicleListDialog({
             showFilterToggle
             showColumnToggle
             emptyMessage={emptyMessage}
+            tableId={paramNamespace}
+            loadSavedPageSize
             paramNamespace={paramNamespace}
           />
         </div>

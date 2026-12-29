@@ -16,6 +16,7 @@ interface SectorTableProps {
   canEdit: boolean;
   initialColumnVisibility: Record<string, boolean>;
   initialFilterVisibility: Record<string, boolean>;
+  initialPageSize?: number;
 }
 
 const TABLE_ID = 'customer-sectors';
@@ -64,6 +65,7 @@ function SectorTable({
   canEdit,
   initialColumnVisibility,
   initialFilterVisibility,
+  initialPageSize,
 }: SectorTableProps) {
   const columns = useMemo(() => getSectorColumns(customerId, canEdit), [customerId, canEdit]);
 
@@ -88,6 +90,7 @@ function SectorTable({
       facetedFilters={facetedFilters}
       initialColumnVisibility={initialColumnVisibility}
       initialFilterVisibility={initialFilterVisibility}
+      initialPageSize={initialPageSize}
       searchPlaceholder="Buscar por nombre o descripción"
       showSearch
       showFilterToggle

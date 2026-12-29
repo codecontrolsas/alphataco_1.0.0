@@ -1,7 +1,7 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { getTablePreferences } from '@/shared/actions/table-preferences';
-import { stripPrefixFromSearchParams } from '@/shared/components/common/DataTable/helpers';
 import type { DataTableSearchParams } from '@/shared/components/common/DataTable/types';
+import { getTableParams } from '@/shared/lib/table-preferences.server';
 import { getDepotsPaginated } from './actions.server';
 import { _DepotsDataTable } from './components/_DepotsDataTable';
 
@@ -13,7 +13,7 @@ interface DepotsListProps {
 const TABLE_ID = 'warehouse-depots';
 
 export async function DepotsList({ searchParams, permissionsMap }: DepotsListProps) {
-  const tableParams = stripPrefixFromSearchParams(searchParams, TABLE_ID);
+  const tableParams = await getTableParams(searchParams, TABLE_ID);
 
   // Los facets se cargan lazy en el cliente (al abrir cada filtro), no en SSR.
   const [{ data, total }, preferences] = await Promise.all([

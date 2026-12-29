@@ -476,9 +476,10 @@ export default async function Page({ searchParams }: Props) {
 | `toolbarActions`          | `ReactNode`                          | `undefined`                       | Acciones adicionales en el toolbar                                      |
 | `exportConfig`            | `DataTableExportConfig<TData>`       | `undefined`                       | Configuración de exportación Excel                                      |
 | `initialColumnVisibility` | `Record<string, boolean>`            | `{}`                              | Columnas ocultas por defecto                                            |
-| `initialPageSize`         | `number`                             | `10`                              | Filas por página iniciales (preferencia guardada del usuario)           |
+| `initialPageSize`         | `number`                             | `10`                              | Filas por página iniciales, si quien monta la tabla ya leyó la preferencia |
+| `loadSavedPageSize`       | `boolean`                            | `false`                           | La tabla busca al montar las filas guardadas (tablas de cliente)        |
 | `initialSorting`          | `SortItem[]`                         | `undefined`                       | Ordenamiento inicial (preferencia guardada del usuario)                 |
-| `persistViewPreferences`  | `boolean`                            | `false`                           | Guardar filas por página y orden del usuario (opt-in, requiere tableId) |
+| `persistViewPreferences`  | `boolean`                            | `false`                           | Guardar el orden elegido por el usuario (opt-in, requiere tableId)      |
 | `tableId`                 | `string`                             | `undefined`                       | ID para persistir preferencias de columnas, filtros, filas y orden      |
 | `showFilterToggle`        | `boolean`                            | `false`                           | Mostrar botón para ocultar/mostrar filtros                              |
 | `initialFilterVisibility` | `Record<string, boolean>`            | `{}`                              | Visibilidad inicial de filtros (desde BD)                               |
@@ -846,7 +847,8 @@ Con `tableId`, el DataTable persiste automáticamente en base de datos:
 
 - Qué columnas están visibles/ocultas (por usuario)
 - Qué filtros están visibles/ocultos (por usuario)
-- **Filas por página** y **ordenamiento** elegidos por el usuario — opt-in con `persistViewPreferences`
+- **Filas por página** elegidas por el usuario
+- **Ordenamiento** — opt-in con `persistViewPreferences`
 
 ```typescript
 <DataTable
@@ -858,47 +860,38 @@ Con `tableId`, el DataTable persiste automáticamente en base de datos:
 
 La persistencia usa `user_table_preferences` (JSON) en la base de datos, gestionado por `src/shared/actions/table-preferences.ts`.
 
-### Filas por página y ordenamiento (vista guardada)
+### Filas por página
 
-Guardar no alcanza: el Server Component tiene que **aplicar** las preferencias, porque
-es él quien hace el fetch inicial. Sin esto, la tabla arranca con los defaults del sistema
-(10 filas, orden del server action) y recién después el cliente pide otra cosa.
+Toda tabla con `tableId` guarda la cantidad elegida (`useSavedPageSize`). Para que la primera carga ya la use:
+
+| Tabla                                                   | Qué hacer                                                                   |
+| ------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Con listado del servidor (`{Entity}List.tsx`)           | `getTableParams` en vez de `stripPrefixFromSearchParams`                    |
+| De cliente, con un hook que ya lee las preferencias     | `initialPageSize={preferences.data?.pageSize}`                              |
+| De cliente (diálogos, `inMemory`), sin nada de lo otro  | `loadSavedPageSize`                                                         |
 
 ```typescript
 // {Entity}List.tsx (Server Component)
-const urlParams = stripPrefixFromSearchParams(searchParams, tableId);
+// 3.er argumento: la clave de preferencias, si es distinta del namespace de la URL
+const tableParams = await getTableParams(searchParams, TABLE_ID);
 
-// Las preferencias se leen ANTES del fetch: completan lo que la URL no trae
-const preferences = await getTablePreferences(tableId);
-const tableParams = applyTablePreferences(urlParams, preferences);
-
-const { data, total } = await getEntitiesPaginated(tableParams);
-
-return (
-  <_EntityDataTable
-    data={data}
-    totalRows={total}
-    searchParams={tableParams}
-    tableId={tableId}
-    initialColumnVisibility={preferences.columnVisibility ?? {}}
-    initialFilterVisibility={preferences.filterVisibility ?? {}}
-    initialPageSize={preferences.pageSize}     // ← vista guardada
-    initialSorting={preferences.sorting}       // ← vista guardada
-  />
-);
+const [{ data, total }, preferences] = await Promise.all([
+  getEntitiesPaginated(tableParams),
+  getTablePreferences(TABLE_ID), // misma consulta que la de arriba: está memorizada por request
+]);
 ```
 
-El Client Component reenvía ambos props al `<DataTable>` **y agrega `persistViewPreferences={true}`**
-(el guardado es opt-in: sin aplicar las preferencias, guardarlas no sirve de nada).
+### Ordenamiento
+
+Además de `getTableParams`, pasar `initialSorting={preferences.sorting}` y `persistViewPreferences={true}`.
 
 Reglas del mecanismo:
 
 - **La URL siempre gana** sobre la preferencia guardada (un link compartido se ve igual para todos).
-- Un valor que coincide con el default guardado se **omite** de la URL; uno que difiere se
-  escribe siempre. Al limpiar un ordenamiento que venía del default se escribe `sort=`
+- Las filas que elige el usuario se escriben siempre en la URL. Un orden que coincide con el
+  guardado se omite; uno que difiere se escribe. Al limpiar un ordenamiento que venía del default se escribe `sort=`
   (vacío explícito) para que el default no vuelva a aplicarse.
-- El guardado tiene debounce de 1 segundo y solo escribe cuando el usuario cambia algo
-  respecto de lo ya guardado.
+- Las filas se guardan al elegirlas; el orden, con debounce de 1 segundo y solo si cambió.
 
 ---
 
